@@ -213,7 +213,7 @@
                   <div v-for="p in providers" :key="p.id" class="provider-card">
                     <div class="provider-card-head">
                       <span class="provider-card-name">{{ p.name }}</span>
-                      <span class="provider-chip" :class="p.providerType">{{ p.providerType === 'chat' ? $t('settings.provider.chat') : $t('settings.provider.embedding') }}</span>
+                      <span class="provider-chip" :class="p.providerType">{{ p.providerType === 'chat' ? $t('settings.provider.chat') : (p.providerType === 'rerank' ? $t('settings.provider.rerank') : $t('settings.provider.embedding')) }}</span>
                       <span v-if="p.isActive" class="model-card-badge">{{ $t('settings.provider.current') }}</span>
                     </div>
                     <div class="provider-card-meta">
@@ -224,7 +224,7 @@
                     </div>
                     <p v-if="p.description" class="model-card-desc">{{ p.description }}</p>
                     <div class="provider-card-actions">
-                      <button class="provider-btn small" :disabled="testingId === p.id" @click="testProviderConn(p)">{{ testingId === p.id ? $t('settings.provider.testing') : $t('settings.provider.testConn') }}</button>
+                      <button class="provider-btn small" :disabled="p.providerType === 'rerank' || testingId === p.id" :title="p.providerType === 'rerank' ? $t('settings.provider.testNotSupported') : ''" @click="testProviderConn(p)">{{ testingId === p.id ? $t('settings.provider.testing') : $t('settings.provider.testConn') }}</button>
                       <button v-if="!p.isActive" class="provider-btn small" :disabled="actingId === p.id" @click="activateProviderRow(p)">{{ $t('settings.provider.activate') }}</button>
                       <button class="provider-btn small" @click="openProviderForm(p)">{{ $t('settings.provider.edit') }}</button>
                       <button class="provider-btn small danger" @click="removeProvider(p)">{{ $t('settings.provider.delete') }}</button>
@@ -247,6 +247,7 @@
                     <a-radio-group v-model:value="providerForm.providerType" :disabled="!!providerForm.id">
                       <a-radio value="chat">{{ $t('settings.provider.chat') }}</a-radio>
                       <a-radio value="embedding">{{ $t('settings.provider.embedding') }}</a-radio>
+                      <a-radio value="rerank">{{ $t('settings.provider.rerank') }}</a-radio>
                     </a-radio-group>
                   </a-form-item>
                   <a-form-item :label="'API Base URL'" required>
@@ -278,7 +279,7 @@
                       </a-radio-group>
                     </a-form-item>
                   </template>
-                  <template v-else>
+                  <template v-else-if="providerForm.providerType === 'chat'">
                     <a-form-item :label="$t('settings.provider.temp')" >
                       <a-slider v-model:value="providerForm.temperatureNum" :min="0" :max="2" :step="0.1" />
                     </a-form-item>
@@ -951,10 +952,11 @@ async function saveProviderForm() {
     if (providerForm.providerType === 'embedding') {
       payload.dimension = providerForm.dimension
       payload.mode = providerForm.mode
-    } else {
+    } else if (providerForm.providerType === 'chat') {
       payload.temperature = providerForm.temperatureNum
       payload.maxTokens = providerForm.maxTokens
     }
+    // rerank：仅基础字段，无维度/模式/温度
     if (providerForm.id) { await updateProvider(providerForm.id, payload) }
     else { await createProvider(payload) }
     message.success(t('settings.provider.saved'))

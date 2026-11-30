@@ -610,6 +610,7 @@ export default {
       "empty": "暂无配置，点击上方“新增配置”创建",
       "chat": "对话",
       "embedding": "向量",
+      "rerank": "重排",
       "current": "当前",
       "notConfigured": "未配置",
       "activate": "激活",
@@ -641,6 +642,7 @@ export default {
       "testError": "测试失败",
       "testing": "测试中…",
       "testConn": "测试连通",
+      "testNotSupported": "重排模型暂不支持连通性测试",
       "extraKeep": "留空保持原值",
       "extraNew": "保存后加密存储，不再回显",
       "saveActivate": "保存后激活为当前服务"

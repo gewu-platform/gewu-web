@@ -610,6 +610,7 @@ export default {
       "empty": "No configurations yet — click \"New configuration\" above to create one",
       "chat": "Chat",
       "embedding": "Embedding",
+      "rerank": "Rerank",
       "current": "Current",
       "notConfigured": "Not configured",
       "activate": "Activate",
@@ -641,6 +642,7 @@ export default {
       "testError": "Test failed",
       "testing": "Testing…",
       "testConn": "Test",
+      "testNotSupported": "Connectivity test is not supported for rerank models",
       "extraKeep": "Leave blank to keep current",
       "extraNew": "Encrypted on save, never shown again",
       "saveActivate": "Set as active provider after save"
