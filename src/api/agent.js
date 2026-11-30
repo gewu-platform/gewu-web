@@ -112,7 +112,7 @@ export function rejectToolCall(toolCallId, reason) {
 /**
  * 流式对话（SSE，POST + fetch + ReadableStream，对齐 sendMessageStream 模式）
  * @param {Object} data - { message, agentId?, systemPrompt?, modelId? }
- * @param {Object} callbacks - { onIteration, onDelta, onThought, onAction, onToolResult, onApprovalRequired, onDone, onError }
+ * @param {Object} callbacks - { onIteration, onDelta, onThought, onAction, onToolResult, onApprovalRequired, onRag, onSubagent, onDone, onError }
  */
 export async function agentChatStream(data, callbacks) {
   const token = localStorage.getItem('auth-token')
@@ -189,6 +189,13 @@ async function runAgentSse(baseUrl, data, token, callbacks) {
             case 'rag': callbacks.onRag?.(event); break
             case 'done': callbacks.onDone?.(event); break
             case 'error': callbacks.onError?.(event); break
+            // V2.10.0 R1：子 Agent 生命周期事件（subagent_started/running/completed/failed）
+            case 'subagent_started':
+            case 'subagent_running':
+            case 'subagent_completed':
+            case 'subagent_failed':
+              callbacks.onSubagent?.(event); break
+            default: break // 未知事件类型按契约忽略（跨版本向后兼容）
           }
         } catch (e) {
           console.warn('SSE 解析失败:', e, trimmed)

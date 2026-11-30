@@ -132,6 +132,12 @@
                 @toggle="msg.showReasoning = !msg.showReasoning"
               />
 
+              <!-- V2.11.0：子代理运行组（SSE subagent_* 事件按 runId 归并；无事件不渲染） -->
+              <SubagentRunGroup
+                v-if="msg.subagentRuns && msg.subagentRuns.length"
+                :runs="msg.subagentRuns"
+              />
+
               <!-- V2.5.0 M1.4：消息附图（缩略图，点击可放大） -->
               <div v-if="msg.imageUrls && msg.imageUrls.length" class="message-images">
                 <a
@@ -340,6 +346,8 @@ import RunCard from '@/components/chat/RunCard.vue'
 import EvidencePanel from '@/components/chat/EvidencePanel.vue'
 import CitationIndex from '@/components/chat/CitationIndex.vue'
 import SessionStrip from '@/components/chat/SessionStrip.vue'
+// V2.11.0 前端：子代理运行组（消费 SSE subagent_* 生命周期事件）
+import SubagentRunGroup from '@/components/chat/SubagentRunGroup.vue'
 
 // P8a 智能模式（方案 D）：开启后走编排层（模型+工具+会话留档）
 const smartMode = ref(false)
@@ -997,6 +1005,7 @@ async function sendSmartMessage(text) {
     toolIterations: [],
     toolsUsed: [],
     approval: null,
+    subagentRuns: [],
     showReasoning: true,
     ragHits: undefined
   })
@@ -1010,6 +1019,38 @@ async function sendSmartMessage(text) {
       aiMsg.toolIterations.push(it)
     }
     return it
+  }
+
+  /**
+   * V2.10.0 R1 / V2.11.0 前端：子代理生命周期事件消费（onSubagent，runId 串联归并）
+   * started：入列 running 行；running：补全（upsert）；completed/failed：终态（failed 记失败原因）
+   */
+  const upsertSubagentRun = (e) => {
+    if (!e || !e.runId) return
+    let run = aiMsg.subagentRuns.find(r => r.runId === e.runId)
+    if (!run) {
+      run = { runId: e.runId, state: 'running' }
+      aiMsg.subagentRuns.push(run)
+    }
+    if (e.workerAgentId) run.workerAgentId = e.workerAgentId
+    if (e.childSessionId) run.childSessionId = e.childSessionId
+    if (e.startedAt != null) run.startedAt = e.startedAt
+    if (e.eventType === 'subagent_started') {
+      // started 事件的 content = task 摘要
+      if (e.content) run.task = e.content
+      run.state = 'running'
+    } else if (e.eventType === 'subagent_running') {
+      run.state = 'running'
+    } else if (e.eventType === 'subagent_completed') {
+      run.state = 'completed'
+      if (e.durationMs != null) run.durationMs = e.durationMs
+    } else if (e.eventType === 'subagent_failed') {
+      // failed 事件的 content = 失败原因
+      run.state = 'failed'
+      if (e.content) run.reason = e.content
+      if (e.durationMs != null) run.durationMs = e.durationMs
+    }
+    scrollToBottom()
   }
 
   const finish = () => {
@@ -1064,6 +1105,7 @@ async function sendSmartMessage(text) {
           aiMsg.approval = { toolCallId: e.toolCallId, toolName: e.toolName, toolInput: e.toolInput, done: false, result: '' }
           scrollToBottom()
         },
+        onSubagent: upsertSubagentRun,
         onDone: (e) => {
           if (e.content) aiMsg.content = e.content
           aiMsg.model = e.modelId || aiMsg.model

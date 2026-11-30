@@ -57,6 +57,9 @@
               <svg v-if="cat.id === 'section-chat'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
               </svg>
+              <svg v-if="cat.id === 'section-memory'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="4"/>
+              </svg>
             </div>
             <span class="nav-item-label">{{ cat.label }}</span>
             <svg class="nav-item-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -514,6 +517,83 @@
             </div>
           </section>
 
+          <!-- 长期记忆（V2.11.0 R4 T4.4）：本人记忆条目列表 + 手动新增 + 删除 -->
+          <section class="settings-section" id="section-memory">
+            <div class="section-heading">
+              <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-600), var(--accent-700))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="4"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="section-title">{{ $t('settings.memory.title') }}</h2>
+                <p class="section-desc">{{ $t('settings.memory.desc') }}</p>
+              </div>
+            </div>
+
+            <div class="memory-panel">
+              <div class="memory-toolbar">
+                <button class="btn btn-secondary" @click="loadMemoryEntries">{{ $t('settings.memory.refresh') }}</button>
+                <span class="memory-hint">{{ $t('settings.memory.hint') }}</span>
+              </div>
+
+              <!-- 手动新增：内容 + 类别单选（fact/preference/decision，后端缺省 fact） -->
+              <div class="memory-add-card">
+                <div class="memory-add-content">
+                  <label>{{ $t('settings.memory.colContent') }}</label>
+                  <a-textarea
+                    v-model:value="newMemory.content"
+                    :placeholder="$t('settings.memory.contentPh')"
+                    :rows="2"
+                    :maxlength="2000"
+                  />
+                </div>
+                <div class="memory-add-side">
+                  <div class="memory-category">
+                    <label>{{ $t('settings.memory.category') }}</label>
+                    <a-radio-group v-model:value="newMemory.category">
+                      <a-radio value="fact">{{ $t('settings.memory.catFact') }}</a-radio>
+                      <a-radio value="preference">{{ $t('settings.memory.catPreference') }}</a-radio>
+                      <a-radio value="decision">{{ $t('settings.memory.catDecision') }}</a-radio>
+                    </a-radio-group>
+                  </div>
+                  <button class="btn btn-secondary memory-add-btn" :disabled="memoryAdding" @click="addMemoryEntryRow">
+                    {{ memoryAdding ? $t('settings.memory.adding') : $t('settings.memory.add') }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- 条目列表（content/category/source/createTime；字段缺省即隐藏不造假） -->
+              <table v-if="memoryEntries.length" class="plugin-table memory-table">
+                <thead>
+                  <tr>
+                    <th>{{ $t('settings.memory.colContent') }}</th>
+                    <th>{{ $t('settings.memory.colCategory') }}</th>
+                    <th>{{ $t('settings.memory.colSource') }}</th>
+                    <th>{{ $t('settings.memory.colTime') }}</th>
+                    <th>{{ $t('settings.memory.colAction') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="m in memoryEntries" :key="m.id">
+                    <td class="memory-td-content" :title="m.content">{{ m.content }}</td>
+                    <td>
+                      <span class="memory-cat" :class="`cat-${m.category}`">
+                        {{ $t(`settings.memory.cat_${m.category || 'unknown'}`) }}
+                      </span>
+                    </td>
+                    <td>{{ m.source ? $t(`settings.memory.source_${m.source}`) : '—' }}</td>
+                    <td class="memory-td-time">{{ formatMemoryTime(m.createTime) }}</td>
+                    <td class="td-actions">
+                      <button class="btn-sm danger" @click="removeMemoryEntry(m)">{{ $t('settings.memory.delete') }}</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p v-else class="plugin-empty">{{ memoryLoading ? $t('settings.memory.loading') : $t('settings.memory.empty') }}</p>
+            </div>
+          </section>
+
         <!-- 固定底部操作栏 -->
           </div>
         </div>
@@ -568,6 +648,8 @@ import { listProviders, createProvider, updateProvider, deleteProvider, activate
 import { getProfile, updateProfile, changePassword } from '@/api/user'
 import { listPlugins, createPlugin, installPlugin, uninstallPlugin, deletePlugin, reconnectPlugin } from '@/api/settings'
 import { listSkills, rescanSkills, getSkillsDir, setSkillsDir } from '@/api/settings'
+// V2.11.0 R4 T4.4 前端：长期记忆管理
+import { listMemoryEntries, createMemoryEntry, deleteMemoryEntry } from '@/api/memory'
 const { t } = useI18n()
 
 const router = useRouter()
@@ -586,7 +668,8 @@ const categories = computed(() => [
   { id: 'section-chat', label: t('settings.tabs.chat'), color: MODULE_COLORS.settingChat },
   { id: 'section-data', label: t('settings.tabs.data'), color: MODULE_COLORS.settingData },
   { id: 'section-plugin', label: t('settings.tabs.plugin'), color: MODULE_COLORS.settingPlugin },
-  { id: 'section-skill', label: t('settings.tabs.skill'), color: MODULE_COLORS.settingSkill }
+  { id: 'section-skill', label: t('settings.tabs.skill'), color: MODULE_COLORS.settingSkill },
+  { id: 'section-memory', label: t('settings.tabs.memory'), color: MODULE_COLORS.settingMemory }
 ])
 
 
@@ -645,7 +728,71 @@ async function manualCompact() {
   }
 }
 
-onMounted(() => { loadCompactConf() })
+onMounted(() => { loadCompactConf(); loadMemoryEntries() })
+
+// ==================== 长期记忆管理（V2.11.0 R4 T4.4 前端） ====================
+const memoryEntries = ref([])
+const memoryLoading = ref(false)
+const memoryAdding = ref(false)
+const newMemory = reactive({ content: '', category: 'fact' })
+
+async function loadMemoryEntries() {
+  memoryLoading.value = true
+  try {
+    const r = await listMemoryEntries()
+    const d = r && r.data !== undefined ? r.data : r
+    memoryEntries.value = Array.isArray(d) ? d : []
+  } catch (e) {
+    memoryEntries.value = []
+    message.error(t('settings.memory.loadFailed') + (e.message || t('common.failed')))
+  } finally {
+    memoryLoading.value = false
+  }
+}
+
+async function addMemoryEntryRow() {
+  const content = (newMemory.content || '').trim()
+  if (!content) { message.warning(t('settings.memory.contentRequired')); return }
+  memoryAdding.value = true
+  try {
+    await createMemoryEntry({ content, category: newMemory.category || 'fact' })
+    newMemory.content = ''
+    message.success(t('settings.memory.added'))
+    await loadMemoryEntries()
+  } catch (e) {
+    message.error(t('settings.memory.addFailed') + (e.message || t('common.failed')))
+  } finally {
+    memoryAdding.value = false
+  }
+}
+
+function removeMemoryEntry(m) {
+  Modal.confirm({
+    title: t('settings.memory.deleteTitle'),
+    content: t('settings.memory.deleteContent', { content: (m.content || '').slice(0, 60) }),
+    okText: t('settings.memory.delete'),
+    okType: 'danger',
+    cancelText: t('common.cancel'),
+    async onOk() {
+      try {
+        await deleteMemoryEntry(m.id)
+        message.success(t('settings.memory.deleted'))
+        await loadMemoryEntries()
+      } catch (e) {
+        message.error(t('settings.memory.deleteFailed') + (e.message || t('common.failed')))
+      }
+    }
+  })
+}
+
+/** createTime 为 ISO 字符串或 epoch，均可展示；缺省显示破折号（不造假） */
+function formatMemoryTime(v) {
+  if (v == null || v === '') return '—'
+  const d = new Date(v)
+  if (isNaN(d.getTime())) return String(v)
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
+}
 
 // ==================== 插件仓库（V2.0.0 R3） ====================
 const plugins = ref([])
@@ -1948,5 +2095,81 @@ onMounted(async () => {
 .skill-hint { font-size: 12px; color: var(--text-tertiary); }
 
 .td-allow { font-size: 12px; color: var(--text-secondary); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ==================== 长期记忆管理（V2.11.0 R4 T4.4 前端） ==================== */
+.memory-panel { display: flex; flex-direction: column; gap: 10px; }
+.memory-toolbar { display: flex; align-items: center; gap: 12px; }
+.memory-hint { font-size: 12px; color: var(--text-tertiary); }
+
+.memory-add-card {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+}
+
+.memory-add-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.memory-add-content label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.memory-add-side {
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.memory-category {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.memory-category label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.memory-add-btn { align-self: flex-start; }
+
+.memory-table .memory-td-content {
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-700);
+}
+
+.memory-table .memory-td-time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-500);
+  white-space: nowrap;
+}
+
+.memory-cat {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: var(--radius-semilg);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.memory-cat.cat-fact { background: rgba(var(--accent-rgb), 0.12); color: var(--accent-600); }
+.memory-cat.cat-preference { background: rgba(var(--warning-rgb), 0.12); color: var(--warning); }
+.memory-cat.cat-decision { background: rgba(var(--success-rgb), 0.14); color: var(--success); }
+.memory-cat.cat_unknown { background: var(--bg-tertiary); color: var(--text-tertiary); }
 
 </style>

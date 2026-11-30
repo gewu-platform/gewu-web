@@ -423,6 +423,16 @@ export default {
         "copy": "Copy answer",
         "evidenceChip": "{n} sources · see right panel"
       },
+      "subagent": {
+        "summary": "{n} subagents · total {s}",
+        "failChip": "{n} failed",
+        "running": "Running",
+        "done": "Done",
+        "failed": "Failed",
+        "noTask": "(no task summary)",
+        "noReason": "(no failure reason returned)",
+        "unknownWorker": "unknown worker"
+      },
       "panel": {
         "title": "Sources · latest answer",
         "sub": "Knowledge-base chunks cited by the latest answer, sorted by fusion score. Click a citation number in the answer to highlight the matching card here.",
@@ -580,7 +590,8 @@ export default {
       "chat": "Chat settings",
       "data": "Data",
       "plugin": "Plugins",
-      "skill": "Public Skills"
+      "skill": "Public Skills",
+      "memory": "Memory"
     },
     "account": {
       "title": "Account",
@@ -745,6 +756,41 @@ export default {
       "switchFailed": "Switch failed (directory missing or unreadable)",
       "dirPh": "e.g. C:\\Users\\25333\\.agents\\skills",
       "hint": "Note: changes take effect at runtime (in memory only) and fall back to config file / GEWU_SKILLS_DIR env after restart."
+    },
+    "memory": {
+      "title": "Long-term Memory",
+      "desc": "Cross-session memory entries for Agents: injected by relevance at session start; add or delete manually here",
+      "refresh": "Refresh",
+      "hint": "Embeddings are computed asynchronously after creation; entries become searchable once ready",
+      "colContent": "Content",
+      "colCategory": "Category",
+      "colSource": "Source",
+      "colTime": "Created",
+      "colAction": "Actions",
+      "contentPh": "Something to remember, e.g. I prefer TypeScript for frontend work",
+      "category": "Category",
+      "catFact": "Fact",
+      "catPreference": "Preference",
+      "catDecision": "Decision",
+      "cat_fact": "Fact",
+      "cat_preference": "Preference",
+      "cat_decision": "Decision",
+      "cat_unknown": "Unknown",
+      "source_manual": "Manual",
+      "source_auto": "Auto",
+      "add": "Add memory",
+      "adding": "Adding…",
+      "added": "Added; embedding is being computed in the background",
+      "addFailed": "Add failed: ",
+      "contentRequired": "Please enter the memory content",
+      "delete": "Delete",
+      "deleteTitle": "Delete memory entry",
+      "deleteContent": "Delete “{content}…”? It will no longer be injected or retrieved.",
+      "deleted": "Deleted",
+      "deleteFailed": "Delete failed: ",
+      "empty": "No memory entries yet — add one",
+      "loading": "Loading…",
+      "loadFailed": "Load failed: "
     },
     "pwd": {
       "fillAll": "Please fill in all fields",

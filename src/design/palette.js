@@ -17,7 +17,8 @@ export const COLORS = {
   teal: '#0D9488',    // 模块识别色（青）
   amber: '#F79009',   // = --warning
   green: '#12B76A',   // = --success
-  red: '#D92D20'      // = --danger
+  red: '#D92D20',     // = --danger
+  pink: '#DD2593'     // 模块识别色（粉，记忆管理）
 };
 
 /**
@@ -38,13 +39,14 @@ export const MODULE_COLORS = {
   statCost: COLORS.amber,
   statLatency: COLORS.red,
 
-  // 设置六个分区
+  // 设置七个分区
   settingAccount: COLORS.violet,
   settingModel: COLORS.brand,
   settingChat: COLORS.amber,
   settingData: COLORS.red,
   settingPlugin: COLORS.teal,
-  settingSkill: COLORS.green
+  settingSkill: COLORS.green,
+  settingMemory: COLORS.pink
 };
 
 /**

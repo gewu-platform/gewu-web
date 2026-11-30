@@ -423,6 +423,16 @@ export default {
         "copy": "复制回答",
         "evidenceChip": "{n} 条依据 · 右栏对照"
       },
+      "subagent": {
+        "summary": "{n} 个子代理 · 总耗时 {s}",
+        "failChip": "{n} 失败",
+        "running": "运行中",
+        "done": "完成",
+        "failed": "失败",
+        "noTask": "（无任务摘要）",
+        "noReason": "（未返回失败原因）",
+        "unknownWorker": "未知 worker"
+      },
       "panel": {
         "title": "溯源 · 最新回答",
         "sub": "当前最新回答引用的知识库片段，按融合分排序。点击正文引注编号，此处同步高亮。",
@@ -580,7 +590,8 @@ export default {
       "chat": "对话设置",
       "data": "数据管理",
       "plugin": "插件仓库",
-      "skill": "公共 Skill"
+      "skill": "公共 Skill",
+      "memory": "记忆管理"
     },
     "account": {
       "title": "账户设置",
@@ -745,6 +756,41 @@ export default {
       "switchFailed": "切换失败（目录不存在或不可读）",
       "dirPh": "例如 C:\\Users\\25333\\.agents\\skills",
       "hint": "说明：此处修改为运行时生效（仅内存），重启后回退到配置文件 / 环境变量 GEWU_SKILLS_DIR 的值。"
+    },
+    "memory": {
+      "title": "长期记忆",
+      "desc": "Agent 跨会话记忆条目：新会话开始时按相关性注入，可手动新增或删除",
+      "refresh": "刷新",
+      "hint": "新增后向量后台异步计算，完成即可参与检索与注入",
+      "colContent": "内容",
+      "colCategory": "类别",
+      "colSource": "来源",
+      "colTime": "创建时间",
+      "colAction": "操作",
+      "contentPh": "要记住的内容，例如：我偏好用 TypeScript 写前端",
+      "category": "类别",
+      "catFact": "事实",
+      "catPreference": "偏好",
+      "catDecision": "决策",
+      "cat_fact": "事实",
+      "cat_preference": "偏好",
+      "cat_decision": "决策",
+      "cat_unknown": "未知",
+      "source_manual": "手动",
+      "source_auto": "自动沉淀",
+      "add": "新增记忆",
+      "adding": "新增中…",
+      "added": "已新增，向量后台计算中",
+      "addFailed": "新增失败：",
+      "contentRequired": "请填写记忆内容",
+      "delete": "删除",
+      "deleteTitle": "删除记忆条目",
+      "deleteContent": "确定删除「{content}…」？删除后不再参与注入与检索。",
+      "deleted": "已删除",
+      "deleteFailed": "删除失败：",
+      "empty": "暂无记忆条目——新增一条试试",
+      "loading": "加载中…",
+      "loadFailed": "加载失败："
     },
     "pwd": {
       "fillAll": "请填写完整",
