@@ -1021,12 +1021,24 @@ async function sendSmartMessage(text) {
   try {
     await agentChatStreamSession(
       { sessionId: chatStore.sessionId, message: text,
-        knowledgeDocumentIds: (smartMode.value && kbEnabled.value && selectedDocIds.value.length) ? selectedDocIds.value : undefined },
+        // V2.9.1 语义修复：知识库开启即检索——未勾选文档 = 全库（全部文档），勾选 = 限定范围（选择器是过滤器不是开关）
+        knowledgeDocumentIds: (smartMode.value && kbEnabled.value)
+          ? (selectedDocIds.value.length ? selectedDocIds.value : knowledgeDocs.value.map(d => d.id))
+          : undefined },
       {
         onIteration: (e) => { aiMsg.toolIterationCount = e.iteration || 0; scrollToBottom() },
         onRag: (e) => {
-          // P8b：检索结果提示（hits>0 命中 / 0 无命中 / -1 失败）
           aiMsg.ragHits = e.ragHits
+          // V2.9.1 T1/T2：证据详情与 run 轨迹摘要（后端已透出；缺省不挂，条件渲染兜底）
+          if (Array.isArray(e.evidence) && e.evidence.length) aiMsg.evidence = e.evidence
+          if (e.run && typeof e.run === 'object') {
+            aiMsg.run = {
+              id: 'rag-' + Date.now(),
+              retrieveMs: e.run.retrieveMs ?? null,
+              evidenceCount: e.run.evidenceCount ?? null,
+              steps: Array.isArray(e.run.steps) ? e.run.steps : []
+            }
+          }
           scrollToBottom()
         },
         onDelta: (e) => { aiMsg.content += (e.content || ''); scrollToBottom() },
