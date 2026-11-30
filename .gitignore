@@ -1,3 +1,6 @@
 /node_modules/
 /.idea/
 /dist/
+
+# 设计过程产物（三方向初稿/融合稿/截图），仅本地保留不入库
+design-demos/
