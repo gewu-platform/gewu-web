@@ -421,7 +421,11 @@ export default {
         "expand": "（点击展开）",
         "collapse": "（点击收起）",
         "copy": "复制回答",
-        "evidenceChip": "{n} 条依据 · 右栏对照"
+        "evidenceChip": "{n} 条依据 · 右栏对照",
+        "bindings": "本次绑定",
+        "libChip": "库级绑定",
+        "libDocs": "{n} 篇文档",
+        "skillChip": "Skill"
       },
       "subagent": {
         "summary": "{n} 个子代理 · 总耗时 {s}",
@@ -543,6 +547,15 @@ export default {
       "approvalInherit": "继承默认（search 等外部工具需审批）",
       "approvalAll": "全部工具需审批（最严格）",
       "approvalNone": "免审批（可信 Agent，工具直接执行）",
+      "allowedTools": "工具白名单（空=不额外限制；非空=仅列表内工具可见可执行，与绑定工具取交集）",
+      "kbLibs": "默认知识库（库级绑定，检索时实时聚合全部文档）",
+      "approvalPolicy": "审批策略（按工具风险级）",
+      "approvalPolicyInherit": "继承 requireApproval 旧语义",
+      "approvalPolicyAll": "all — 全部审批（最严格）",
+      "approvalPolicyDangerous": "dangerous — 仅高危工具审批",
+      "approvalPolicyNone": "none — 免审批",
+      "pathDenylist": "路径黑名单（glob，逗号或换行分隔，空=不限制）",
+      "pathDenylistPh": "例如：**/secret/**, /etc/**",
       "enabled": "启用",
       "cancel": "取消",
       "repick": "← 重选模板",

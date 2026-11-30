@@ -110,6 +110,7 @@
             :msg="msg"
             :index="index"
             :duration-ms="assistantDurationMs(index)"
+            :doc-name-map="knowledgeDocNameMap"
           >
             <div class="run-body-inner">
               <!-- P8a 智能模式：RAG 提示 + 审批卡片 + 工具时间线 -->
@@ -361,6 +362,8 @@ const smartTitleText = computed(() => {
 // P8b RAG：知识库选择（智能模式开启时可用）
 const kbEnabled = ref(false)
 const knowledgeDocs = ref([])
+// V2.11.0 R5/T5.3：文档 id → 文件名映射（RunCard 本次绑定行文档名解析用，无造假回退 #id）
+const knowledgeDocNameMap = computed(() => Object.fromEntries(knowledgeDocs.value.map(d => [String(d.id), d.fileName])))
 const selectedDocIds = ref([])
 
 async function loadKnowledgeDocs() {
@@ -1077,7 +1080,10 @@ async function sendSmartMessage(text) {
               id: 'rag-' + Date.now(),
               retrieveMs: e.run.retrieveMs ?? null,
               evidenceCount: e.run.evidenceCount ?? null,
-              steps: Array.isArray(e.run.steps) ? e.run.steps : []
+              steps: Array.isArray(e.run.steps) ? e.run.steps : [],
+              // V2.11.0 R5/T5.3：本次绑定（knowledgeScope{source,knowledgeBaseIds,documentIds} + skillIds；缺失不挂，RunCard 条件渲染不造假）
+              knowledgeScope: (e.run.knowledgeScope && typeof e.run.knowledgeScope === 'object') ? e.run.knowledgeScope : null,
+              skillIds: Array.isArray(e.run.skillIds) ? e.run.skillIds : []
             }
           }
           scrollToBottom()

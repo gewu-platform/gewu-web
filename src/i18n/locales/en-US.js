@@ -421,7 +421,11 @@ export default {
         "expand": " (click to expand)",
         "collapse": " (click to collapse)",
         "copy": "Copy answer",
-        "evidenceChip": "{n} sources · see right panel"
+        "evidenceChip": "{n} sources · see right panel",
+        "bindings": "Bindings",
+        "libChip": "Library binding",
+        "libDocs": "{n} documents",
+        "skillChip": "Skill"
       },
       "subagent": {
         "summary": "{n} subagents · total {s}",
@@ -543,6 +547,15 @@ export default {
       "approvalInherit": "Inherit default (external tools need approval)",
       "approvalAll": "All tools need approval (strictest)",
       "approvalNone": "No approval (trusted agent)",
+      "allowedTools": "Tool allowlist (empty = no extra limit; non-empty = only listed tools visible/executable, intersected with bound tools)",
+      "kbLibs": "Default knowledge base (library-level binding, aggregates all documents at retrieval)",
+      "approvalPolicy": "Approval policy (by tool risk)",
+      "approvalPolicyInherit": "Inherit legacy requireApproval semantics",
+      "approvalPolicyAll": "all — approve everything (strictest)",
+      "approvalPolicyDangerous": "dangerous — approve dangerous tools only",
+      "approvalPolicyNone": "none — no approval",
+      "pathDenylist": "Path denylist (glob, comma/newline separated, empty = no limit)",
+      "pathDenylistPh": "e.g. **/secret/**, /etc/**",
       "enabled": "Enabled",
       "cancel": "Cancel",
       "repick": "← Re-pick template",

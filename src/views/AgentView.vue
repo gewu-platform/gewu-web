@@ -309,6 +309,31 @@
             <option :value="true">{{ $t('agent.modal.approvalAll') }}</option>
             <option :value="false">{{ $t('agent.modal.approvalNone') }}</option>
           </select>
+          <!-- V2.11.0 P2：R3 工具白名单（非空=仅列表内工具可见可执行，与绑定工具取交集） -->
+          <label>{{ $t('agent.modal.allowedTools') }}</label>
+          <div class="checkbox-row kb-row">
+            <label v-for="t in tools" :key="'at-' + t.name" class="checkbox-item" :title="t.description">
+              <input type="checkbox" :value="t.name" v-model="form.allowedTools" /> {{ t.name }}
+            </label>
+          </div>
+          <!-- V2.11.0 P2：R3 审批策略（按工具风险级，null=沿用 requireApproval 旧语义） -->
+          <label>{{ $t('agent.modal.approvalPolicy') }}</label>
+          <select v-model="form.approvalPolicy" class="approval-select">
+            <option :value="null">{{ $t('agent.modal.approvalPolicyInherit') }}</option>
+            <option value="all">{{ $t('agent.modal.approvalPolicyAll') }}</option>
+            <option value="dangerous">{{ $t('agent.modal.approvalPolicyDangerous') }}</option>
+            <option value="none">{{ $t('agent.modal.approvalPolicyNone') }}</option>
+          </select>
+          <!-- V2.11.0 P2：R3 路径黑名单（glob，deny 优先） -->
+          <label>{{ $t('agent.modal.pathDenylist') }}</label>
+          <textarea v-model="pathDenylistText" rows="2" class="denylist-input" :placeholder="$t('agent.modal.pathDenylistPh')"></textarea>
+          <!-- V2.11.0 P2：R5 默认知识库（库级绑定，当前单层库仅 default = 全库文档集合） -->
+          <label>{{ $t('agent.modal.kbLibs') }}</label>
+          <div class="checkbox-row kb-row">
+            <label class="checkbox-item">
+              <input type="checkbox" value="default" v-model="form.knowledgeBaseIds" /> default
+            </label>
+          </div>
           <label>{{ $t('agent.modal.enabled') }}</label>
           <input v-model="form.enabled" type="checkbox" class="single-check" />
           </div>
@@ -351,8 +376,17 @@ const form = reactive({
   requireApproval: null,
   role: null, allowedWorkers: [],
   knowledgeDocumentIds: [], ragTopK: 4,
-  skillIds: []
+  skillIds: [],
+  // V2.11.0 P2：R3 工具权限策略 + R5 库级知识绑定（null/空=旧行为，服务端强制）
+  allowedTools: [], approvalPolicy: null, knowledgeBaseIds: []
 })
+// 路径黑名单以文本编辑（glob，逗号/换行分隔），提交时解析为 List<String>
+const pathDenylistText = ref('')
+
+/** 文本 → glob 清单（逗号/换行分隔，去空白去空项） */
+function parseDenylistText(text) {
+  return (text || '').split(/[\n,，]/).map(s => s.trim()).filter(Boolean)
+}
 
 // T5 创建向导：模板与知识库数据
 const agentTemplates = computed(() => definitions.filter(d => (d.id || '').startsWith('template-')))
@@ -382,8 +416,12 @@ function applyTemplate(tpl) {
     knowledgeDocumentIds: [...(tpl.config?.knowledgeDocumentIds || [])],
     ragTopK: tpl.config?.ragTopK ?? 4,
     skillIds: [...(tpl.config?.skillIds || [])],
+    allowedTools: [...(tpl.config?.allowedTools || [])],
+    approvalPolicy: tpl.config?.approvalPolicy ?? null,
+    knowledgeBaseIds: [...(tpl.config?.knowledgeBaseIds || [])],
     enabled: true
   })
+  pathDenylistText.value = (tpl.config?.sandboxPathDenylist || []).join(', ')
   wizardStep.value = 2
 }
 
@@ -518,7 +556,8 @@ async function rejectPending(id) {
 
 function openCreateModal() {
   editingId.value = null
-  Object.assign(form, { name: '', description: '', systemPrompt: '', toolIds: [], maxIterations: 5, temperature: 0.7, enabled: true, requireApproval: null, role: null, allowedWorkers: [], knowledgeDocumentIds: [], ragTopK: 4, skillIds: [] })
+  Object.assign(form, { name: '', description: '', systemPrompt: '', toolIds: [], maxIterations: 5, temperature: 0.7, enabled: true, requireApproval: null, role: null, allowedWorkers: [], knowledgeDocumentIds: [], ragTopK: 4, skillIds: [], allowedTools: [], approvalPolicy: null, knowledgeBaseIds: [] })
+  pathDenylistText.value = ''
   wizardStep.value = 1
   loadKnowledgeDocs()
   loadSkills()
@@ -540,8 +579,12 @@ function openEditModal(agent) {
     allowedWorkers: [...(agent.config?.allowedWorkers || [])],
     knowledgeDocumentIds: [...(agent.config?.knowledgeDocumentIds || [])],
     ragTopK: agent.config?.ragTopK ?? 4,
-    skillIds: [...(agent.config?.skillIds || [])]
+    skillIds: [...(agent.config?.skillIds || [])],
+    allowedTools: [...(agent.config?.allowedTools || [])],
+    approvalPolicy: agent.config?.approvalPolicy ?? null,
+    knowledgeBaseIds: [...(agent.config?.knowledgeBaseIds || [])]
   })
+  pathDenylistText.value = (agent.config?.sandboxPathDenylist || []).join(', ')
   modalVisible.value = true
 }
 
@@ -561,6 +604,11 @@ async function submitModal() {
     knowledgeDocumentIds: form.knowledgeDocumentIds,
     ragTopK: form.ragTopK,
     skillIds: form.skillIds,
+    // V2.11.0 P2：R3 工具权限策略 + R5 库级知识绑定（走既有 AgentDefinitionRequest 契约）
+    allowedTools: form.allowedTools,
+    approvalPolicy: form.approvalPolicy,
+    sandboxPathDenylist: parseDenylistText(pathDenylistText.value),
+    knowledgeBaseIds: form.knowledgeBaseIds,
   }
   try {
     let res
@@ -1588,6 +1636,13 @@ onUnmounted(() => {
 
   input[type='checkbox'] { width: auto; padding: 0; }
   .single-check { justify-self: start; }
+}
+
+// V2.11.0 P2：路径黑名单输入（glob 清单）
+.denylist-input {
+  font-family: var(--font-mono, monospace);
+  font-size: 12.5px;
+  resize: vertical;
 }
 
 .checkbox-row {

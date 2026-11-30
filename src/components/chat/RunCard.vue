@@ -10,6 +10,16 @@
       </span>
     </div>
 
+    <!-- V2.11.0 R5/T5.3：本次绑定展示行（knowledgeScope + skillIds，后端透出；无绑定数据整行不渲染，不造假） -->
+    <div v-if="hasBindings" class="run-bindings">
+      <span class="rb-label">{{ t('chat.fusion.run.bindings') }}</span>
+      <template v-if="scopeBindings">
+        <span v-for="b in scopeBindings.baseIds" :key="'b-' + b" class="rb-chip rb-lib" :title="t('chat.fusion.run.libChip')">{{ b }} · {{ t('chat.fusion.run.libDocs', { n: scopeBindings.docIds.length }) }}</span>
+        <span v-for="d in scopeDocNames" :key="'d-' + d.id" class="rb-chip" :title="d.id">{{ d.name }}</span>
+      </template>
+      <span v-for="s in skillBindings" :key="'s-' + s" class="rb-chip rb-skill" :title="t('chat.fusion.run.skillChip')">{{ s }}</span>
+    </div>
+
     <!-- trace 摘要行：仅后端返回 msg.run.steps 时渲染（无则整块隐藏，不造假） -->
     <button v-if="hasTrace" class="run-toggle" type="button" :aria-expanded="traceOpen" @click="traceOpen = !traceOpen">
       <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
@@ -50,7 +60,9 @@ const props = defineProps({
   /** 消息在会话流中的下标（作 DOM 锚点 id 用） */
   index: { type: Number, required: true },
   /** 本次回答耗时 ms（run.durationMs 优先，缺省由父组件按相邻用户消息时间差估算；无则 null） */
-  durationMs: { type: Number, default: null }
+  durationMs: { type: Number, default: null },
+  /** 知识文档 id → 文件名映射（ChatView 智能模式已加载的列表派生；用于绑定行文档名解析，无命中显示 #id） */
+  docNameMap: { type: Object, default: () => ({}) }
 })
 
 const { t } = useI18n()
@@ -61,6 +73,26 @@ const runId = computed(() => props.msg.run?.id || '')
 const steps = computed(() => (Array.isArray(props.msg.run?.steps) ? props.msg.run.steps : []))
 const hasTrace = computed(() => steps.value.length > 0)
 const evidenceCount = computed(() => (Array.isArray(props.msg.evidence) ? props.msg.evidence.length : 0))
+
+// ==================== V2.11.0 R5/T5.3：本次绑定（rag 事件 run 摘要新字段） ====================
+// knowledgeScope{source,knowledgeBaseIds,documentIds} + skillIds；无绑定数据不渲染（前端不造假）
+const scopeBindings = computed(() => {
+  const ks = props.msg.run?.knowledgeScope
+  if (!ks || typeof ks !== 'object') return null
+  const baseIds = Array.isArray(ks.knowledgeBaseIds) ? ks.knowledgeBaseIds : []
+  const docIds = Array.isArray(ks.documentIds) ? ks.documentIds : []
+  if (!baseIds.length && !docIds.length) return null
+  return { baseIds, docIds }
+})
+const scopeDocNames = computed(() => {
+  if (!scopeBindings.value) return []
+  return scopeBindings.value.docIds.map(id => ({ id, name: props.docNameMap[String(id)] || ('#' + id) }))
+})
+const skillBindings = computed(() => {
+  const ids = props.msg.run?.skillIds
+  return Array.isArray(ids) ? ids.filter(Boolean) : []
+})
+const hasBindings = computed(() => !!scopeBindings.value || skillBindings.value.length > 0)
 
 const durationText = computed(() => {
   const ms = props.msg.run?.durationMs ?? props.durationMs
@@ -175,6 +207,45 @@ async function copyAnswer() {
 @keyframes run-pulse {
   0%, 100% { opacity: 0.35; }
   50% { opacity: 1; }
+}
+
+/* V2.11.0 R5/T5.3：本次绑定展示行 */
+.run-bindings {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--border-low);
+}
+
+.rb-label {
+  color: var(--text-500);
+  flex-shrink: 0;
+}
+
+.rb-chip {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-600);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-low);
+  border-radius: 999px;
+  padding: 1px 8px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rb-lib,
+.rb-skill {
+  color: var(--accent-700);
+  background: var(--accent-soft);
+  border-color: var(--accent-a3);
 }
 
 /* trace 摘要行（默认态）与展开区 */
