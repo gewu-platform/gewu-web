@@ -402,6 +402,45 @@ export default {
       "usage": "Context usage: ~{used} / {threshold} tokens ({percent}%)",
       "autoOn": ", auto-compact above threshold",
       "autoOff": ", auto-compact off"
+    },
+    "fusion": {
+      "strip": {
+        "untitled": "New session",
+        "na": "—",
+        "model": "Model",
+        "retrieval": "Retrieval",
+        "kbOn": "On · {n} docs selected",
+        "kbOff": "Off"
+      },
+      "run": {
+        "streaming": "Generating",
+        "done": "Done · {s}",
+        "doneNa": "Done",
+        "trace": "Run trace",
+        "summary": "{steps} steps · retrieve {ms}ms · {evidence} evidences",
+        "expand": " (click to expand)",
+        "collapse": " (click to collapse)",
+        "copy": "Copy answer",
+        "evidenceChip": "{n} sources · see right panel"
+      },
+      "panel": {
+        "title": "Sources · latest answer",
+        "sub": "Knowledge-base chunks cited by the latest answer, sorted by fusion score. Click a citation number in the answer to highlight the matching card here.",
+        "empty": "No source data yet: the current answer carries no evidence fields (shown automatically once the backend provides evidence; no placeholder data is faked)",
+        "unnamedDoc": "Untitled document",
+        "citeRef": "Citation [{n}]",
+        "rankBm25": "BM25 rank {n}",
+        "rankVector": "Vector rank {n}",
+        "collapse": "Collapse sources panel",
+        "expand": "Expand sources panel"
+      },
+      "index": {
+        "title": "Session citation index",
+        "count": "{n} items · numbers match inline superscripts",
+        "sub": "All knowledge-base chunks cited in this session, sorted by number; per-message evidence (sorted by fusion score) lives in the right panel.",
+        "score": "Fusion score {s}",
+        "from": "From {run}"
+      }
     }
   },
   "agent": {

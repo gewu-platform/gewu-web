@@ -76,7 +76,7 @@
     <!-- 主聊天区 -->
     <main class="chat-main">
       <!-- 消息列表 -->
-      <div class="messages-container" ref="messagesContainer">
+      <div class="messages-container" ref="messagesContainer" @click="onStreamClick">
         <div v-if="chatStore.messages.length === 0 && !chatStore.isLoading" class="welcome">
           <div class="welcome-icon">🔗</div>
           <h2>{{ $t('chat.hero.title') }}</h2>
@@ -94,59 +94,91 @@
           </div>
         </div>
 
-        <div
-          v-for="(msg, index) in chatStore.messages"
-          :key="msg.id || index"
-          class="message-row"
-          :class="[msg.role, { 'compact-mark': msg.contentType === 'compact' }]"
-        >
-          <div class="avatar">
-            {{ msg.contentType === 'compact' ? '📦' : (msg.role === 'user' ? '👤' : '🤖') }}
+        <!-- T4.4 融合稿 D：卷首元信息横条（承 B，轻量一条） -->
+        <SessionStrip
+          v-if="chatStore.messages.length"
+          :name="stripSessionName"
+          :model="stripModel"
+          :retrieval="stripRetrieval"
+          :date="stripDate"
+        />
+
+        <template v-for="(msg, index) in chatStore.messages" :key="msg.id || index">
+          <!-- T4.4 融合稿 D：assistant 消息以 run 卡呈现（承 C） -->
+          <RunCard
+            v-if="msg.role === 'assistant' && msg.contentType !== 'compact'"
+            :msg="msg"
+            :index="index"
+            :duration-ms="assistantDurationMs(index)"
+          >
+            <div class="run-body-inner">
+              <!-- P8a 智能模式：RAG 提示 + 审批卡片 + 工具时间线 -->
+              <div v-if="msg.ragHits !== undefined" class="rag-badge" :class="{ miss: msg.ragHits <= 0 }">
+                {{ msg.ragHits > 0 ? $t('chat.msg.ragHits', { n: msg.ragHits }) : msg.ragHits === 0 ? $t('chat.msg.ragEmpty') : $t('chat.msg.ragFailed') }}
+              </div>
+              <ApprovalCard
+                v-if="msg.approval"
+                :tool-name="msg.approval.toolName"
+                :tool-input="msg.approval.toolInput"
+                :done="msg.approval.done"
+                :result="msg.approval.result"
+                @approve="approveTool(msg)"
+                @reject="rejectTool(msg)"
+              />
+              <ReasoningTimeline
+                v-if="msg.toolIterations && msg.toolIterations.length"
+                :iterations="msg.toolIterations"
+                :show="msg.showReasoning"
+                @toggle="msg.showReasoning = !msg.showReasoning"
+              />
+
+              <!-- V2.5.0 M1.4：消息附图（缩略图，点击可放大） -->
+              <div v-if="msg.imageUrls && msg.imageUrls.length" class="message-images">
+                <a
+                  v-for="(u, i) in msg.imageUrls"
+                  :key="i"
+                  :href="u"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="message-image-link"
+                >
+                  <img :src="u" :alt="$t('chat.msg.attachAlt')" class="message-image" />
+                </a>
+              </div>
+
+              <div class="message-text" v-html="renderAnswerHtml(msg, index)"></div>
+            </div>
+          </RunCard>
+
+          <!-- 用户消息 / 压缩标记：维持原气泡形态 -->
+          <div v-else class="message-row" :class="[msg.role, { 'compact-mark': msg.contentType === 'compact' }]">
+            <div class="avatar">
+              {{ msg.contentType === 'compact' ? '📦' : '👤' }}
+            </div>
+            <div class="message-bubble">
+              <div class="message-meta">
+                <span v-if="msg.contentType !== 'compact'" class="role-label">{{ $t('chat.msg.me') }}</span>
+                <span class="time">{{ formatTime(msg.timestamp) }}</span>
+              </div>
+
+              <!-- V2.5.0 M1.4：用户消息附图（缩略图，点击可放大） -->
+              <div v-if="msg.imageUrls && msg.imageUrls.length" class="message-images">
+                <a
+                  v-for="(u, i) in msg.imageUrls"
+                  :key="i"
+                  :href="u"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="message-image-link"
+                >
+                  <img :src="u" :alt="$t('chat.msg.attachAlt')" class="message-image" />
+                </a>
+              </div>
+
+              <div class="message-text" v-html="renderMarkdown(msg.content)"></div>
+            </div>
           </div>
-          <div class="message-bubble">
-            <div class="message-meta">
-              <span v-if="msg.contentType !== 'compact'" class="role-label">{{ msg.role === 'user' ? $t('chat.msg.me') : 'AI' }}</span>
-              <span v-if="msg.model && msg.contentType !== 'compact'" class="model-tag">{{ msg.model }}</span>
-              <span class="time">{{ formatTime(msg.timestamp) }}</span>
-            </div>
-
-            <!-- P8a 智能模式：RAG 提示 + 审批卡片 + 工具时间线 -->
-            <div v-if="msg.role === 'assistant' && msg.ragHits !== undefined" class="rag-badge" :class="{ miss: msg.ragHits <= 0 }">
-              {{ msg.ragHits > 0 ? $t('chat.msg.ragHits', { n: msg.ragHits }) : msg.ragHits === 0 ? $t('chat.msg.ragEmpty') : $t('chat.msg.ragFailed') }}
-            </div>
-            <ApprovalCard
-              v-if="msg.approval"
-              :tool-name="msg.approval.toolName"
-              :tool-input="msg.approval.toolInput"
-              :done="msg.approval.done"
-              :result="msg.approval.result"
-              @approve="approveTool(msg)"
-              @reject="rejectTool(msg)"
-            />
-            <ReasoningTimeline
-              v-if="msg.toolIterations && msg.toolIterations.length"
-              :iterations="msg.toolIterations"
-              :show="msg.showReasoning"
-              @toggle="msg.showReasoning = !msg.showReasoning"
-            />
-
-            <!-- V2.5.0 M1.4：用户消息附图（缩略图，点击可放大） -->
-            <div v-if="msg.imageUrls && msg.imageUrls.length" class="message-images">
-              <a
-                v-for="(u, i) in msg.imageUrls"
-                :key="i"
-                :href="u"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="message-image-link"
-              >
-                <img :src="u" :alt="$t('chat.msg.attachAlt')" class="message-image" />
-              </a>
-            </div>
-
-            <div class="message-text" v-html="renderMarkdown(msg.content)"></div>
-          </div>
-        </div>
+        </template>
 
         <!-- 加载中（流式时首 chunk 前显示） -->
         <div v-if="chatStore.isLoading && !hasStreamingMessage" class="message-row assistant">
@@ -157,6 +189,13 @@
             </div>
           </div>
         </div>
+
+        <!-- T4.4 融合稿 D：卷尾全局引证索引（承 B，编号脚注，默认折叠；双锚正向端在正文上标） -->
+        <CitationIndex
+          v-model:open="citationIndexOpen"
+          :citations="sessionCitations"
+          @locate="locateCitation"
+        />
       </div>
 
       <!-- 输入区 -->
@@ -277,6 +316,9 @@
         </div>
       </div>
     </main>
+
+    <!-- T4.4 融合稿 D：右侧常驻溯源栏（承 A，当前消息依据按融合分排序；可折叠适配窄屏） -->
+    <EvidencePanel :cards="panelCards" :hot-ev-id="hotEvId" />
   </div>
 </template>
 
@@ -293,6 +335,11 @@ import { getDocuments } from '@/api/knowledge'
 import { getAgentTools } from '@/api/agent'
 import ApprovalCard from '@/components/agent/ApprovalCard.vue'
 import ReasoningTimeline from '@/components/agent/ReasoningTimeline.vue'
+// T4.4 融合稿 D：run 卡 / 溯源栏 / 引证索引 / 卷首元信息
+import RunCard from '@/components/chat/RunCard.vue'
+import EvidencePanel from '@/components/chat/EvidencePanel.vue'
+import CitationIndex from '@/components/chat/CitationIndex.vue'
+import SessionStrip from '@/components/chat/SessionStrip.vue'
 
 // P8a 智能模式（方案 D）：开启后走编排层（模型+工具+会话留档）
 const smartMode = ref(false)
@@ -364,6 +411,117 @@ const hasStreamingMessage = computed(() =>
 function renderMarkdown(content) {
   return marked.parse(content || '', { breaks: true, gfm: true })
 }
+
+// ==================== T4.4 融合稿 D：溯源栏 / run 卡 / 引证索引 ====================
+// 后端 R1 暂无 evidence/run 字段：以下全部条件渲染，字段缺失即整块隐藏，不造假数据。
+// 约定字段（R1 上线后即插即用）：
+//   msg.run      = { id, durationMs, retrieveMs, steps: [{ key, detail, code?, metric?, durationMs? }] }
+//   msg.evidence = [{ id?, docName?, docTitle?, quote?, text?, fusedScore?|score?, rankBm25?, rankVector? }]
+const citationIndexOpen = ref(false)
+const hotEvId = ref('')
+
+/** 全会话引证索引：按消息顺序归并各 assistant 消息 evidence，编全局号 */
+const sessionCitations = computed(() => {
+  const out = []
+  let no = 0
+  chatStore.messages.forEach((m, idx) => {
+    if (m.role !== 'assistant' || !Array.isArray(m.evidence)) return
+    m.evidence.forEach((ev, i) => {
+      no++
+      out.push({
+        no,
+        evId: String(ev.id || `m${idx}e${i}`),
+        localNo: i + 1,
+        docName: ev.docName || ev.docTitle || ev.source || '',
+        quote: ev.quote || ev.text || '',
+        score: ev.fusedScore ?? ev.score ?? null,
+        rankBm25: ev.rankBm25 ?? null,
+        rankVector: ev.rankVector ?? null,
+        msgIndex: idx,
+        runLabel: m.run?.id || `#${idx + 1}`
+      })
+    })
+  })
+  return out
+})
+
+/** 右栏数据：最新一条携带 evidence 的 assistant 消息，按融合分降序（融合原则①：与卷尾索引职责分层） */
+const panelCards = computed(() => {
+  let latest = -1
+  for (let i = chatStore.messages.length - 1; i >= 0; i--) {
+    const m = chatStore.messages[i]
+    if (m.role === 'assistant' && Array.isArray(m.evidence) && m.evidence.length) { latest = i; break }
+  }
+  if (latest < 0) return []
+  return sessionCitations.value
+    .filter(c => c.msgIndex === latest)
+    .sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
+})
+
+/** run 卡耗时：run.durationMs 优先，否则按相邻用户消息时间差估算（无可用时间差时返回 null） */
+function assistantDurationMs(index) {
+  const m = chatStore.messages[index]
+  if (m?.run?.durationMs != null) return m.run.durationMs
+  for (let i = index - 1; i >= 0; i--) {
+    if (chatStore.messages[i].role === 'user') {
+      const d = (m?.timestamp || 0) - (chatStore.messages[i].timestamp || 0)
+      return d > 0 ? d : null
+    }
+  }
+  return null
+}
+
+/** assistant 正文渲染：evidence 存在时把正文里的 [n] 标记转成上标引注（↔ 卷尾脚注双锚；无标记则不注入） */
+function renderAnswerHtml(msg, index) {
+  let html = renderMarkdown(msg.content)
+  if (Array.isArray(msg.evidence) && msg.evidence.length) {
+    html = html.replace(/\[(\d{1,2})\](?!\()/g, (raw, n) => {
+      const hit = sessionCitations.value.find(c => c.msgIndex === index && c.localNo === Number(n))
+      return hit
+        ? `<sup class="cite"><a href="#gw-fn-${hit.no}" data-ev="${hit.evId}">${n}</a></sup>`
+        : raw
+    })
+  }
+  return html
+}
+
+/** 正文上标引注点击：高亮右栏对应依据卡 + 展开并跳到卷尾脚注（双锚正向） */
+function onStreamClick(e) {
+  const a = e.target.closest('sup.cite a')
+  if (!a) return
+  e.preventDefault()
+  hotEvId.value = a.dataset.ev || ''
+  citationIndexOpen.value = true
+  nextTick(() => {
+    const href = a.getAttribute('href') || ''
+    const fn = href.startsWith('#') ? document.getElementById(href.slice(1)) : null
+    fn?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  })
+}
+
+/** 卷尾脚注「引自 run」点击：回跳到对应消息 run 卡（双锚反向） */
+function locateCitation(c) {
+  const el = document.getElementById(`gw-msg-${c.msgIndex}`)
+  el?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+}
+
+// ===== 卷首元信息（承 B：轻量横条） =====
+const stripSessionName = computed(() => {
+  if (!chatStore.sessionId) return t('chat.fusion.strip.untitled')
+  const s = (chatStore.sessions || []).find(x => x.id === chatStore.sessionId)
+  return s ? sessionTitle(s) : t('chat.fusion.strip.untitled')
+})
+const stripModel = computed(() => chatStore.currentModel || activeModelId.value || t('chat.fusion.strip.na'))
+const stripRetrieval = computed(() => {
+  if (!kbEnabled.value) return t('chat.fusion.strip.kbOff')
+  const n = selectedDocIds.value.length || knowledgeDocs.value.length
+  return t('chat.fusion.strip.kbOn', { n })
+})
+const { locale } = useI18n()
+const stripDate = computed(() => {
+  const first = chatStore.messages.find(m => m.timestamp)
+  return new Date(first?.timestamp || Date.now()).toLocaleDateString(locale.value)
+})
 
 function formatTime(ts) {
   if (!ts) return ''
@@ -1542,6 +1700,20 @@ async function initialize() {
     border-left: 3px solid var(--accent);
     padding-left: 12px;
     color: var(--text-secondary);
+  }
+}
+
+/* T4.4 融合稿 D：正文上标引注（↔ 卷尾脚注双锚）；run 卡内正文间距 */
+.run-body-inner .rag-badge { margin-top: 4px; }
+.message-text {
+  :deep(sup.cite) { font-size: 11px; line-height: 0; }
+  :deep(sup.cite a) {
+    color: var(--accent-700);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent-a5);
+    padding: 0 2px;
+    font-family: var(--font-mono);
+    &:hover { background: var(--accent-soft); }
   }
 }
 

@@ -402,6 +402,45 @@ export default {
       "usage": "上下文用量：约 {used} / {threshold} tokens（{percent}%）",
       "autoOn": "，超阈值自动压缩",
       "autoOff": "，自动压缩已关闭"
+    },
+    "fusion": {
+      "strip": {
+        "untitled": "新会话",
+        "na": "—",
+        "model": "模型",
+        "retrieval": "检索",
+        "kbOn": "开 · 已选 {n} 篇",
+        "kbOff": "关"
+      },
+      "run": {
+        "streaming": "生成中",
+        "done": "完成 · {s}",
+        "doneNa": "完成",
+        "trace": "运行轨迹",
+        "summary": "{steps} 步 · 检索 {ms}ms · {evidence} 条证据",
+        "expand": "（点击展开）",
+        "collapse": "（点击收起）",
+        "copy": "复制回答",
+        "evidenceChip": "{n} 条依据 · 右栏对照"
+      },
+      "panel": {
+        "title": "溯源 · 最新回答",
+        "sub": "当前最新回答引用的知识库片段，按融合分排序。点击正文引注编号，此处同步高亮。",
+        "empty": "暂无溯源数据：当前回答未携带依据字段（后端 evidence 上线后自动展示，不展示占位数据）",
+        "unnamedDoc": "未命名文档",
+        "citeRef": "引注 [{n}]",
+        "rankBm25": "BM25 路 rank {n}",
+        "rankVector": "向量路 rank {n}",
+        "collapse": "收起溯源栏",
+        "expand": "展开溯源栏"
+      },
+      "index": {
+        "title": "本会话引证索引",
+        "count": "{n} 条 · 编号与正文上标对应",
+        "sub": "全会话引用的知识库片段，按编号排序；当前消息的依据（按融合分）见右侧溯源栏。",
+        "score": "融合分 {s}",
+        "from": "引自 {run}"
+      }
     }
   },
   "agent": {
