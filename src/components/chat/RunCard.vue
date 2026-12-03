@@ -14,7 +14,7 @@
     <!-- V2.13.1：默认收起（库级 chip + 溢出计数），点击展开完整列表——修复 52 篇文档 chips 撑爆卡片、正文被挤出 -->
     <div v-if="hasBindings" class="run-bindings" :class="{ open: bindingsOpen }">
       <button class="rb-head" type="button" :aria-expanded="bindingsOpen" @click="bindingsOpen = !bindingsOpen">
-        <svg class="chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <svg aria-hidden="true" class="chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         <span class="rb-label">{{ t('chat.fusion.run.bindings') }}</span>
         <span class="rb-summary">
           {{ scopeBindings ? t('chat.fusion.run.libDocs', { n: scopeBindings.docIds.length }) : '' }}
@@ -36,7 +36,7 @@
 
     <!-- trace 摘要行：仅后端返回 msg.run.steps 时渲染（无则整块隐藏，不造假） -->
     <button v-if="hasTrace" class="run-toggle" type="button" :aria-expanded="traceOpen" @click="traceOpen = !traceOpen">
-      <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      <svg aria-hidden="true" class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
       {{ t('chat.fusion.run.trace') }} · <b>{{ summaryText }}</b>{{ traceOpen ? t('chat.fusion.run.collapse') : t('chat.fusion.run.expand') }}
     </button>
     <div v-if="hasTrace && traceOpen" class="trace">
@@ -56,7 +56,7 @@
 
     <div class="run-foot">
       <button class="link-chip" type="button" @click="copyAnswer">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         {{ copied ? t('common.copied') : t('chat.fusion.run.copy') }}
       </button>
       <span v-if="evidenceCount" class="link-chip">{{ t('chat.fusion.run.evidenceChip', { n: evidenceCount }) }}</span>

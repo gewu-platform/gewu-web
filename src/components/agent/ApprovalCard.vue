@@ -68,8 +68,8 @@ const isAdmin = computed(() => authStore.isAdmin)
 
       &:disabled { opacity: 0.5; cursor: not-allowed; }
     }
-    .btn-approve { background: var(--success); color: white; }
-    .btn-reject { background: rgba(248, 81, 73, 0.9); color: white; }
+    .btn-approve { background: var(--success); color: var(--paper, #FFFFFF); }
+    .btn-reject { background: rgba(var(--danger-rgb), 0.9); color: var(--paper, #FFFFFF); }
   }
   .approval-result {
     margin-top: 8px;

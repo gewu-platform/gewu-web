@@ -359,7 +359,8 @@ export default {
       "pickDocsNone": "未命中文档",
       "kbEmpty": "知识库为空，请先在「知识库」页上传文档",
       "clearHistory": "🗑 清除会话历史",
-      "estCost": "预估费用 ${cost}"
+      "estCost": "预估费用 ${cost}",
+      "estCostLabel": "预估费用"
     },
     "msgs": {
       "renameEmpty": "名称不能为空",

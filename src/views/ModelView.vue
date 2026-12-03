@@ -139,9 +139,9 @@ onMounted(() => {
   border-radius: var(--radius-lg);
   padding: 20px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
   &:hover { border-color: var(--accent); }
-  &.active { border-color: var(--accent); background: rgba(88, 166, 255, 0.06); }
+  &.active { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.06); }
 }
 
 .model-header {
@@ -159,7 +159,7 @@ onMounted(() => {
 .badge {
   padding: 2px 8px;
   background: var(--accent);
-  color: white;
+  color: var(--paper, #FFFFFF);
   border-radius: var(--radius-xs);
   font-size: 11px;
   font-weight: 600;
@@ -199,7 +199,7 @@ onMounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--overlay, rgba(0, 0, 0, 0.5));
   display: flex;
   align-items: center;
   justify-content: center;

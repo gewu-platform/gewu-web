@@ -1300,7 +1300,7 @@ onMounted(async () => {
   width: 280px;
   flex-shrink: 0;
   background: var(--bg-secondary);
-  border-right: 1px solid rgba(0,0,0,0.06);
+  border-right: 1px solid var(--shadow-color-soft);
   display: flex;
   flex-direction: column;
   padding: 28px 0;
@@ -1313,7 +1313,7 @@ onMounted(async () => {
   gap: 14px;
   padding: 0 20px 24px;
   margin-bottom: 4px;
-  border-bottom: 1px solid rgba(0,0,0,0.06);
+  border-bottom: 1px solid var(--shadow-color-soft);
 }
 
 .nav-avatar {
@@ -1324,7 +1324,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--paper);
   flex-shrink: 0;
 }
 
@@ -1580,7 +1580,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--paper);
   flex-shrink: 0;
 }
 
@@ -1595,6 +1595,8 @@ onMounted(async () => {
   color: var(--text-800);
   margin: 0;
   letter-spacing: -0.3px;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .section-desc {
@@ -1656,7 +1658,7 @@ onMounted(async () => {
 
 .field-divider {
   height: 1px;
-  background: rgba(0,0,0,0.04);
+  background: var(--shadow-color-soft);
   margin: 20px 0;
 }
 
@@ -1843,7 +1845,7 @@ onMounted(async () => {
   justify-content: flex-end;
   padding: 16px 40px 24px;
   background: var(--bg-primary);
-  border-top: 1px solid rgba(0,0,0,0.06);
+  border-top: 1px solid var(--shadow-color-soft);
   flex-shrink: 0;
 }
 
@@ -1888,7 +1890,7 @@ onMounted(async () => {
   .settings-nav {
     width: 100%;
     border-right: none;
-    border-bottom: 1px solid rgba(0,0,0,0.06);
+    border-bottom: 1px solid var(--shadow-color-soft);
     padding: 16px 0;
   }
   .nav-list { flex-direction: row; padding: 0 12px; overflow-x: auto; }
@@ -2033,15 +2035,15 @@ onMounted(async () => {
 .btn-sm.ok {
   background: var(--accent-600);
   border-color: var(--accent-600);
-  color: #fff;
+  color: var(--paper);
 }
-.btn-sm.ok:hover { background: var(--accent-700); border-color: var(--accent-700); color: #fff; }
+.btn-sm.ok:hover { background: var(--accent-700); border-color: var(--accent-700); color: var(--paper); }
 .btn-sm.danger {
   background: var(--bg-secondary);
   border-color: #fecdd3;
-  color: #E11D48;
+  color: var(--danger);
 }
-.btn-sm.danger:hover { background: #fff1f2; border-color: #E11D48; }
+.btn-sm.danger:hover { background: #fff1f2; border-color: var(--danger); }
 .plugin-empty { font-size: 13px; color: var(--text-tertiary); }
 /* Skill 清单：目录扫描产物只读展示（FastGPT 风格浅底列表） */
 .skill-list {

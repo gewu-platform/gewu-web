@@ -13,7 +13,7 @@
       lines       文件 + 两条正文横线
       single-line 文件 + 一条居中横线（空态用）
   -->
-  <svg
+  <svg aria-hidden="true"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"

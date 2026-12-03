@@ -3,7 +3,7 @@
     <!-- ===== 管理控制台（P8a 方案 D）===== -->
     <div class="console-section">
       <div class="console-header">
-        <h2><svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>{{ $t('agent.console.title') }}</h2>
+        <h2><svg aria-hidden="true" class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>{{ $t('agent.console.title') }}</h2>
         <div class="console-actions">
           <div class="health-pill" :class="{ up: healthStatus === 'UP' }">
             <span class="health-dot"></span>
@@ -72,7 +72,7 @@
       <!-- 工具清单 + 待审批 -->
       <div class="console-grid">
         <div class="console-card">
-          <h3><svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>{{ $t('agent.tools.title', { n: tools.length }) }}</h3>
+          <h3><svg aria-hidden="true" class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>{{ $t('agent.tools.title', { n: tools.length }) }}</h3>
           <table class="tools-table">
             <thead>
               <tr>
@@ -101,7 +101,7 @@
         </div>
 
         <div class="console-card">
-          <h3><svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>{{ $t('agent.pending.title', { n: pendingCount }) }}</h3>
+          <h3><svg aria-hidden="true" class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>{{ $t('agent.pending.title', { n: pendingCount }) }}</h3>
           <div v-if="pendingCount === 0" class="empty-tip">{{ $t('agent.pending.empty') }}</div>
           <div v-for="(req, id) in pendingRequests" :key="id" class="pending-item">
             <div class="pending-tool">{{ req.toolName }}</div>
@@ -165,7 +165,7 @@
         <main class="agent-main">
           <div class="messages-container" ref="messagesContainer">
             <div v-if="messages.length === 0" class="welcome">
-              <div class="welcome-icon">🧠</div>
+              <div class="welcome-icon"><svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M12 7V3"/><path d="M8 3h8"/><path d="M9 12h6"/><path d="M9 15h4"/></svg></div>
               <h2>{{ $t('agent.debug.title') }}</h2>
               <p>{{ $t('agent.debug.sub') }}</p>
               <div class="quick-actions">
@@ -176,7 +176,7 @@
             </div>
 
             <div v-for="(msg, idx) in messages" :key="idx" class="message-row" :class="msg.role">
-              <div class="avatar">{{ msg.role === 'user' ? '👤' : '🤖' }}</div>
+              <div class="avatar" :class="msg.role === 'user' ? 'avatar-user' : 'avatar-ai'" :aria-label="msg.role === 'user' ? 'User' : 'AI'">{{ msg.role === 'user' ? 'U' : 'AI' }}</div>
               <div class="message-bubble">
                 <!-- 审批提示 -->
                 <div v-if="msg.approval" class="approval-box">
@@ -838,11 +838,11 @@ onUnmounted(() => {
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 12px;
-  background: rgba(248, 81, 73, 0.12);
+  background: rgba(var(--danger-rgb), 0.12);
   color: var(--danger);
 
   &.up {
-    background: rgba(52, 211, 153, 0.12);
+    background: rgba(var(--success-rgb), 0.12);
     color: var(--success);
   }
 
@@ -859,7 +859,7 @@ onUnmounted(() => {
   border-radius: 999px;
   border: none;
   background: linear-gradient(135deg, var(--accent-600), var(--module-indigo));
-  color: white;
+  color: var(--paper, #FFFFFF);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -918,7 +918,7 @@ onUnmounted(() => {
   border-radius: 999px;
   font-size: 11px;
 
-  &.on { background: rgba(52, 211, 153, 0.12); color: var(--success); }
+  &.on { background: rgba(var(--success-rgb), 0.12); color: var(--success); }
   &.off { background: rgba(var(--text-400-rgb), 0.15); color: var(--text-tertiary); }
 }
 
@@ -933,8 +933,8 @@ onUnmounted(() => {
   background: rgba(var(--text-400-rgb), 0.15);
   color: var(--text-tertiary);
 
-  &.ba-strict { background: rgba(251, 146, 60, 0.14); color: #f97316; }
-  &.ba-trust { background: rgba(52, 211, 153, 0.12); color: var(--success); }
+  &.ba-strict { background: rgba(var(--warning-rgb), 0.14); color: var(--warning); }
+  &.ba-trust { background: rgba(var(--success-rgb), 0.12); color: var(--success); }
 }
 
 .approval-select {
@@ -996,7 +996,7 @@ onUnmounted(() => {
   font-size: 12px;
   color: var(--text-600);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
   font-family: inherit;
 }
 .page-btn:hover:not(:disabled) { border-color: var(--accent-300); color: var(--accent-600); }
@@ -1046,7 +1046,7 @@ onUnmounted(() => {
   font-size: 10px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: rgba(52, 211, 153, 0.12);
+  background: rgba(var(--success-rgb), 0.12);
   color: var(--success);
 
   &.required {
@@ -1082,8 +1082,8 @@ onUnmounted(() => {
   cursor: pointer;
 
   &:hover { background: var(--bg-tertiary); }
-  &.ok { background: var(--success); border-color: var(--success); color: white; }
-  &.danger { background: rgba(248, 81, 73, 0.9); border-color: transparent; color: white; }
+  &.ok { background: var(--success); border-color: var(--success); color: var(--paper, #FFFFFF); }
+  &.danger { background: rgba(var(--danger-rgb), 0.9); border-color: transparent; color: var(--paper, #FFFFFF); }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
@@ -1161,8 +1161,11 @@ onUnmounted(() => {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  /* V2.13.1 UI 修复轮 P2：去全大写字距 label（FAIL 67），句子式小标签 */
+  text-transform: none;
+  letter-spacing: normal;
+  overflow-wrap: break-word;
+  min-width: 0;
   margin-bottom: 10px;
 }
 
@@ -1178,7 +1181,7 @@ onUnmounted(() => {
   border: 1px solid var(--border-color);
   background: var(--bg-tertiary);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 
   &:hover { background: var(--bg-tertiary); }
   &.selected {
@@ -1259,7 +1262,7 @@ onUnmounted(() => {
     color: var(--text-primary);
     font-size: 13px;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 
     &:hover {
       border-color: var(--accent);
@@ -1286,6 +1289,21 @@ onUnmounted(() => {
     justify-content: center;
     font-size: 16px;
     flex-shrink: 0;
+
+    /* V2.13.1 UI 修复轮 P2：字母徽章替代 emoji 头像（FAIL 30a） */
+    &.avatar-ai {
+      background: var(--accent-soft);
+      color: var(--accent-700);
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    &.avatar-user {
+      background: rgba(var(--text-400-rgb), 0.14);
+      color: var(--text-700);
+      font-size: 13px;
+      font-weight: 700;
+    }
   }
 }
 
@@ -1380,8 +1398,8 @@ onUnmounted(() => {
 
       &:disabled { opacity: 0.5; cursor: not-allowed; }
     }
-    .btn-approve { background: var(--success); color: white; }
-    .btn-reject { background: rgba(248, 81, 73, 0.9); color: white; }
+    .btn-approve { background: var(--success); color: var(--paper, #FFFFFF); }
+    .btn-reject { background: rgba(var(--danger-rgb), 0.9); color: var(--paper, #FFFFFF); }
   }
   .approval-result {
     margin-top: 8px;
@@ -1510,7 +1528,7 @@ onUnmounted(() => {
     border-radius: 999px;
     border: none;
     background: linear-gradient(135deg, var(--accent-600), var(--module-indigo));
-    color: white;
+    color: var(--paper, #FFFFFF);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -1532,17 +1550,18 @@ onUnmounted(() => {
 
 .tpl-card {
   text-align: left;
+  /* V2.13.1 UI 修复轮 P1：弹窗内嵌模板卡去掉自身底色与阴影，单一包容层（FAIL 4） */
   border: 1px solid var(--border-color, var(--border-base));
-  background: var(--bg-secondary, #ffffff);
+  background: transparent;
   border-radius: var(--radius-semilg);
   padding: 12px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .tpl-card:hover {
   border-color: var(--accent, var(--accent-600));
-  transform: translateY(-1px);
+  background: var(--accent-soft, rgba(var(--accent-rgb), 0.06));
 }
 
 .tpl-card.blank {
@@ -1560,6 +1579,7 @@ onUnmounted(() => {
 .tpl-desc {
   font-size: 12px;
   color: var(--text-secondary, var(--text-secondary));
+  overflow-wrap: break-word;
   line-height: 1.5;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -1589,7 +1609,7 @@ onUnmounted(() => {
 .modal-mask {
   position: fixed;
   inset: 0;
-  background: rgba(19, 51, 107, 0.45);
+  background: rgba(var(--accent-rgb), 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1676,8 +1696,8 @@ onUnmounted(() => {
   vertical-align: middle;
 }
 .role-badge.master {
-  background: rgba(250, 173, 20, 0.15);
-  color: #d48806;
-  border: 1px solid rgba(250, 173, 20, 0.45);
+  background: rgba(var(--warning-rgb), 0.15);
+  color: var(--warning-strong, #AD6800);
+  border: 1px solid rgba(var(--warning-rgb), 0.45);
 }
 </style>

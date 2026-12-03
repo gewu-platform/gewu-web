@@ -3,7 +3,7 @@
        职责分层：右栏 = 当前消息依据（按融合分），此处 = 全会话索引（按编号） -->
   <section v-if="citations.length" class="footnotes" :class="{ open }">
     <button class="fn-head" type="button" :aria-expanded="open" @click="$emit('update:open', !open)">
-      <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      <svg aria-hidden="true" class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
       {{ t('chat.fusion.index.title') }}
       <span class="cnt">{{ t('chat.fusion.index.count', { n: citations.length }) }}</span>
     </button>

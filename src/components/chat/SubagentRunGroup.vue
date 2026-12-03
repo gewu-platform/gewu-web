@@ -19,7 +19,7 @@
       :aria-expanded="expanded"
       @click="expanded = !expanded"
     >
-      <svg class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      <svg aria-hidden="true" class="chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
       <b>{{ t('chat.fusion.subagent.summary', { n: runs.length, s: totalDurationText }) }}</b>
       <span v-if="failedCount" class="sa-fail-chip">{{ t('chat.fusion.subagent.failChip', { n: failedCount }) }}</span>
       {{ expanded ? t('chat.fusion.run.collapse') : t('chat.fusion.run.expand') }}

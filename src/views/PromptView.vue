@@ -12,7 +12,7 @@
             <span class="sidebar-sub">{{ $t('promptView.sidebar.sub') }}</span>
           </div>
           <button class="add-btn" @click="showCreateModal = true" :title="$t('promptView.sidebar.new')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="12" y1="5" x2="12" y2="19"/>
               <line x1="5" y1="12" x2="19" y2="12"/>
             </svg>
@@ -120,7 +120,7 @@
               </div>
 
               <button class="execute-btn" @click="doExecute" :disabled="executing">
-                <svg v-if="!executing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg aria-hidden="true" v-if="!executing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polygon points="5 3 19 12 5 21 5 3"/>
                 </svg>
                 {{ executing ? $t('promptView.execute.running') : $t('promptView.execute.run') }}
@@ -131,7 +131,7 @@
             <div v-if="execResult" class="result-section">
               <div class="result-header">
                 <div class="result-title-row">
-                  <svg class="result-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <svg aria-hidden="true" class="result-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
                   </svg>
                   <h3 class="result-title">{{ $t('promptView.execute.result') }}</h3>
@@ -366,7 +366,7 @@ watch(extractedVars, (vars) => {
   width: 320px;
   flex-shrink: 0;
   background: var(--bg-secondary);
-  border-right: 1px solid rgba(0, 0, 0, 0.06);
+  border-right: 1px solid var(--shadow-color-soft, rgba(0, 0, 0, 0.06));
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
@@ -420,12 +420,12 @@ watch(extractedVars, (vars) => {
   border-radius: var(--radius-semilg);
   border: none;
   background: var(--accent-600);
-  color: #fff;
+  color: var(--paper, #FFFFFF);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   flex-shrink: 0;
 }
 
@@ -448,7 +448,7 @@ watch(extractedVars, (vars) => {
   padding: 14px 16px;
   border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
   border: 1px solid transparent;
   margin-bottom: 4px;
 }
@@ -568,7 +568,7 @@ watch(extractedVars, (vars) => {
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .tab-btn.active {
@@ -604,7 +604,7 @@ watch(extractedVars, (vars) => {
 .detail-panel {
   background: var(--bg-secondary);
   border-radius: var(--radius-xl);
-  border: 1px solid rgba(0,0,0,0.05);
+  border: 1px solid var(--shadow-color-soft, rgba(0, 0, 0, 0.05));
   padding: 24px;
 }
 
@@ -640,7 +640,7 @@ watch(extractedVars, (vars) => {
 
 .field-divider {
   height: 1px;
-  background: rgba(0,0,0,0.04);
+  background: var(--shadow-color-soft, rgba(0, 0, 0, 0.04));
   margin: 20px 0;
 }
 
@@ -653,7 +653,7 @@ watch(extractedVars, (vars) => {
 .execute-section {
   background: var(--bg-secondary);
   border-radius: var(--radius-xl);
-  border: 1px solid rgba(0,0,0,0.05);
+  border: 1px solid var(--shadow-color-soft, rgba(0, 0, 0, 0.05));
   padding: 24px;
   margin-bottom: 20px;
 }
@@ -698,11 +698,11 @@ watch(extractedVars, (vars) => {
   border-radius: var(--radius-semilg);
   border: none;
   background: var(--accent-600);
-  color: #fff;
+  color: var(--paper, #FFFFFF);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .execute-btn:hover:not(:disabled) {
@@ -724,7 +724,7 @@ watch(extractedVars, (vars) => {
 .result-section {
   background: var(--bg-secondary);
   border-radius: var(--radius-xl);
-  border: 1px solid rgba(0,0,0,0.05);
+  border: 1px solid var(--shadow-color-soft, rgba(0, 0, 0, 0.05));
   overflow: hidden;
 }
 
@@ -734,7 +734,7 @@ watch(extractedVars, (vars) => {
   justify-content: space-between;
   padding: 16px 20px;
   background: linear-gradient(135deg, rgba(var(--module-indigo-rgb), 0.04), rgba(var(--module-violet-rgb), 0.04));
-  border-bottom: 1px solid rgba(0,0,0,0.06);
+  border-bottom: 1px solid var(--shadow-color-soft, rgba(0, 0, 0, 0.06));
 }
 
 .result-title-row {
@@ -771,7 +771,7 @@ watch(extractedVars, (vars) => {
   font-weight: 500;
   color: var(--text-secondary);
   background: rgba(241, 245, 249, 0.8);
-  border: 1px solid rgba(0,0,0,0.04);
+  border: 1px solid var(--shadow-color-soft, rgba(0, 0, 0, 0.04));
 }
 
 .meta-chip.model-chip {

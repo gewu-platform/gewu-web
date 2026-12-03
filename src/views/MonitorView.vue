@@ -7,7 +7,7 @@
         <div class="stats-row">
           <div class="stat-card" v-for="stat in statsCards" :key="stat.label">
             <div class="stat-icon" :style="`background: ${stat.color}15; color: ${stat.color}`">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" v-html="stat.icon" />
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" v-html="stat.icon" />
             </div>
             <div class="stat-info">
               <span class="stat-label">{{ stat.label }}</span>
@@ -20,7 +20,7 @@
         <section class="monitor-section">
           <div class="section-heading">
             <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-400), var(--accent-600))">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10"/>
                 <polyline points="12 6 12 12 16 14"/>
               </svg>
@@ -55,7 +55,7 @@
         <section class="monitor-section">
           <div class="section-heading">
             <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-400), var(--accent-600))">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
               </svg>
             </div>
@@ -93,7 +93,7 @@
         <!-- T6 用量报表 -->
       <div class="monitor-section">
         <div class="section-heading">
-          <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-600), var(--accent-700));"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></div>
+          <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-600), var(--accent-700));"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></div>
           <div>
             <h2 class="section-title">{{ $t('monitor.usage.title') }}</h2>
             <p class="section-desc">{{ $t('monitor.usage.desc', { n: usageDays }) }}</p>
@@ -394,8 +394,8 @@ onMounted(async () => {
   padding: 20px;
   background: var(--bg-secondary);
   border-radius: var(--radius-mdlg);
-  border: 1px solid rgba(19, 51, 107, 0.05);
-  transition: all 0.2s ease;
+  border: 1px solid rgba(var(--accent-rgb), 0.05);
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .stat-card:hover {
@@ -437,7 +437,7 @@ onMounted(async () => {
 /* ===== 区块 ===== */
 .monitor-section {
   background: var(--bg-secondary);
-  border: 1px solid rgba(19, 51, 107, 0.05);
+  border: 1px solid rgba(var(--accent-rgb), 0.05);
   border-radius: var(--radius-xl);
   padding: 20px 24px;
   margin-bottom: 20px;
@@ -457,7 +457,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--paper, #FFFFFF);
   flex-shrink: 0;
 
   svg { width: 19px; height: 19px; }
@@ -468,6 +468,8 @@ onMounted(async () => {
   font-weight: 700;
   color: var(--text-900);
   margin: 0;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .section-desc {
@@ -574,9 +576,9 @@ onMounted(async () => {
   color: var(--text-secondary);
 }
 
-.rank-1 { background: linear-gradient(135deg, #fbbf24, var(--warning)); color: #fff; }
-.rank-2 { background: linear-gradient(135deg, var(--text-tertiary), var(--text-secondary)); color: #fff; }
-.rank-3 { background: linear-gradient(135deg, var(--warning), #b45309); color: #fff; }
+.rank-1 { background: linear-gradient(135deg, #fbbf24, var(--warning)); color: var(--paper, #FFFFFF); }
+.rank-2 { background: linear-gradient(135deg, var(--text-tertiary), var(--text-secondary)); color: var(--paper, #FFFFFF); }
+.rank-3 { background: linear-gradient(135deg, var(--warning), var(--warning-strong, #B45309)); color: var(--paper, #FFFFFF); }
 
 /* ===== 调用日志 ===== */
 .filter-bar {
@@ -649,7 +651,7 @@ onMounted(async () => {
 
   &.success { background: rgba(var(--success-rgb), 0.12); color: var(--success); }
   &.error { background: rgba(var(--danger-rgb), 0.12); color: var(--danger); }
-  &.timeout { background: rgba(var(--warning-rgb), 0.14); color: #b45309; }
+  &.timeout { background: rgba(var(--warning-rgb), 0.14); color: var(--warning-strong, #B45309); }
 }
 
 /* ===== 分页 ===== */
@@ -675,7 +677,7 @@ onMounted(async () => {
   font-size: 12px;
   color: var(--text-700);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 
   &:hover:not(:disabled) { border-color: rgba(var(--accent-rgb), 0.5); color: var(--accent-600); }
   &:disabled { opacity: 0.45; cursor: not-allowed; }

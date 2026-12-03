@@ -8,7 +8,7 @@
           <router-link to="/" class="logo-link">
             <!-- 品牌标：观察熊猫（格物致知 · 竹芽生长） -->
             <span class="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 256 256" fill="none">
+              <svg aria-hidden="true" viewBox="0 0 256 256" fill="none">
                 <circle cx="64" cy="64" r="30" fill="var(--nav)"/>
                 <circle cx="192" cy="64" r="30" fill="var(--nav)"/>
                 <path fill="var(--nav)" fill-rule="evenodd" d="M40 146a88 88 0 1 0 176 0a88 88 0 1 0 -176 0 M56 146a72 72 0 1 0 144 0a72 72 0 1 0 -144 0"/>
@@ -29,13 +29,13 @@
         <div class="header-center">
           <nav class="nav-tabs">
             <router-link to="/" class="nav-tab" active-class="active">
-              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg aria-hidden="true" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
               </svg>
               {{ $t('nav.chat') }}
             </router-link>
             <router-link to="/knowledge" class="nav-tab" active-class="active">
-              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg aria-hidden="true" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
                 <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
               </svg>
@@ -46,7 +46,7 @@
               {{ $t('nav.prompt') }}
             </router-link>
             <router-link to="/monitor" class="nav-tab" active-class="active">
-              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg aria-hidden="true" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
                 <line x1="8" y1="21" x2="16" y2="21"/>
                 <line x1="12" y1="17" x2="12" y2="21"/>
@@ -54,14 +54,14 @@
               {{ $t('nav.monitor') }}
             </router-link>
             <router-link v-if="authStore.isAdmin" to="/agent" class="nav-tab" active-class="active">
-              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg aria-hidden="true" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/>
                 <path d="M12 8v4l3 3"/>
               </svg>
               {{ $t('nav.agent') }}
             </router-link>
             <router-link to="/settings" class="nav-tab" active-class="active">
-              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg aria-hidden="true" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"/>
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
               </svg>
@@ -93,9 +93,9 @@
 
           <!-- P18 暗色模式：主题切换（浅色/深色/跟随系统 循环） -->
           <button class="theme-btn" :title="$t('header.theme.' + theme)" @click="cycleTheme" aria-label="theme">
-            <svg v-if="theme === 'light'" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-            <svg v-else-if="theme === 'dark'" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            <svg v-else class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <svg aria-hidden="true" v-if="theme === 'light'" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            <svg aria-hidden="true" v-else-if="theme === 'dark'" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg aria-hidden="true" v-else class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
           </button>
 
           <!-- 用户信息 -->
@@ -121,7 +121,7 @@
                 <div class="dropdown-divider"></div>
 
                 <a href="#" class="dropdown-item" @click.prevent="goToProfile">
-                  <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <svg aria-hidden="true" class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                     <circle cx="12" cy="7" r="4"/>
                   </svg>
@@ -129,7 +129,7 @@
                 </a>
 
                 <a href="#" class="dropdown-item" @click.prevent="goToSettings">
-                  <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <svg aria-hidden="true" class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="3"/>
                     <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1m6 6l-3 3m3-3l3 3m-3-3l-3-3m3 3l3-3"/>
                   </svg>
@@ -139,7 +139,7 @@
                 <div class="dropdown-divider"></div>
 
                 <a href="#" class="dropdown-item logout-item" @click.prevent="authStore.logout">
-                  <svg class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <svg aria-hidden="true" class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                     <polyline points="10 17 15 12 10 7"/>
                     <line x1="21" y1="12" x2="9" y2="12"/>
@@ -152,7 +152,7 @@
 
           <!-- 未登录时显示登录按钮 -->
           <button v-else type="button" @click="authStore.showLogin" class="login-btn">
-            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg aria-hidden="true" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
               <polyline points="10 17 15 12 10 7"/>
               <line x1="15" y1="12" x2="3" y2="12"/>
@@ -351,6 +351,17 @@ onUnmounted(() => {
   --danger-soft: #FEF3F2;
   --warning: #F79009;
   --warning-soft: #FFFAEB;
+  --warning-strong: #AD6800;
+
+  /* ---------- 表面与遮罩（V2.13.1 UI 修复轮 P1 token 化补种） ---------- */
+  --paper: #FFFFFF;
+  --overlay: rgba(0, 0, 0, 0.5);
+  --overlay-soft: rgba(0, 0, 0, 0.4);
+  --shadow-color-softer: rgba(0, 0, 0, 0.02);
+  --shadow-color-soft: rgba(0, 0, 0, 0.05);
+  --shadow-color: rgba(0, 0, 0, 0.08);
+  --shadow-color-strong: rgba(0, 0, 0, 0.15);
+  --border-strong: #CBD5E1;
 
   /* ---------- RGB 三元组（rgba(<rgb 三元组变量>, α) 形式引用） ---------- */
   --accent-rgb: 51, 112, 255;
@@ -418,7 +429,7 @@ onUnmounted(() => {
   --bg-tertiary: #0C111B;
 
   --text-900: #F2F5F9;
-  --text-800: #E8EBF0;
+  --text-800: var(--border-strong, #E8EBF0);
   --text-700: #C9D1DC;
   --text-600: #A8B3C2;
   --text-500: #8A95A7;
@@ -430,20 +441,20 @@ onUnmounted(() => {
   --border-base: #2C3850;
   --border-high: #3A4759;
 
-  --nav: #E8EBF0;
+  --nav: var(--border-strong, #E8EBF0);
   --accent-hover: var(--accent-400);
   --accent-soft: rgba(var(--accent-rgb), 0.16);
   --success-soft: rgba(var(--success-rgb), 0.14);
   --danger-soft: rgba(var(--danger-rgb), 0.14);
   --warning-soft: rgba(var(--warning-rgb), 0.14);
 
-  --shadow-1: 0 1px 2px 0 rgba(0, 0, 0, 0.4), 0 0 1px 0 rgba(0, 0, 0, 0.5);
-  --shadow-2: 0 4px 4px 0 rgba(0, 0, 0, 0.35), 0 0 1px 0 rgba(0, 0, 0, 0.5);
-  --shadow-3: 0 4px 10px 0 rgba(0, 0, 0, 0.4), 0 0 1px 0 rgba(0, 0, 0, 0.5);
-  --shadow-4: 0 12px 16px -4px rgba(0, 0, 0, 0.5), 0 0 1px 0 rgba(0, 0, 0, 0.5);
-  --shadow-5: 0 20px 24px -8px rgba(0, 0, 0, 0.45), 0 0 1px 0 rgba(0, 0, 0, 0.5);
-  --shadow-6: 0 24px 48px -12px rgba(0, 0, 0, 0.5), 0 0 1px 0 rgba(0, 0, 0, 0.5);
-  --shadow-7: 0 32px 64px -12px rgba(0, 0, 0, 0.5), 0 0 1px 0 rgba(0, 0, 0, 0.5);
+  --shadow-1: 0 1px 2px 0 var(--overlay-soft, rgba(0, 0, 0, 0.4)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
+  --shadow-2: 0 4px 4px 0 rgba(0, 0, 0, 0.35), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
+  --shadow-3: 0 4px 10px 0 var(--overlay-soft, rgba(0, 0, 0, 0.4)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
+  --shadow-4: 0 12px 16px -4px var(--overlay, rgba(0, 0, 0, 0.5)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
+  --shadow-5: 0 20px 24px -8px var(--overlay, rgba(0, 0, 0, 0.45)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
+  --shadow-6: 0 24px 48px -12px var(--overlay, rgba(0, 0, 0, 0.5)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
+  --shadow-7: 0 32px 64px -12px var(--overlay, rgba(0, 0, 0, 0.5)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
   --shadow-focus: 0 0 0 3px rgba(var(--accent-rgb), 0.25);
 
   /* ---------- antd 组件暗色适配（v3 编译产物无变量，按组件覆盖） ---------- */
@@ -472,10 +483,28 @@ onUnmounted(() => {
   .ant-table-thead > tr > th { background: var(--bg-tertiary); color: var(--text-600); }
   .ant-checkbox-inner,
   .ant-radio-inner { background-color: var(--bg-secondary); border-color: var(--border-base); }
+  .ant-checkbox-wrapper, .ant-radio-wrapper { color: var(--text-700); }
   .ant-btn-default { background-color: var(--bg-secondary); border-color: var(--border-base); color: var(--text-800); }
   .ant-slider-rail { background: var(--border-base); }
   .ant-tooltip-inner { background-color: var(--bg-secondary); color: var(--text-800); }
 }
+/* ===== V2.13.1 UI 修复轮 P0：键盘可达性与动效兜底（全局） ===== */
+/* 键盘焦点环：3:1 可见、即时出现；仅键盘导航触发 */
+:focus-visible {
+  outline: 2px solid var(--accent-500, var(--accent-500));
+  outline-offset: 2px;
+}
+
+/* 动效兜底：偏好减弱动效时关闭过渡与动画 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 </style>
 
 <style scoped>
@@ -485,7 +514,7 @@ onUnmounted(() => {
   flex-direction: column;
   background: var(--bg-tertiary);
   font-family: var(--font-sans);
-  width: 100vw;
+  width: 100%;
   overflow: hidden;
 }
 
@@ -499,7 +528,7 @@ onUnmounted(() => {
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 1px 3px var(--shadow-color-soft, rgba(0, 0, 0, 0.04)), 0 1px 2px var(--shadow-color-softer, rgba(0, 0, 0, 0.02));
 }
 
 .header-inner {
@@ -571,7 +600,7 @@ onUnmounted(() => {
   left: 0;
   width: 100%;
   height: 3px;
-  background: linear-gradient(90deg, var(--accent-600) 0%, #5B8DFF 100%);
+  background: linear-gradient(90deg, var(--accent-600) 0%, var(--accent-500) 100%);
   border-radius: 2px;
   transform: scaleX(0);
   transform-origin: left;
@@ -611,7 +640,7 @@ onUnmounted(() => {
   font-size: 13px;
   font-weight: 500;
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   cursor: pointer;
 }
 
@@ -621,8 +650,8 @@ onUnmounted(() => {
 
 .nav-tab.active {
   background: var(--bg-secondary);
-  color: var(--accent-600);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  color: var(--accent-700);
+  box-shadow: 0 1px 3px var(--shadow-color, rgba(0, 0, 0, 0.08)), 0 1px 2px var(--shadow-color-soft, rgba(0, 0, 0, 0.04));
 }
 
 .nav-icon {
@@ -655,11 +684,11 @@ onUnmounted(() => {
   font-size: 12px;
   color: var(--text-secondary, var(--text-secondary));
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   &:hover { color: var(--accent-600); }
   &.active {
-    background: var(--accent-600);
-    color: #fff;
+    background: var(--accent-700);
+    color: var(--paper, #FFFFFF);
   }
 }
 .locale-sep {
@@ -674,7 +703,7 @@ onUnmounted(() => {
   border-radius: var(--radius-md);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   display: flex;
   align-items: center;
   &:hover { color: var(--accent-600); }
@@ -688,7 +717,7 @@ onUnmounted(() => {
   padding: 4px 10px;
   border-radius: var(--radius-2xl);
   background: rgba(var(--danger-rgb), 0.08);
-  transition: all 0.3s ease;
+  transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
   font-size: 12px;
   font-weight: 500;
   color: var(--danger);
@@ -740,7 +769,7 @@ onUnmounted(() => {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -756,7 +785,7 @@ onUnmounted(() => {
   right: 0;
   background: var(--bg-secondary);
   border-radius: var(--radius-lg);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 10px 40px var(--shadow-color-strong, rgba(0, 0, 0, 0.15));
   min-width: 260px;
   z-index: 1000;
   overflow: hidden;
@@ -791,7 +820,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--paper, #FFFFFF);
   font-weight: 600;
   font-size: 18px;
   margin-right: 12px;
@@ -828,7 +857,7 @@ onUnmounted(() => {
   color: var(--text-700);
   font-size: 14px;
   font-weight: 500;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .dropdown-item:hover {
@@ -847,8 +876,8 @@ onUnmounted(() => {
 }
 
 .logout-item:hover {
-  background-color: #fee2e2 !important;
-  color: var(--danger) !important;
+  background-color: var(--danger-soft, #FEE2E2) !important;
+  color: var(--danger-hover, #B91C1C) !important;
 }
 
 .user-avatar {
@@ -859,7 +888,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--paper, #FFFFFF);
   font-weight: 600;
   font-size: 14px;
 }
@@ -870,13 +899,13 @@ onUnmounted(() => {
   gap: 6px;
   padding: 6px 12px;
   background: linear-gradient(135deg, var(--accent-600), var(--accent-700));
-  color: white;
+  color: var(--paper, #FFFFFF);
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .login-btn:hover {

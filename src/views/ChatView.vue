@@ -4,7 +4,7 @@
     <aside class="sidebar-panel">
       <div class="panel-header">
         <h3 class="sessions-heading">
-  <svg class="sessions-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <svg aria-hidden="true" class="sessions-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
   {{ $t('chat.sessions.title') }}
 </h3>
         <button class="btn-icon" @click="handleCreateSession" :title="$t('chat.sessions.newSession')">+</button>
@@ -26,9 +26,9 @@
             >
               <span class="session-name"><span v-if="s.parentSessionId" class="child-tag">{{ $t('chat.sessions.childTag') }}</span>{{ sessionTitle(s) }}</span>
               <span class="session-actions">
-                <button class="btn-op" :title="$t('chat.sessions.rename')" @click.stop="openRename(s)">✎</button>
-                <button class="btn-op" :title="$t('chat.sessions.moveToGroup')" @click.stop="openMove(s)">📁</button>
-                <button class="btn-op" :title="$t('chat.sessions.derive')" @click.stop="handleDerive(s)">🌱</button>
+                <button class="btn-op" :title="$t('chat.sessions.rename')" @click.stop="openRename(s)"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+                <button class="btn-op" :title="$t('chat.sessions.moveToGroup')" @click.stop="openMove(s)"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></button>
+                <button class="btn-op" :title="$t('chat.sessions.derive')" @click.stop="handleDerive(s)"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M12 10v6"/><path d="M9 16h6"/><path d="M12 16v5"/></svg></button>
                 <button class="btn-del" :title="$t('chat.sessions.delSession')" @click.stop="handleDeleteSession(s.id)">×</button>
               </span>
             </div>
@@ -78,7 +78,7 @@
       <!-- 消息列表 -->
       <div class="messages-container" ref="messagesContainer" @click="onStreamClick">
         <div v-if="chatStore.messages.length === 0 && !chatStore.isLoading" class="welcome">
-          <div class="welcome-icon">🔗</div>
+          <div class="welcome-icon"><svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8"/><path d="M8 13h5"/></svg></div>
           <h2>{{ $t('chat.hero.title') }}</h2>
           <p>{{ $t('chat.hero.sub') }}</p>
           <div class="quick-actions">
@@ -194,7 +194,7 @@
 
         <!-- 加载中（流式时首 chunk 前显示） -->
         <div v-if="chatStore.isLoading && !hasStreamingMessage" class="message-row assistant">
-          <div class="avatar">🤖</div>
+          <div class="avatar avatar-ai" aria-label="AI">AI</div>
           <div class="message-bubble">
             <div class="typing-dots">
               <span></span><span></span><span></span>
@@ -251,7 +251,7 @@
             @click="pickImage"
           >
             <span v-if="uploading" class="spinner"></span>
-            <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg aria-hidden="true" v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
             </svg>
           </button>
@@ -261,7 +261,7 @@
             :disabled="(!inputMessage.trim() && !pendingImages.length) || chatStore.isLoading"
             @click="sendMessage"
           >
-            <svg v-if="!chatStore.isLoading" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg aria-hidden="true" v-if="!chatStore.isLoading" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="22" y1="2" x2="11" y2="13"></line>
               <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
             </svg>
@@ -272,7 +272,7 @@
           <div class="actions-left">
             <div ref="ctxWidgetRef" class="ctx-widget">
               <button class="ctx-ring-btn" :title="ctxTitle" @click="toggleCtxPanel">
-                <svg class="ctx-ring" width="18" height="18" viewBox="0 0 36 36">
+                <svg aria-hidden="true" class="ctx-ring" width="18" height="18" viewBox="0 0 36 36">
                   <circle class="ctx-ring-bg" cx="18" cy="18" r="15.9"></circle>
                   <circle class="ctx-ring-fg" :class="ringLevel" cx="18" cy="18" r="15.9" :stroke-dasharray="ringDash"></circle>
                 </svg>
@@ -290,8 +290,10 @@
                 </div>
                 <div class="ctx-panel-bar"><div class="ctx-panel-bar-fill" :class="ringLevel" :style="{ width: ctxUsage.percent + '%' }"></div></div>
                 <div class="ctx-panel-sub">{{ $t('chat.panel.lastTokens') }}</div>
-                <div class="ctx-panel-row ctx-panel-muted">
-                  <span>{{ $t('chat.panel.in') }} {{ (ctxUsage.lastPromptTokens || 0).toLocaleString() }} · {{ $t('chat.panel.out') }} {{ (ctxUsage.lastCompletionTokens || 0).toLocaleString() }} · {{ $t('chat.panel.estCost', { cost: lastCostText }) }}</span>
+                <div class="ctx-panel-row ctx-panel-muted ctx-panel-tokens">
+                  <span class="ctx-token-item"><b>{{ (ctxUsage.lastPromptTokens || 0).toLocaleString() }}</b> {{ $t('chat.panel.in') }}</span>
+                  <span class="ctx-token-item"><b>{{ (ctxUsage.lastCompletionTokens || 0).toLocaleString() }}</b> {{ $t('chat.panel.out') }}</span>
+                  <span class="ctx-token-item"><b>{{ lastCostText }}</b> {{ $t('chat.panel.estCostLabel') }}</span>
                 </div>
               </div>
             </div>
@@ -315,7 +317,7 @@
         <!-- P8b 知识库选择抽条（V2.13.1 重构：默认收起一行摘要 + 展开搜索式多选，不再平铺撑爆布局） -->
         <div v-if="smartMode && kbEnabled && knowledgeDocs.length" class="kb-selector">
           <button class="kb-summary" type="button" :aria-expanded="kbPickerOpen" @click="kbPickerOpen = !kbPickerOpen">
-            <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             <span class="kb-summary-label">{{ $t('chat.panel.pickDoc') }}</span>
             <span class="kb-summary-count" :class="{ picked: selectedDocIds.length > 0 }">
               {{ selectedDocIds.length ? $t('chat.panel.pickDocsCollapsed', { n: selectedDocIds.length, total: knowledgeDocs.length }) : $t('chat.panel.pickDocsAll', { n: knowledgeDocs.length }) }}
@@ -355,7 +357,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { useI18n } from 'vue-i18n'
 import { marked } from 'marked'
 import { Modal, message } from 'ant-design-vue'
 import { useChatStore } from '@/stores/chat'
@@ -1347,7 +1349,7 @@ async function initialize() {
   cursor: pointer;
   transition: background 0.15s;
   &:hover { background: var(--bg-tertiary); }
-  &.active { background: rgba(88, 166, 255, 0.1); color: var(--accent); }
+  &.active { background: rgba(var(--accent-rgb), 0.1); color: var(--accent); }
 }
 
 .session-name {
@@ -1368,7 +1370,7 @@ async function initialize() {
   padding: 0 5px;
   border-radius: var(--radius-xs);
   font-size: 11px;
-  background: rgba(88, 166, 255, 0.15);
+  background: rgba(var(--accent-rgb), 0.15);
   color: var(--accent);
   flex-shrink: 0;
 }
@@ -1434,7 +1436,7 @@ async function initialize() {
 
 .modal-mask {
   position: fixed; inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--overlay, rgba(0, 0, 0, 0.45));
   display: flex; align-items: center; justify-content: center;
   z-index: 1000;
 }
@@ -1454,7 +1456,7 @@ async function initialize() {
 .mini-input {
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid var(--border-color, #d9d9d9);
+  border: 1px solid var(--border-color, var(--border-base));
   border-radius: var(--radius-sm);
   font-size: 13px;
   &:focus { outline: none; border-color: var(--accent); }
@@ -1467,9 +1469,9 @@ async function initialize() {
 .mini-btn {
   padding: 6px 14px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color, #d9d9d9);
+  border: 1px solid var(--border-color, var(--border-base));
   background: transparent; cursor: pointer; font-size: 13px;
-  &.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  &.primary { background: var(--accent); color: var(--paper, #FFFFFF); border-color: var(--accent); }
 }
 
 .group-choices {
@@ -1480,7 +1482,7 @@ async function initialize() {
 .group-choice {
   padding: 5px 12px;
   border-radius: var(--radius-mdlg);
-  border: 1px solid var(--border-color, #d9d9d9);
+  border: 1px solid var(--border-color, var(--border-base));
   background: transparent; cursor: pointer; font-size: 12px;
   &:hover { border-color: var(--accent); color: var(--accent); }
 }
@@ -1521,15 +1523,15 @@ async function initialize() {
   stroke-width: 3.6;
 }
 
-.ctx-ring-bg { stroke: rgba(128, 128, 128, 0.25); }
+.ctx-ring-bg { stroke: rgba(var(--text-400-rgb), 0.25); }
 
 .ctx-ring-fg {
   transform: rotate(-90deg);
   transform-origin: center;
   transition: stroke-dasharray 0.3s;
-  &.lvl-idle { stroke: rgba(128, 128, 128, 0.4); }
+  &.lvl-idle { stroke: rgba(var(--text-400-rgb), 0.4); }
   &.lvl-ok { stroke: var(--success, var(--success)); }
-  &.lvl-warn { stroke: #d29922; }
+  &.lvl-warn { stroke: var(--warning-strong, #D29922); }
   &.lvl-danger { stroke: var(--danger, var(--danger)); }
 }
 
@@ -1577,6 +1579,18 @@ async function initialize() {
   align-items: baseline;
   margin-bottom: 8px;
   &.ctx-panel-muted { margin-top: 6px; margin-bottom: 0; }
+  &.ctx-panel-tokens {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+}
+
+/* V2.13.1 UI 修复轮 P2：用量 token 分列展示（去中点 meta 串，FAIL 63） */
+.ctx-token-item {
+  font-size: 12px;
+  color: var(--text-500);
+  b { color: var(--text-800); font-weight: 600; font-family: var(--font-mono); }
 }
 
 .ctx-panel-label {
@@ -1595,7 +1609,7 @@ async function initialize() {
 .ctx-panel-bar {
   height: 6px;
   border-radius: 3px;
-  background: rgba(128, 128, 128, 0.2);
+  background: rgba(var(--text-400-rgb), 0.2);
   overflow: hidden;
   margin-bottom: 10px;
 }
@@ -1605,9 +1619,9 @@ async function initialize() {
   border-radius: 3px;
   transition: width 0.3s;
   &.lvl-ok { background: var(--success, var(--success)); }
-  &.lvl-warn { background: #d29922; }
+  &.lvl-warn { background: var(--warning-strong, #D29922); }
   &.lvl-danger { background: var(--danger, var(--danger)); }
-  &.lvl-idle { background: rgba(128, 128, 128, 0.4); }
+  &.lvl-idle { background: rgba(var(--text-400-rgb), 0.4); }
 }
 
 .ctx-panel-sub {
@@ -1674,8 +1688,8 @@ async function initialize() {
   cursor: pointer;
   text-align: left;
   font-size: 14px;
-  transition: all 0.15s;
-  &:hover { border-color: var(--accent); background: rgba(88, 166, 255, 0.06); }
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+  &:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.06); }
 }
 
 .message-row.compact-mark {
@@ -1714,13 +1728,28 @@ async function initialize() {
   justify-content: center;
   font-size: 18px;
   flex-shrink: 0;
+
+  /* V2.13.1 UI 修复轮 P2：字母徽章替代 emoji 头像（FAIL 30a） */
+  &.avatar-ai {
+    background: var(--accent-soft);
+    color: var(--accent-700);
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+  &.avatar-user {
+    background: rgba(var(--text-400-rgb), 0.14);
+    color: var(--text-700);
+    font-size: 14px;
+    font-weight: 700;
+  }
 }
 
 .message-bubble {
   padding: 12px 16px;
   border-radius: var(--radius-lg);
   color: var(--text-800);
-  .user & { background: rgba(88, 166, 255, 0.12); border: 1px solid rgba(88, 166, 255, 0.2); }
+  .user & { background: rgba(var(--accent-rgb), 0.12); border: 1px solid rgba(var(--accent-rgb), 0.2); }
   .assistant & { background: var(--bg-secondary); border: 1px solid var(--border-color); }
 }
 
@@ -1777,6 +1806,10 @@ async function initialize() {
 .message-text {
   line-height: 1.6;
   font-size: 14px;
+  /* V2.13.1 UI 修复轮 P1：阅读行宽上限（WARN 49），长文不拉满宽屏 */
+  max-width: 78ch;
+  overflow-wrap: break-word;
+  min-width: 0;
   :deep(p) { margin-bottom: 8px; &:last-child { margin-bottom: 0; } }
   :deep(code) {
     background: var(--bg-tertiary);
@@ -1860,7 +1893,7 @@ async function initialize() {
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
   &:focus-within {
     border-color: rgba(var(--accent-rgb), 0.35);
-    box-shadow: 0 2px 12px rgba(19, 51, 107, 0.05), 0 0 0 3px rgba(var(--accent-rgb), 0.08);
+    box-shadow: 0 2px 12px rgba(var(--accent-rgb), 0.05), 0 0 0 3px rgba(var(--accent-rgb), 0.08);
   }
 }
 
@@ -1906,11 +1939,11 @@ async function initialize() {
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: rgba(19, 51, 107, 0.65);
-  color: #fff;
+  background: rgba(var(--accent-rgb), 0.65);
+  color: var(--paper, #FFFFFF);
   font-size: 12px;
   cursor: pointer;
-  &:hover { background: rgba(19, 51, 107, 0.85); }
+  &:hover { background: rgba(var(--accent-rgb), 0.85); }
 }
 
 .attachment-count {
@@ -1965,14 +1998,14 @@ async function initialize() {
   border-radius: var(--radius-lg);
   background: linear-gradient(135deg, var(--accent-400), var(--accent-600));
   border: none;
-  color: white;
+  color: var(--paper, #FFFFFF);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   box-shadow: 0 2px 10px rgba(var(--accent-rgb), 0.3);
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   &:hover:not(:disabled) {
     background: linear-gradient(135deg, var(--accent-600), var(--accent-700));
     box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.4);
@@ -1985,7 +2018,7 @@ async function initialize() {
   width: 18px;
   height: 18px;
   border: 2px solid rgba(255,255,255,0.3);
-  border-top-color: white;
+  border-top-color: var(--paper, #FFFFFF);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -2069,7 +2102,7 @@ async function initialize() {
     background: var(--bg-secondary);
     color: var(--text-secondary);
     cursor: pointer;
-    transition: all 0.15s;
+    transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 
     .chev { transition: transform 0.15s; }
     &[aria-expanded='true'] .chev { transform: rotate(180deg); }
@@ -2125,7 +2158,7 @@ async function initialize() {
     background: var(--bg-tertiary);
     color: var(--text-primary);
     cursor: pointer;
-    transition: all 0.15s;
+    transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 
     &:hover { border-color: var(--success); }
     &.picked {

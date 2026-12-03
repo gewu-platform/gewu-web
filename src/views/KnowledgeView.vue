@@ -5,7 +5,7 @@
       <aside class="knowledge-nav">
         <div class="nav-header">
           <div class="nav-icon-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
               <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
             </svg>
@@ -26,10 +26,10 @@
           >
             <div class="nav-item-icon" :style="`background: ${tab.color}15; color: ${tab.color}`">
               <DocIcon v-if="tab.id === 'tab-docs'" />
-              <svg v-if="tab.id === 'tab-search'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg aria-hidden="true" v-if="tab.id === 'tab-search'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
               </svg>
-              <svg v-if="tab.id === 'tab-upload'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg aria-hidden="true" v-if="tab.id === 'tab-upload'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
               </svg>
             </div>
@@ -89,12 +89,12 @@
                   <span class="col col-time">{{ formatTime(doc.createTime) }}</span>
                   <span class="col col-action">
                     <button class="action-btn view-btn" @click="viewDocument(doc)" :title="$t('knowledge.docs.viewDetail')">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
                       </svg>
                     </button>
                     <button class="action-btn delete-btn" @click="confirmDelete(doc)" :title="$t('knowledge.docs.delete')">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                         <polyline points="3 6 5 6 21 6"/>
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                       </svg>
@@ -108,7 +108,7 @@
                   <p class="empty-title">{{ $t('knowledge.docs.empty') }}</p>
                   <p class="empty-desc">{{ $t('knowledge.docs.emptyDesc') }}</p>
                   <button class="empty-action-btn" @click="activeTab = 'tab-upload'">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                       <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
                     {{ $t('knowledge.docs.uploadBtn') }}
@@ -123,7 +123,7 @@
         <section v-if="activeTab === 'tab-upload'" class="knowledge-section">
           <div class="section-heading">
             <div class="section-icon" style="background: linear-gradient(135deg, var(--success), var(--success))">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
               </svg>
             </div>
@@ -142,7 +142,7 @@
               @drop.prevent="handleDrop"
               @click="triggerFileInput"
             >
-              <svg class="upload-big-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <svg aria-hidden="true" class="upload-big-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="17 8 12 3 7 8"/>
                 <line x1="12" y1="3" x2="12" y2="15"/>
@@ -171,13 +171,13 @@
               <div class="recent-list">
                 <div v-for="doc in recentUploads" :key="doc.id" class="recent-item" :class="{'recent-success': doc.status === 2, 'recent-failed': doc.status === 3}">
                   <div class="recent-icon" :class="'status-' + doc.status">
-                    <svg v-if="doc.status === 2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                    <svg aria-hidden="true" v-if="doc.status === 2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
                       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
                     </svg>
-                    <svg v-else-if="doc.status === 3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                    <svg aria-hidden="true" v-else-if="doc.status === 3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
                       <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
                     </svg>
-                    <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                    <svg aria-hidden="true" v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
                       <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
                     </svg>
                   </div>
@@ -195,7 +195,7 @@
         <section v-if="activeTab === 'tab-search'" class="knowledge-section">
           <div class="section-heading">
             <div class="section-icon" style="background: linear-gradient(135deg, var(--warning), var(--warning))">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
               </svg>
             </div>
@@ -208,7 +208,7 @@
           <div class="section-body">
             <div class="search-box">
               <div class="search-input-wrap">
-                <svg class="search-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg aria-hidden="true" class="search-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                 </svg>
                 <a-input
@@ -268,7 +268,7 @@
 
               <!-- 搜索空状态 -->
               <div v-if="!searching && searched && searchResults.length === 0" class="search-empty">
-                <svg class="search-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <svg aria-hidden="true" class="search-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                   <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                   <line x1="8" y1="11" x2="14" y2="11"/>
                 </svg>
@@ -327,7 +327,7 @@
           </div>
         </div>
         <div v-if="docDetail.errorMsg" class="detail-error">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="10"/>
             <line x1="12" y1="8" x2="12" y2="12"/>
             <line x1="12" y1="16" x2="12.01" y2="16"/>
@@ -624,7 +624,7 @@ watch(activeTab, async (newTab) => {
   width: 260px;
   flex-shrink: 0;
   background: var(--bg-secondary);
-  border-right: 1px solid rgba(0, 0, 0, 0.06);
+  border-right: 1px solid var(--shadow-color-soft, rgba(0, 0, 0, 0.06));
   padding: 28px 0;
 }
 
@@ -682,7 +682,7 @@ watch(activeTab, async (newTab) => {
   background: transparent;
   cursor: pointer;
   text-align: left;
-  transition: all 0.15s;
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 
 .nav-item:hover { background: var(--bg-tertiary); }
@@ -737,7 +737,7 @@ watch(activeTab, async (newTab) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--paper, #FFFFFF);
   flex-shrink: 0;
 }
 
@@ -748,6 +748,8 @@ watch(activeTab, async (newTab) => {
   font-weight: 700;
   color: var(--text-900);
   margin: 0;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .section-desc {
@@ -856,7 +858,7 @@ watch(activeTab, async (newTab) => {
   align-items: center;
   justify-content: center;
   color: var(--text-secondary);
-  transition: all 0.12s;
+  transition: color 0.12s, background-color 0.12s, border-color 0.12s, box-shadow 0.12s, transform 0.12s;
 }
 
 .action-btn:hover { border-color: var(--accent-600); color: var(--accent-600); }
@@ -885,7 +887,7 @@ watch(activeTab, async (newTab) => {
   border-radius: 999px;
   border: none;
   background: var(--accent-600);
-  color: #fff;
+  color: var(--paper, #FFFFFF);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -895,7 +897,7 @@ watch(activeTab, async (newTab) => {
 
 /* ===== 上传区 ===== */
 .upload-dropzone {
-  border: 2px dashed #cbd5e1;
+  border: 2px dashed var(--border-strong, #CBD5E1);
   border-radius: var(--radius-mdlg);
   padding: 48px 20px;
   display: flex;
@@ -903,7 +905,7 @@ watch(activeTab, async (newTab) => {
   align-items: center;
   gap: 10px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 
 .upload-dropzone:hover,

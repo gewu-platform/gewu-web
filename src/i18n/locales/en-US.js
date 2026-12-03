@@ -359,7 +359,8 @@ export default {
       "pickDocsNone": "No matching docs",
       "kbEmpty": "Knowledge base is empty — upload documents on the Knowledge page first",
       "clearHistory": "🗑 Clear session history",
-      "estCost": "Est. cost ${cost}"
+      "estCost": "Est. cost ${cost}",
+      "estCostLabel": "est. cost"
     },
     "msgs": {
       "renameEmpty": "Name cannot be empty",
