@@ -153,7 +153,12 @@
                 </a>
               </div>
 
-              <div class="message-text" v-html="renderAnswerHtml(msg, index)"></div>
+              <!-- V2.13.1：生成中占位（刷新后流未落库）——空内容时显示 typing 动画，替代塌陷空白 -->
+              <div v-if="msg.streaming && !msg.content" class="typing-dots">
+                <span></span><span></span><span></span>
+              </div>
+
+              <div v-else class="message-text" v-html="renderAnswerHtml(msg, index)"></div>
             </div>
           </RunCard>
 
@@ -1626,11 +1631,18 @@ async function initialize() {
 
 .messages-container {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  /* V2.13.1 关键修复：消息卡片是 flex 项，.run 的 overflow:hidden 使其自动最小尺寸为 0，
+     内容超高时每张卡被 flex-shrink 等比压缩（正文被裁半、无滚动条）——禁止收缩 */
+  > * {
+    flex-shrink: 0;
+  }
 }
 
 /* 欢迎区：垂直水平居中，消除大片留白 */

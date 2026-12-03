@@ -440,6 +440,7 @@ export const useChatStore = defineStore('chat', () => {
     loadSessionMessages,
     loadSessions,
     createNewSession,
+    startNewSession,
     selectSession,
     // 消息
     sendUserMessage,
