@@ -39,7 +39,7 @@
                 class="bar-col"
                 :title="$t('monitor.hours.tip', { h: h.hour, n: h.callCount })"
               >
-                <div class="bar-track">
+                <div class="bar-track" role="img" :aria-label="$t('monitor.hours.tip', { h: h.hour, n: h.callCount })">
                   <div
                     class="bar-fill"
                     :style="{ height: barHeight(h.callCount) }"
@@ -519,7 +519,9 @@ onMounted(async () => {
   min-height: 2px;
   background: linear-gradient(180deg, var(--accent-400), var(--accent-600));
   border-radius: var(--radius-sm) 6px 0 0;
-  transition: height 0.4s ease;
+  /* V2.13.1 UI 修复轮：禁 animate height（Floor 10a）——用 transform scaleY 替代 */
+  transform-origin: bottom;
+  transition: transform 0.4s ease;
 }
 
 .bar-label {
