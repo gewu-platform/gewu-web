@@ -44,7 +44,7 @@
         <!-- ===== 文档列表 ===== -->
         <section v-if="activeTab === 'tab-docs'" class="knowledge-section">
           <div class="section-heading">
-            <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-600), var(--accent-400))">
+            <div class="section-icon tone-accent">
               <DocIcon />
             </div>
             <div>
@@ -122,7 +122,7 @@
         <!-- ===== 上传文档 ===== -->
         <section v-if="activeTab === 'tab-upload'" class="knowledge-section">
           <div class="section-heading">
-            <div class="section-icon" style="background: linear-gradient(135deg, var(--success), var(--success))">
+            <div class="section-icon tone-success">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
               </svg>
@@ -194,7 +194,7 @@
         <!-- ===== 知识检索 ===== -->
         <section v-if="activeTab === 'tab-search'" class="knowledge-section">
           <div class="section-heading">
-            <div class="section-icon" style="background: linear-gradient(135deg, var(--warning), var(--warning))">
+            <div class="section-icon tone-warning">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
               </svg>
@@ -737,8 +737,12 @@ watch(activeTab, async (newTab) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--paper, #FFFFFF);
+  /* V2.13.2 UI 统一：色块白图标 → 软色底 + 语义色描边（与全站 Lucide 线性风格一致） */
   flex-shrink: 0;
+
+  &.tone-accent { background: var(--accent-soft); color: var(--accent-700); }
+  &.tone-success { background: var(--success-soft); color: var(--success); }
+  &.tone-warning { background: var(--warning-soft); color: var(--warning); }
 }
 
 .section-icon svg { width: 21px; height: 21px; }

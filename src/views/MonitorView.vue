@@ -19,7 +19,7 @@
         <!-- 24 小时调用分布 -->
         <section class="monitor-section">
           <div class="section-heading">
-            <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-400), var(--accent-600))">
+            <div class="section-icon tone-accent">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="10"/>
                 <polyline points="12 6 12 12 16 14"/>
@@ -54,7 +54,7 @@
         <!-- 模型排行 -->
         <section class="monitor-section">
           <div class="section-heading">
-            <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-400), var(--accent-600))">
+            <div class="section-icon tone-accent">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/>
               </svg>
@@ -93,7 +93,7 @@
         <!-- T6 用量报表 -->
       <div class="monitor-section">
         <div class="section-heading">
-          <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-600), var(--accent-700));"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></div>
+          <div class="section-icon tone-accent"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></div>
           <div>
             <h2 class="section-title">{{ $t('monitor.usage.title') }}</h2>
             <p class="section-desc">{{ $t('monitor.usage.desc', { n: usageDays }) }}</p>
@@ -141,7 +141,7 @@
       <!-- 调用日志 -->
         <section class="monitor-section">
           <div class="section-heading">
-            <div class="section-icon" style="background: linear-gradient(135deg, var(--success), var(--success))">
+            <div class="section-icon tone-success">
               <DocIcon variant="lines" />
             </div>
             <div>
@@ -457,10 +457,13 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--paper, #FFFFFF);
+  /* V2.13.2 UI 统一：色块白图标 → 软色底 + 语义色描边（与全站 Lucide 线性风格一致） */
   flex-shrink: 0;
 
   svg { width: 19px; height: 19px; }
+  &.tone-accent { background: var(--accent-soft); color: var(--accent-700); }
+  &.tone-success { background: var(--success-soft); color: var(--success); }
+  &.tone-warning { background: var(--warning-soft); color: var(--warning); }
 }
 
 .section-title {

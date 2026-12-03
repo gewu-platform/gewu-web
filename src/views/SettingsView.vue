@@ -77,7 +77,7 @@
             <!-- 账户设置 -->
             <section class="settings-section" id="section-account">
               <div class="section-heading">
-                <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-600), var(--accent-700))">
+                <div class="section-icon tone-accent">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                     <circle cx="12" cy="7" r="4"/>
@@ -149,7 +149,7 @@
             <!-- 模型设置 -->
             <section class="settings-section" id="section-model">
               <div class="section-heading">
-                <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-600), var(--accent-700))">
+                <div class="section-icon tone-accent">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <rect x="4" y="4" width="16" height="16" rx="2"/>
                     <rect x="9" y="9" width="6" height="6"/>
@@ -193,7 +193,7 @@
             <!-- 数据管理 -->            <!-- 模型服务 (T3) -->
             <section class="settings-section" id="section-providers">
               <div class="section-heading">
-                <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-600), var(--accent-700))">
+                <div class="section-icon tone-accent">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M12 2L2 7l10 5 10-5-10-5z"/>
                     <path d="M2 17l10 5 10-5"/>
@@ -301,7 +301,7 @@
             <!-- 对话设置 (T3 上下文压缩，v1.0.1 自对话侧栏迁入) -->
             <section class="settings-section" id="section-chat">
               <div class="section-heading">
-                <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-600), var(--accent-700))">
+                <div class="section-icon tone-accent">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
                     <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
@@ -348,7 +348,7 @@
 
             <section class="settings-section" id="section-data">
               <div class="section-heading">
-                <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-600), var(--accent-700))">
+                <div class="section-icon tone-accent">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <ellipse cx="12" cy="5" rx="9" ry="3"/>
                     <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
@@ -393,7 +393,7 @@
           <!-- 插件仓库（V2.0.0 R3） -->
           <section class="settings-section" id="section-plugin">
             <div class="section-heading">
-              <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-600), var(--accent-700))">
+              <div class="section-icon tone-accent">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="3" y="3" width="18" height="18" rx="2"/>
                   <path d="M9 3v18M15 3v18"/>
@@ -477,7 +477,7 @@
           <!-- 公共 Skill（V2.0.0 R2 / v2.0.1 T2.3 目录可配置） -->
           <section class="settings-section" id="section-skill">
             <div class="section-heading">
-              <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-600), var(--accent-700))">
+              <div class="section-icon tone-accent">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
                   <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
@@ -520,7 +520,7 @@
           <!-- 长期记忆（V2.11.0 R4 T4.4）：本人记忆条目列表 + 手动新增 + 删除 -->
           <section class="settings-section" id="section-memory">
             <div class="section-heading">
-              <div class="section-icon" style="background: linear-gradient(135deg, var(--accent-600), var(--accent-700))">
+              <div class="section-icon tone-accent">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="4"/>
                 </svg>
@@ -1320,11 +1320,12 @@ onMounted(async () => {
   width: 42px;
   height: 42px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--accent-600), var(--accent-700));
+  /* V2.13.2 UI 统一：实色渐变底白图标 → 软色底 + 语义色描边 */
+  background: var(--accent-soft);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--paper);
+  color: var(--accent-700);
   flex-shrink: 0;
 }
 
@@ -1580,8 +1581,12 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--paper);
+  /* V2.13.2 UI 统一：色块白图标 → 软色底 + 语义色描边（与全站 Lucide 线性风格一致） */
   flex-shrink: 0;
+
+  &.tone-accent { background: var(--accent-soft); color: var(--accent-700); }
+  &.tone-success { background: var(--success-soft); color: var(--success); }
+  &.tone-warning { background: var(--warning-soft); color: var(--warning); }
 }
 
 .section-icon svg {
