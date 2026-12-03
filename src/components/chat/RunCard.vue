@@ -11,13 +11,27 @@
     </div>
 
     <!-- V2.11.0 R5/T5.3：本次绑定展示行（knowledgeScope + skillIds，后端透出；无绑定数据整行不渲染，不造假） -->
-    <div v-if="hasBindings" class="run-bindings">
-      <span class="rb-label">{{ t('chat.fusion.run.bindings') }}</span>
-      <template v-if="scopeBindings">
-        <span v-for="b in scopeBindings.baseIds" :key="'b-' + b" class="rb-chip rb-lib" :title="t('chat.fusion.run.libChip')">{{ b }} · {{ t('chat.fusion.run.libDocs', { n: scopeBindings.docIds.length }) }}</span>
-        <span v-for="d in scopeDocNames" :key="'d-' + d.id" class="rb-chip" :title="d.id">{{ d.name }}</span>
-      </template>
-      <span v-for="s in skillBindings" :key="'s-' + s" class="rb-chip rb-skill" :title="t('chat.fusion.run.skillChip')">{{ s }}</span>
+    <!-- V2.13.1：默认收起（库级 chip + 溢出计数），点击展开完整列表——修复 52 篇文档 chips 撑爆卡片、正文被挤出 -->
+    <div v-if="hasBindings" class="run-bindings" :class="{ open: bindingsOpen }">
+      <button class="rb-head" type="button" :aria-expanded="bindingsOpen" @click="bindingsOpen = !bindingsOpen">
+        <svg class="chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <span class="rb-label">{{ t('chat.fusion.run.bindings') }}</span>
+        <span class="rb-summary">
+          {{ scopeBindings ? t('chat.fusion.run.libDocs', { n: scopeBindings.docIds.length }) : '' }}
+          {{ skillBindings.length ? (scopeBindings ? ' · ' : '') + t('chat.fusion.run.skillChip') + '×' + skillBindings.length : '' }}
+        </span>
+        <span v-if="!bindingsOpen" class="rb-overflow-chips">
+          <span v-for="d in previewDocNames" :key="'p-' + d.id" class="rb-chip" :title="d.name">{{ d.name }}</span>
+          <span v-if="overflowCount > 0" class="rb-more">+{{ overflowCount }}</span>
+        </span>
+      </button>
+      <div v-if="bindingsOpen" class="rb-full">
+        <template v-if="scopeBindings">
+          <span v-for="b in scopeBindings.baseIds" :key="'b-' + b" class="rb-chip rb-lib" :title="t('chat.fusion.run.libChip')">{{ b }} · {{ t('chat.fusion.run.libDocs', { n: scopeBindings.docIds.length }) }}</span>
+          <span v-for="d in scopeDocNames" :key="'d-' + d.id" class="rb-chip" :title="d.id">{{ d.name }}</span>
+        </template>
+        <span v-for="s in skillBindings" :key="'s-' + s" class="rb-chip rb-skill" :title="t('chat.fusion.run.skillChip')">{{ s }}</span>
+      </div>
     </div>
 
     <!-- trace 摘要行：仅后端返回 msg.run.steps 时渲染（无则整块隐藏，不造假） -->
@@ -68,6 +82,11 @@ const props = defineProps({
 const { t } = useI18n()
 const traceOpen = ref(false)
 const copied = ref(false)
+// V2.13.1：绑定行默认收起（库级 chip + 溢出计数），点击展开完整列表
+const bindingsOpen = ref(false)
+const BINDING_PREVIEW = 4
+const previewDocNames = computed(() => scopeDocNames.value.slice(0, BINDING_PREVIEW))
+const overflowCount = computed(() => Math.max(0, scopeDocNames.value.length - BINDING_PREVIEW))
 
 const runId = computed(() => props.msg.run?.id || '')
 const steps = computed(() => (Array.isArray(props.msg.run?.steps) ? props.msg.run.steps : []))
@@ -210,19 +229,54 @@ async function copyAnswer() {
 }
 
 /* V2.11.0 R5/T5.3：本次绑定展示行 */
+/* V2.13.1：默认收起态（单行头部 + 预览 chips + 溢出计数），展开后完整列表 */
 .run-bindings {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 8px 16px;
   font-size: 12px;
   border-bottom: 1px solid var(--border-low);
-}
 
-.rb-label {
-  color: var(--text-500);
-  flex-shrink: 0;
+  .rb-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 16px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--text-500);
+    text-align: left;
+
+    .chev { transition: transform 0.15s; flex-shrink: 0; }
+    &[aria-expanded='true'] .chev { transform: rotate(180deg); }
+    &:hover { color: var(--text-700); }
+  }
+
+  .rb-label { color: var(--text-500); flex-shrink: 0; }
+  .rb-summary { color: var(--text-400); flex-shrink: 0; }
+
+  .rb-overflow-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+    flex: 1;
+  }
+
+  .rb-more {
+    font-size: 11px;
+    color: var(--text-400);
+    flex-shrink: 0;
+  }
+
+  .rb-full {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 2px 16px 8px;
+    max-height: 132px;
+    overflow-y: auto;
+  }
 }
 
 .rb-chip {

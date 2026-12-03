@@ -279,6 +279,13 @@ export function getSession(sessionId) {
 }
 
 /**
+ * 查询流式生成状态（V2.13.1）：刷新后检测尾部 user 无 assistant 时调用
+ */
+export function getStreamStatus(sessionId) {
+  return api.get('/chat/stream-status', { params: { sessionId } })
+}
+
+/**
  * 获取会话消息列表
  */
 export function getSessionMessages(sessionId) {

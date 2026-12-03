@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, reactive } from 'vue'
 import {
   createSession,
   getOrCreateSession,
@@ -8,6 +8,7 @@ import {
   deleteSession,
   getSessions,
   getSessionMessages,
+  getStreamStatus,
   switchModel,
   renameSession as apiRenameSession
 } from '@/api/chat'
@@ -108,6 +109,9 @@ export const useChatStore = defineStore('chat', () => {
         ...msg,
         timestamp: msg.timestamp || parseCreateTime(msg.createTime)
       }))
+      // V2.13.1：尾部 user 无 assistant + 后端登记在途 → 显示“正在生成”占位并轮询补全，
+      // 替代误导性的永久 typing 点（流式内容完成才落库，刷新时可能仍在生成）
+      scheduleGeneratingWatch(targetSessionId)
       return result
     } catch (err) {
       messages.value = []
@@ -116,8 +120,47 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   /**
+   * V2.13.1：生成中侦测——尾部 user 无 assistant 时查后端在途登记；
+   * 在途则插占位并轮询（3s），落库后重载消息自动补全；不在途则清占位。
+   */
+  let generatingTimer = null
+  function scheduleGeneratingWatch(targetSessionId) {
+    if (generatingTimer) { clearInterval(generatingTimer); generatingTimer = null }
+    generatingWatchSession = targetSessionId
+    const msgs = messages.value
+    const tail = msgs[msgs.length - 1]
+    if (!tail || tail.role !== 'user') return
+    // 插入生成中占位（不阻塞渲染；后端确认不在途时移除）
+    const placeholder = reactive({ role: 'assistant', content: '', model: '', timestamp: Date.now(), streaming: true, generating: true })
+    if (!msgs.some(m => m.generating)) msgs.push(placeholder)
+    const poll = async () => {
+      if (generatingWatchSession !== targetSessionId) { clearInterval(generatingTimer); generatingTimer = null; return }
+      try {
+        const st = await getStreamStatus(targetSessionId)
+        const inFlight = !!(st.data && st.data.inFlight)
+        if (!inFlight) {
+          clearInterval(generatingTimer); generatingTimer = null
+          // 流已结束：重载消息拿到最终回答（替换占位）
+          const res = await getSessionMessages(targetSessionId)
+          const d = unwrap(res)
+          const fresh = (d.messages || []).map(m => ({ ...m, timestamp: m.timestamp || parseCreateTime(m.createTime) }))
+          if (generatingWatchSession === targetSessionId && fresh.length) {
+            messages.value.splice(0, messages.value.length, ...fresh)
+          } else {
+            const idx = messages.value.indexOf(placeholder)
+            if (idx >= 0) messages.value.splice(idx, 1)
+          }
+        }
+      } catch (e) { /* 轮询失败静默，下轮重试 */ }
+    }
+    generatingTimer = setInterval(poll, 3000)
+    poll()
+  }
+
+  /**
    * 解析后端 LocalDateTime 为毫秒时间戳
    */
+  let generatingWatchSession = null
   function parseCreateTime(createTime) {
     if (!createTime) return Date.now()
     if (typeof createTime === 'number') return createTime
