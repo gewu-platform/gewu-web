@@ -104,11 +104,8 @@ export const useChatStore = defineStore('chat', () => {
       const result = await getSessionMessages(targetSessionId)
       const data = unwrap(result)
       const rawMessages = data.messages || []
-      // 后端 createTime 映射为前端 timestamp
-      messages.value = rawMessages.map(msg => ({
-        ...msg,
-        timestamp: msg.timestamp || parseCreateTime(msg.createTime)
-      }))
+      // 后端 createTime 映射为前端 timestamp；V2.13.2 evidence 为 JSONB 字符串，解析为数组供溯源面板消费
+      messages.value = rawMessages.map(normalizeHistoryMessage)
       // V2.13.1：尾部 user 无 assistant + 后端登记在途 → 显示“正在生成”占位并轮询补全，
       // 替代误导性的永久 typing 点（流式内容完成才落库，刷新时可能仍在生成）
       scheduleGeneratingWatch(targetSessionId)
@@ -143,7 +140,7 @@ export const useChatStore = defineStore('chat', () => {
           // 流已结束：重载消息拿到最终回答（替换占位）
           const res = await getSessionMessages(targetSessionId)
           const d = unwrap(res)
-          const fresh = (d.messages || []).map(m => ({ ...m, timestamp: m.timestamp || parseCreateTime(m.createTime) }))
+          const fresh = (d.messages || []).map(normalizeHistoryMessage)
           if (generatingWatchSession === targetSessionId && fresh.length) {
             messages.value.splice(0, messages.value.length, ...fresh)
           } else {
@@ -155,6 +152,24 @@ export const useChatStore = defineStore('chat', () => {
     }
     generatingTimer = setInterval(poll, 3000)
     poll()
+  }
+
+  /**
+   * V2.13.2：历史消息归一化——createTime → timestamp，evidence JSONB 字符串 → 数组。
+   */
+  function normalizeHistoryMessage(msg) {
+    let evidence = msg.evidence
+    if (typeof evidence === 'string' && evidence.trim()) {
+      try {
+        const parsed = JSON.parse(evidence)
+        if (Array.isArray(parsed)) evidence = parsed
+      } catch (e) { /* 非法 JSON 保留原值，条件渲染不造假 */ }
+    }
+    return {
+      ...msg,
+      evidence,
+      timestamp: msg.timestamp || parseCreateTime(msg.createTime)
+    }
   }
 
   /**
