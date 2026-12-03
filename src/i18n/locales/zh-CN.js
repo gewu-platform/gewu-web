@@ -351,6 +351,12 @@ export default {
       "kbTitle": "开启后向已选知识文档检索",
       "kb": "📚 知识库",
       "pickDoc": "选择文档：",
+      "pickDocsCollapsed": "已选 {n}/{total} 篇文档",
+      "pickDocsAll": "全部 {n} 篇",
+      "pickDocsExpand": "展开选择",
+      "pickDocsCollapse": "收起",
+      "pickDocsSearch": "搜索文档名…",
+      "pickDocsNone": "未命中文档",
       "kbEmpty": "知识库为空，请先在「知识库」页上传文档",
       "clearHistory": "🗑 清除会话历史",
       "estCost": "预估费用 ${cost}"

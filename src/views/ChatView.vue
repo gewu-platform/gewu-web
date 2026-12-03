@@ -307,18 +307,37 @@
         </div>
 
         
-        <!-- P8b 知识库选择抽条 -->
+        <!-- P8b 知识库选择抽条（V2.13.1 重构：默认收起一行摘要 + 展开搜索式多选，不再平铺撑爆布局） -->
         <div v-if="smartMode && kbEnabled && knowledgeDocs.length" class="kb-selector">
-          <span class="kb-label">{{ $t('chat.panel.pickDoc') }}</span>
-          <span
-            v-for="d in knowledgeDocs"
-            :key="d.id"
-            class="kb-doc"
-            :class="{ picked: selectedDocIds.includes(d.id), done: d.status === 2 }"
-            @click="toggleDoc(d.id)"
-          >
-            {{ d.status === 2 ? '' : '⏳ ' }}{{ d.fileName }}
-          </span>
+          <button class="kb-summary" type="button" :aria-expanded="kbPickerOpen" @click="kbPickerOpen = !kbPickerOpen">
+            <svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <span class="kb-summary-label">{{ $t('chat.panel.pickDoc') }}</span>
+            <span class="kb-summary-count" :class="{ picked: selectedDocIds.length > 0 }">
+              {{ selectedDocIds.length ? $t('chat.panel.pickDocsCollapsed', { n: selectedDocIds.length, total: knowledgeDocs.length }) : $t('chat.panel.pickDocsAll', { n: knowledgeDocs.length }) }}
+            </span>
+          </button>
+          <template v-if="kbPickerOpen">
+            <div class="kb-picker">
+              <input
+                v-model="kbSearch"
+                class="kb-search"
+                type="text"
+                :placeholder="$t('chat.panel.pickDocsSearch')"
+              />
+              <div class="kb-doc-list">
+                <span
+                  v-for="d in kbFilteredDocs"
+                  :key="d.id"
+                  class="kb-doc"
+                  :class="{ picked: selectedDocIds.includes(d.id), done: d.status === 2 }"
+                  @click="toggleDoc(d.id)"
+                >
+                  {{ d.status === 2 ? '' : '⏳ ' }}{{ d.fileName }}
+                </span>
+                <span v-if="!kbFilteredDocs.length" class="kb-empty">{{ $t('chat.panel.pickDocsNone') }}</span>
+              </div>
+            </div>
+          </template>
           <span v-if="!knowledgeDocs.length" class="kb-empty">{{ $t('chat.panel.kbEmpty') }}</span>
         </div>
       </div>
@@ -365,6 +384,14 @@ const knowledgeDocs = ref([])
 // V2.11.0 R5/T5.3：文档 id → 文件名映射（RunCard 本次绑定行文档名解析用，无造假回退 #id）
 const knowledgeDocNameMap = computed(() => Object.fromEntries(knowledgeDocs.value.map(d => [String(d.id), d.fileName])))
 const selectedDocIds = ref([])
+// V2.13.1：KB 选择器收起/展开与搜索过滤（默认收起一行摘要，不再平铺撑爆对话框）
+const kbPickerOpen = ref(false)
+const kbSearch = ref('')
+const kbFilteredDocs = computed(() => {
+  const kw = kbSearch.value.trim().toLowerCase()
+  if (!kw) return knowledgeDocs.value
+  return knowledgeDocs.value.filter(d => (d.fileName || '').toLowerCase().includes(kw))
+})
 
 async function loadKnowledgeDocs() {
   try {
@@ -381,8 +408,8 @@ function toggleDoc(id) {
   else selectedDocIds.value.push(id)
 }
 
-// 智能模式开启时加载文档列表
-watch(smartMode, (v) => { if (v) { loadKnowledgeDocs(); loadBridgedTools() } })
+// 智能模式开启时加载文档列表（重开时重置搜索，保留已选）
+watch(smartMode, (v) => { if (v) { kbSearch.value = ''; loadKnowledgeDocs(); loadBridgedTools() } })
 
 /** P16：拉取已桥接工具清单（/api/agent/tools 公开接口） */
 async function loadBridgedTools() {
@@ -2014,9 +2041,67 @@ async function initialize() {
   max-width: 720px;
   margin: 6px auto 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
+
+  /* V2.13.1：默认收起态——单行摘要按钮，不再平铺全部文档 */
+  .kb-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+
+    .chev { transition: transform 0.15s; }
+    &[aria-expanded='true'] .chev { transform: rotate(180deg); }
+    &:hover { border-color: var(--success); color: var(--text-primary); }
+
+    .kb-summary-label { color: var(--text-secondary); }
+    .kb-summary-count {
+      color: var(--text-tertiary);
+      &.picked { color: var(--success); font-weight: 600; }
+    }
+  }
+
+  /* 展开态：搜索框 + 内部滚动列表（限高，不再撑爆对话框） */
+  .kb-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+  }
+
+  .kb-search {
+    font-size: 12px;
+    padding: 5px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    outline: none;
+
+    &:focus { border-color: var(--success); }
+  }
+
+  .kb-doc-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    max-height: 168px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
 
   .kb-label { font-size: 12px; color: var(--text-secondary); }
 
@@ -2025,7 +2110,7 @@ async function initialize() {
     padding: 3px 10px;
     border-radius: 999px;
     border: 1px solid var(--border-color);
-    background: var(--bg-secondary);
+    background: var(--bg-tertiary);
     color: var(--text-primary);
     cursor: pointer;
     transition: all 0.15s;

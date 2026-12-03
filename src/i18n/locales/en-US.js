@@ -351,6 +351,12 @@ export default {
       "kbTitle": "Search the selected knowledge documents",
       "kb": "📚 Knowledge",
       "pickDoc": "Select documents:",
+      "pickDocsCollapsed": "{n}/{total} docs selected",
+      "pickDocsAll": "All {n} docs",
+      "pickDocsExpand": "Expand",
+      "pickDocsCollapse": "Collapse",
+      "pickDocsSearch": "Search documents…",
+      "pickDocsNone": "No matching docs",
       "kbEmpty": "Knowledge base is empty — upload documents on the Knowledge page first",
       "clearHistory": "🗑 Clear session history",
       "estCost": "Est. cost ${cost}"
