@@ -309,7 +309,7 @@
             </label>
           </div>
           <div class="actions-right">
-            <button class="action-link" @click="handleClearHistory">🗑 {{ $t('chat.panel.clearHistory') }}</button>
+            <button class="action-link" @click="handleClearHistory"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>{{ $t('chat.panel.clearHistory') }}</button>
           </div>
         </div>
 
@@ -574,7 +574,9 @@ function formatTime(ts) {
 }
 
 function sessionTitle(s) {
-  return s.remark || s.title || (s.id ? String(s.id).substring(0, 8) : t('chat.sessions.fallback'))
+  // V2.13.2：无 remark/title 时统一命名 NewSession（用户指定），替代裸 UUID 前缀
+  if (s.remark || s.title) return s.remark || s.title
+  return 'NewSession'
 }
 
 // ==================== T2 会话管理：重命名 / 分组 ====================
@@ -1316,7 +1318,7 @@ async function initialize() {
   padding: 16px;
   border-bottom: 1px solid var(--border-color);
   h3 { font-size: 15px; font-weight: 600; color: var(--text-800); display: flex; align-items: center; gap: 6px; }
-  .sessions-heading-icon { width: 16px; height: 16px; flex-shrink: 0; color: var(--accent-600); }
+  .sessions-heading-icon { width: 16px; height: 16px; flex-shrink: 0; color: var(--accent-text); }
 }
 
 .btn-icon {
@@ -1331,7 +1333,7 @@ async function initialize() {
   display: flex;
   align-items: center;
   justify-content: center;
-  &:hover { background: var(--bg-tertiary); }
+  &:hover { background: var(--surface-hover); }
 }
 
 .session-list {
@@ -1348,8 +1350,10 @@ async function initialize() {
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: background 0.15s;
-  &:hover { background: var(--bg-tertiary); }
-  &.active { background: rgba(var(--accent-rgb), 0.1); color: var(--accent); }
+  /* V2.13.2 暗色 parity：会话名显式上色（不继承偶然值）+ hover 用 --surface-hover */
+  color: var(--text-800);
+  &:hover { background: var(--surface-hover); }
+  &.active { background: rgba(var(--accent-rgb), 0.1); color: var(--accent-text); }
 }
 
 .session-name {
@@ -1371,7 +1375,8 @@ async function initialize() {
   border-radius: var(--radius-xs);
   font-size: 11px;
   background: rgba(var(--accent-rgb), 0.15);
-  color: var(--accent);
+  /* V2.13.2 暗色 parity：11px 小字用重推导 accent-text（暗色 8.65:1） */
+  color: var(--accent-text);
   flex-shrink: 0;
 }
 
@@ -1385,7 +1390,7 @@ async function initialize() {
   cursor: pointer;
   font-size: 16px;
   opacity: 0;
-  &:hover { color: var(--danger); }
+  &:hover { color: var(--danger-text); }
   .session-item:hover & { opacity: 1; }
 }
 
@@ -1413,7 +1418,7 @@ async function initialize() {
     color: var(--text-secondary); cursor: pointer;
     border-radius: var(--radius-xs); font-size: 13px;
     opacity: 0;
-    &:hover { color: var(--danger); }
+    &:hover { color: var(--danger-text); }
   }
   &:hover .group-del { opacity: 1; }
 }
@@ -1431,7 +1436,7 @@ async function initialize() {
   background: transparent; border: none;
   color: var(--text-secondary); cursor: pointer;
   font-size: 13px;
-  &:hover { color: var(--accent); background: var(--bg-tertiary); }
+  &:hover { color: var(--accent-text); background: var(--surface-hover); }
 }
 
 .modal-mask {
@@ -1459,7 +1464,7 @@ async function initialize() {
   border: 1px solid var(--border-color, var(--border-base));
   border-radius: var(--radius-sm);
   font-size: 13px;
-  &:focus { outline: none; border-color: var(--accent); }
+  &:focus { outline: none; border-color: var(--accent-text); }
 }
 
 .mini-modal-actions {
@@ -1471,7 +1476,7 @@ async function initialize() {
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color, var(--border-base));
   background: transparent; cursor: pointer; font-size: 13px;
-  &.primary { background: var(--accent); color: var(--paper, #FFFFFF); border-color: var(--accent); }
+  &.primary { background: var(--accent); color: var(--paper, #FFFFFF); border-color: var(--accent-text); }
 }
 
 .group-choices {
@@ -1484,7 +1489,7 @@ async function initialize() {
   border-radius: var(--radius-mdlg);
   border: 1px solid var(--border-color, var(--border-base));
   background: transparent; cursor: pointer; font-size: 12px;
-  &:hover { border-color: var(--accent); color: var(--accent); }
+  &:hover { border-color: var(--accent-text); color: var(--accent-text); }
 }
 
 .empty-hint {
@@ -1545,7 +1550,7 @@ async function initialize() {
   font-size: 12px;
   cursor: pointer;
   outline: none;
-  &:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+  &:hover { background: var(--surface-hover); color: var(--text-primary); }
   &:focus { border-color: var(--border-color); }
 }
 
@@ -1667,7 +1672,7 @@ async function initialize() {
   width: 100%;
   max-width: 560px;
   .welcome-icon { font-size: 56px; margin-bottom: 12px; }
-  h2 { font-size: 26px; margin-bottom: 8px; color: var(--accent); }
+  h2 { font-size: 26px; margin-bottom: 8px; color: var(--accent-text); }
   p { color: var(--text-secondary); margin-bottom: 28px; }
 }
 
@@ -1689,7 +1694,7 @@ async function initialize() {
   text-align: left;
   font-size: 14px;
   transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
-  &:hover { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.06); }
+  &:hover { border-color: var(--accent-text); background: rgba(var(--accent-rgb), 0.06); }
 }
 
 .message-row.compact-mark {
@@ -1732,7 +1737,7 @@ async function initialize() {
   /* V2.13.1 UI 修复轮 P2：字母徽章替代 emoji 头像（FAIL 30a） */
   &.avatar-ai {
     background: var(--accent-soft);
-    color: var(--accent-700);
+    color: var(--accent-text);
     font-size: 12px;
     font-weight: 700;
     font-family: var(--font-mono);
@@ -1763,7 +1768,8 @@ async function initialize() {
 
 .role-label {
   font-weight: 600;
-  .user & { color: var(--accent); }
+  /* V2.13.2 暗色 parity：accent 文字按模式重推导（暗色 accent-300 8.65:1） */
+  .user & { color: var(--accent-text); }
   .assistant & { color: var(--success); }
 }
 
@@ -1806,13 +1812,17 @@ async function initialize() {
 .message-text {
   line-height: 1.6;
   font-size: 14px;
+  /* V2.13.2 暗色 parity 根修复：assistant 走 RunCard 不经 .message-bubble，
+     此前无 color 继承到 UA 默认黑；此处钉死语义色 */
+  color: var(--text-800);
   /* V2.13.1 UI 修复轮 P1：阅读行宽上限（WARN 49），长文不拉满宽屏 */
   max-width: 78ch;
   overflow-wrap: break-word;
   min-width: 0;
   :deep(p) { margin-bottom: 8px; &:last-child { margin-bottom: 0; } }
   :deep(code) {
-    background: var(--bg-tertiary);
+    /* V2.13.2 暗色 parity：内嵌面用 inset（暗色提亮） */
+    background: var(--surface-inset);
     padding: 2px 6px;
     border-radius: var(--radius-xs);
     font-family: 'JetBrains Mono', 'Courier New', monospace;
@@ -1828,10 +1838,48 @@ async function initialize() {
   }
   :deep(pre code) { background: transparent; padding: 0; }
   :deep(ul), :deep(ol) { padding-left: 20px; }
+  /* V2.13.2 暗色 parity：列表序号 ::marker 显式钉色（继承链在暗色下发暗看不清） */
+  :deep(li)::marker { color: var(--text-500); font-weight: 500; }
+  :deep(li) { margin-bottom: 4px; }
+  /* V2.13.2 暗色 parity：链接走 UA 默认 #0000EE 在暗色完全不可读；粗体/标题钉死 ink 色 */
+  :deep(a) { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+  :deep(a):hover { color: var(--accent-300, var(--accent-text)); }
+  :deep(strong), :deep(b) { color: var(--text-900); font-weight: 600; }
+  :deep(h1), :deep(h2), :deep(h3), :deep(h4), :deep(h5) { color: var(--text-900); margin: 14px 0 8px; }
+  /* V2.13.2 暗色 parity：hr 分隔线用语义 hairline（UA 默认在暗色下是亮白线） */
+  :deep(hr) {
+    border: none;
+    height: 1px;
+    background: var(--border-base);
+    margin: 14px 0;
+  }
   :deep(blockquote) {
     border-left: 3px solid var(--accent);
     padding-left: 12px;
     color: var(--text-secondary);
+  }
+  /* V2.13.2 暗色 parity：Markdown 表格此前无样式走 UA 默认，单元格文字暗色不可读 */
+  :deep(table) {
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 13px;
+    max-width: 100%;
+  }
+  :deep(th), :deep(td) {
+    border: 1px solid var(--border-base);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  :deep(th) {
+    background: var(--surface-inset);
+    color: var(--text-900);
+    font-weight: 600;
+  }
+  :deep(td) {
+    color: var(--text-800);
+  }
+  :deep(tr:nth-child(even) td) {
+    background: var(--surface-hover);
   }
 }
 
@@ -1840,7 +1888,8 @@ async function initialize() {
 .message-text {
   :deep(sup.cite) { font-size: 11px; line-height: 0; }
   :deep(sup.cite a) {
-    color: var(--accent-700);
+    /* V2.13.2 暗色 parity：accent-text 按模式重推导 */
+    color: var(--accent-text);
     text-decoration: none;
     border-bottom: 1px solid var(--accent-a5);
     padding: 0 2px;
@@ -1967,7 +2016,7 @@ async function initialize() {
   transition: background 0.2s ease, color 0.2s ease;
   &:hover:not(:disabled) {
     background: rgba(var(--text-400-rgb), 0.12);
-    color: var(--accent-600);
+    color: var(--accent-text);
   }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
@@ -2217,7 +2266,7 @@ async function initialize() {
   &.on {
     .toggle-track { background: var(--accent); }
     .toggle-thumb { left: 18px; }
-    .toggle-text { color: var(--accent); font-weight: 600; }
+    .toggle-text { color: var(--accent-text); font-weight: 600; }
   }
 }
 
@@ -2229,6 +2278,6 @@ async function initialize() {
   cursor: pointer;
   padding: 4px 0;
   transition: color 0.15s;
-  &:hover { color: var(--accent); }
+  &:hover { color: var(--accent-text); }
 }
 </style>

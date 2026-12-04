@@ -364,7 +364,7 @@
               <div class="settings-panel">
                 <div class="data-grid">
                   <button class="data-card" @click="clearCurrentSession">
-                    <div class="data-card-icon" style="background: rgba(var(--accent-rgb), 0.1); color: var(--accent-600)">
+                    <div class="data-card-icon" style="background: rgba(var(--accent-rgb), 0.1); color: var(--accent-text)">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="3 6 5 6 21 6"/>
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -376,7 +376,7 @@
                     </div>
                   </button>
                   <button class="data-card danger-card" @click="clearAllSessions">
-                    <div class="data-card-icon" style="background: rgba(var(--danger-rgb), 0.1); color: var(--danger)">
+                    <div class="data-card-icon" style="background: rgba(var(--danger-rgb), 0.1); color: var(--danger-text)">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
                       </svg>
@@ -1325,7 +1325,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent-700);
+  color: var(--accent-text);
   flex-shrink: 0;
 }
 
@@ -1383,7 +1383,7 @@ onMounted(async () => {
 
 .nav-item.active {
   background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.08), rgba(43,95,217,0.06));
-  color: var(--accent-600);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -1461,13 +1461,13 @@ onMounted(async () => {
 }
 
 .provider-btn:hover:not(:disabled) {
-  border-color: var(--accent, var(--accent-600));
-  color: var(--accent, var(--accent-600));
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 .provider-btn.primary {
   background: var(--accent, var(--accent-600));
-  border-color: var(--accent, var(--accent-600));
+  border-color: var(--accent-text);
   color: #ffffff;
 }
 
@@ -1483,7 +1483,7 @@ onMounted(async () => {
 
 .provider-btn.danger:hover:not(:disabled) {
   border-color: var(--danger, var(--danger));
-  color: var(--danger, var(--danger));
+  color: var(--danger-text);
 }
 
 .provider-btn:disabled {
@@ -1512,7 +1512,7 @@ onMounted(async () => {
 }
 
 .provider-card:hover {
-  border-color: var(--accent, var(--accent-600));
+  border-color: var(--accent-text);
 }
 
 .provider-card-head {
@@ -1584,7 +1584,7 @@ onMounted(async () => {
   /* V2.13.2 UI 统一：色块白图标 → 软色底 + 语义色描边（与全站 Lucide 线性风格一致） */
   flex-shrink: 0;
 
-  &.tone-accent { background: var(--accent-soft); color: var(--accent-700); }
+  &.tone-accent { background: var(--accent-soft); color: var(--accent-text); }
   &.tone-success { background: var(--success-soft); color: var(--success); }
   &.tone-warning { background: var(--warning-soft); color: var(--warning); }
 }
@@ -1695,7 +1695,7 @@ onMounted(async () => {
 }
 
 .model-card.active {
-  border-color: var(--accent-600);
+  border-color: var(--accent-text);
   background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.05), rgba(43,95,217,0.04));
   box-shadow: 0 4px 16px rgba(var(--accent-rgb), 0.12);
 }
@@ -1724,7 +1724,7 @@ onMounted(async () => {
   padding: 3px 10px;
   border-radius: 999px;
   background: rgba(var(--accent-rgb), 0.12);
-  color: var(--accent-700);
+  color: var(--accent-text);
 }
 
 .model-card-meta {
@@ -1839,7 +1839,7 @@ onMounted(async () => {
 :deep(.ant-input:focus),
 :deep(.ant-input-password input:focus),
 :deep(.ant-select-focused .ant-select-selector) {
-  border-color: var(--accent-600) !important;
+  border-color: var(--accent-text) !important;
   box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.08) !important;
 }
 
@@ -1881,7 +1881,7 @@ onMounted(async () => {
 
 .btn-secondary:hover {
   border-color: var(--accent-400);
-  color: var(--accent-600);
+  color: var(--accent-text);
 }
 
 /* 密码表单 */
@@ -1922,7 +1922,7 @@ onMounted(async () => {
 .compact-opt-row input[type="checkbox"] {
   width: 16px;
   height: 16px;
-  accent-color: var(--module-indigo);
+  accent-color: var(--module-indigo-text);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -1971,7 +1971,7 @@ onMounted(async () => {
   border-radius: var(--radius-md);
   border: 1px solid var(--module-indigo);
   background: transparent;
-  color: var(--module-indigo);
+  color: var(--module-indigo-text);
   font-size: 13px;
   cursor: pointer;
 }
@@ -2036,17 +2036,17 @@ onMounted(async () => {
   font-family: inherit;
   white-space: nowrap;
 }
-.btn-sm:hover { border-color: var(--accent-600); color: var(--accent-600); }
+.btn-sm:hover { border-color: var(--accent-text); color: var(--accent-text); }
 .btn-sm.ok {
   background: var(--accent-600);
-  border-color: var(--accent-600);
+  border-color: var(--accent-text);
   color: var(--paper);
 }
-.btn-sm.ok:hover { background: var(--accent-700); border-color: var(--accent-700); color: var(--paper); }
+.btn-sm.ok:hover { background: var(--accent-700); border-color: var(--accent-text); color: var(--paper); }
 .btn-sm.danger {
   background: var(--bg-secondary);
   border-color: #fecdd3;
-  color: var(--danger);
+  color: var(--danger-text);
 }
 .btn-sm.danger:hover { background: #fff1f2; border-color: var(--danger); }
 .plugin-empty { font-size: 13px; color: var(--text-tertiary); }
@@ -2082,7 +2082,7 @@ onMounted(async () => {
 .skill-item:last-child { border-bottom: none; }
 .skill-item:hover { background: var(--bg-primary); }
 .skill-item-id {
-  font-family: monospace; color: var(--accent-600); flex-shrink: 0;
+  font-family: monospace; color: var(--accent-text); flex-shrink: 0;
   font-size: 12px; font-weight: 600;
 }
 .skill-item-name { font-weight: 500; color: var(--text-800); flex-shrink: 0; }
@@ -2098,7 +2098,7 @@ onMounted(async () => {
 .skill-meta { display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary); }
 .skill-readable { padding: 1px 8px; border-radius: var(--radius-semilg); font-weight: 600; }
 .skill-readable.on { background: rgba(var(--success-rgb), 0.15); color: var(--success); }
-.skill-readable.off { background: rgba(var(--danger-rgb), 0.15); color: var(--danger); }
+.skill-readable.off { background: rgba(var(--danger-rgb), 0.15); color: var(--danger-text); }
 .skill-hint { font-size: 12px; color: var(--text-tertiary); }
 
 .td-allow { font-size: 12px; color: var(--text-secondary); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2174,7 +2174,7 @@ onMounted(async () => {
   font-weight: 600;
 }
 
-.memory-cat.cat-fact { background: rgba(var(--accent-rgb), 0.12); color: var(--accent-600); }
+.memory-cat.cat-fact { background: rgba(var(--accent-rgb), 0.12); color: var(--accent-text); }
 .memory-cat.cat-preference { background: rgba(var(--warning-rgb), 0.12); color: var(--warning); }
 .memory-cat.cat-decision { background: rgba(var(--success-rgb), 0.14); color: var(--success); }
 .memory-cat.cat_unknown { background: var(--bg-tertiary); color: var(--text-tertiary); }

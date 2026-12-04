@@ -115,7 +115,7 @@ function detailText(run) {
   border-bottom: 1px solid var(--border-low);
 
   &:last-child { border-bottom: none; }
-  &:hover { background: var(--bg-tertiary); }
+  &:hover { background: var(--surface-hover); }
 }
 
 .sa-spinner {
@@ -123,7 +123,7 @@ function detailText(run) {
   height: 13px;
   flex-shrink: 0;
   border: 2px solid var(--accent-a3);
-  border-top-color: var(--accent-600);
+  border-top-color: var(--accent-text);
   border-radius: 50%;
   animation: sa-spin 0.8s linear infinite;
 }
@@ -135,7 +135,7 @@ function detailText(run) {
 .sa-worker {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--accent-700);
+  color: var(--accent-text);
   background: var(--accent-soft);
   border: 1px solid var(--accent-a3);
   border-radius: var(--radius-sm);
@@ -180,7 +180,7 @@ function detailText(run) {
   cursor: pointer;
   font-family: inherit;
 
-  &:hover { background: var(--bg-tertiary); }
+  &:hover { background: var(--surface-hover); }
   b { font-weight: 600; color: var(--text-700); }
   .chev { transition: transform 0.18s ease; flex-shrink: 0; }
 }
@@ -201,8 +201,8 @@ function detailText(run) {
   .dot { width: 6px; height: 6px; border-radius: 50%; }
 
   &.completed { color: var(--success); background: var(--success-soft); .dot { background: var(--success); } }
-  &.running { color: var(--accent-600); background: var(--accent-soft); .dot { background: var(--accent-600); animation: sa-pulse 1.2s infinite; } }
-  &.failed { color: var(--danger); background: var(--danger-soft); .dot { background: var(--danger); } }
+  &.running { color: var(--accent-text); background: var(--accent-soft); .dot { background: var(--accent-600); animation: sa-pulse 1.2s infinite; } }
+  &.failed { color: var(--danger-text); background: var(--danger-soft); .dot { background: var(--danger); } }
 }
 
 @keyframes sa-pulse {
@@ -211,12 +211,12 @@ function detailText(run) {
 }
 
 .sa-row.failed {
-  .sa-task { color: var(--danger); }
-  .sa-duration { color: var(--danger); }
+  .sa-task { color: var(--danger-text); }
+  .sa-duration { color: var(--danger-text); }
 }
 
 .sa-fail-chip {
-  color: var(--danger);
+  color: var(--danger-text);
   font-weight: 600;
 }
 </style>

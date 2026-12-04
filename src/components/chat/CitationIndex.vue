@@ -70,7 +70,7 @@ function scoreText(s) {
   border: none;
   cursor: pointer;
 
-  &:hover { background: var(--bg-tertiary); }
+  &:hover { background: var(--surface-hover); }
   .chev { transition: transform 0.18s ease; color: var(--text-500); flex-shrink: 0; }
   &[aria-expanded='true'] .chev { transform: rotate(180deg); }
   .cnt {
@@ -107,7 +107,7 @@ function scoreText(s) {
   flex: none;
   font-family: var(--font-mono);
   font-size: 12.5px;
-  color: var(--accent-700);
+  color: var(--accent-text);
   background: var(--accent-soft);
   border-radius: var(--radius-sm);
   width: 28px;
@@ -150,7 +150,7 @@ function scoreText(s) {
   padding: 0;
   font-family: inherit;
   font-size: 12px;
-  color: var(--accent-700);
+  color: var(--accent-text);
   cursor: pointer;
 
   &:hover { text-decoration: underline; }

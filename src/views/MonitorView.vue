@@ -461,7 +461,7 @@ onMounted(async () => {
   flex-shrink: 0;
 
   svg { width: 19px; height: 19px; }
-  &.tone-accent { background: var(--accent-soft); color: var(--accent-700); }
+  &.tone-accent { background: var(--accent-soft); color: var(--accent-text); }
   &.tone-success { background: var(--success-soft); color: var(--success); }
   &.tone-warning { background: var(--warning-soft); color: var(--warning); }
 }
@@ -655,7 +655,7 @@ onMounted(async () => {
   font-weight: 600;
 
   &.success { background: rgba(var(--success-rgb), 0.12); color: var(--success); }
-  &.error { background: rgba(var(--danger-rgb), 0.12); color: var(--danger); }
+  &.error { background: rgba(var(--danger-rgb), 0.12); color: var(--danger-text); }
   &.timeout { background: rgba(var(--warning-rgb), 0.14); color: var(--warning-strong, #B45309); }
 }
 
@@ -684,7 +684,7 @@ onMounted(async () => {
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 
-  &:hover:not(:disabled) { border-color: rgba(var(--accent-rgb), 0.5); color: var(--accent-600); }
+  &:hover:not(:disabled) { border-color: rgba(var(--accent-rgb), 0.5); color: var(--accent-text); }
   &:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 

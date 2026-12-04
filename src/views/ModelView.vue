@@ -122,7 +122,7 @@ onMounted(() => {
     font-family: monospace;
     font-size: 18px;
     font-weight: 600;
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .model-name { font-size: 14px; color: var(--text-secondary); }
 }
@@ -140,8 +140,8 @@ onMounted(() => {
   padding: 20px;
   cursor: pointer;
   transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
-  &:hover { border-color: var(--accent); }
-  &.active { border-color: var(--accent); background: rgba(var(--accent-rgb), 0.06); }
+  &:hover { border-color: var(--accent-text); }
+  &.active { border-color: var(--accent-text); background: rgba(var(--accent-rgb), 0.06); }
 }
 
 .model-header {
@@ -211,7 +211,7 @@ onMounted(() => {
     width: 24px;
     height: 24px;
     border: 3px solid rgba(255,255,255,0.2);
-    border-top-color: var(--accent);
+    border-top-color: var(--accent-text);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
   }

@@ -325,7 +325,7 @@ const handleForgotPassword = () => {
 }
 
 .auth-modal :deep(.ant-modal-close:hover) {
-  color: var(--accent-600);
+  color: var(--accent-text);
 }
 
 .auth-container {
@@ -416,7 +416,7 @@ const handleForgotPassword = () => {
 }
 
 .auth-input:focus {
-  border-color: var(--accent-600);
+  border-color: var(--accent-text);
   box-shadow: var(--shadow-focus);
 }
 
@@ -441,7 +441,7 @@ const handleForgotPassword = () => {
 }
 
 .toggle-pw:hover {
-  color: var(--accent-600);
+  color: var(--accent-text);
 }
 
 .toggle-pw svg {
@@ -452,7 +452,7 @@ const handleForgotPassword = () => {
 .error-msg {
   display: block;
   font-size: 12px;
-  color: var(--danger);
+  color: var(--danger-text);
   margin-top: 4px;
 }
 
@@ -490,7 +490,7 @@ const handleForgotPassword = () => {
 
 .remember-checkbox .checkbox:checked + .checkmark {
   background: var(--accent-600);
-  border-color: var(--accent-600);
+  border-color: var(--accent-text);
 }
 
 .remember-checkbox .checkbox:checked + .checkmark::after {
@@ -507,14 +507,14 @@ const handleForgotPassword = () => {
 
 .forgot-link {
   font-size: 13px;
-  color: var(--accent-600);
+  color: var(--accent-text);
   text-decoration: none;
   cursor: pointer;
   transition: color 0.2s ease;
 }
 
 .forgot-link:hover {
-  color: var(--accent-700);
+  color: var(--accent-text);
 }
 
 /* Submit Button */
@@ -572,7 +572,7 @@ const handleForgotPassword = () => {
 }
 
 .switch-link {
-  color: var(--accent-600);
+  color: var(--accent-text);
   text-decoration: none;
   font-weight: 600;
   cursor: pointer;
@@ -580,6 +580,6 @@ const handleForgotPassword = () => {
 }
 
 .switch-link:hover {
-  color: var(--accent-700);
+  color: var(--accent-text);
 }
 </style>

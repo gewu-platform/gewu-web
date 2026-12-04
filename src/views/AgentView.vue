@@ -839,7 +839,7 @@ onUnmounted(() => {
   border-radius: 999px;
   font-size: 12px;
   background: rgba(var(--danger-rgb), 0.12);
-  color: var(--danger);
+  color: var(--danger-text);
 
   &.up {
     background: rgba(var(--success-rgb), 0.12);
@@ -923,7 +923,7 @@ onUnmounted(() => {
 }
 
 /* P8b 审批策略徽章 */
-.title-icon { width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; color: var(--accent-primary, var(--accent-600)); }
+.title-icon { width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; color: var(--accent-text); }
 
 .approval-badge {
   display: inline-block;
@@ -999,7 +999,7 @@ onUnmounted(() => {
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
   font-family: inherit;
 }
-.page-btn:hover:not(:disabled) { border-color: var(--accent-300); color: var(--accent-600); }
+.page-btn:hover:not(:disabled) { border-color: var(--accent-300); color: var(--accent-text); }
 .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .tools-table {
   width: 100%;
@@ -1067,7 +1067,7 @@ onUnmounted(() => {
     font-size: 11px;
     color: var(--text-secondary);
     margin: 5px 0;
-    code { background: var(--bg-tertiary); padding: 1px 5px; border-radius: var(--radius-xs); }
+    code { background: var(--surface-inset); padding: 1px 5px; border-radius: var(--radius-xs); }
   }
   .pending-actions { display: flex; gap: 6px; }
 }
@@ -1081,7 +1081,7 @@ onUnmounted(() => {
   font-size: 12px;
   cursor: pointer;
 
-  &:hover { background: var(--bg-tertiary); }
+  &:hover { background: var(--surface-hover); }
   &.ok { background: var(--success); border-color: var(--success); color: var(--paper, #FFFFFF); }
   &.danger { background: rgba(var(--danger-rgb), 0.9); border-color: transparent; color: var(--paper, #FFFFFF); }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -1183,9 +1183,9 @@ onUnmounted(() => {
   cursor: pointer;
   transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 
-  &:hover { background: var(--bg-tertiary); }
+  &:hover { background: var(--surface-hover); }
   &.selected {
-    border-color: var(--accent);
+    border-color: var(--accent-text);
     background: rgba(var(--accent-rgb), 0.08);
   }
 
@@ -1265,8 +1265,8 @@ onUnmounted(() => {
     transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 
     &:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+      border-color: var(--accent-text);
+      color: var(--accent-text);
     }
   }
 }
@@ -1293,7 +1293,7 @@ onUnmounted(() => {
     /* V2.13.1 UI 修复轮 P2：字母徽章替代 emoji 头像（FAIL 30a） */
     &.avatar-ai {
       background: var(--accent-soft);
-      color: var(--accent-700);
+      color: var(--accent-text);
       font-size: 12px;
       font-weight: 700;
       font-family: var(--font-mono);
@@ -1378,7 +1378,7 @@ onUnmounted(() => {
     color: var(--text-primary);
     margin: 6px 0;
     code {
-      background: var(--bg-tertiary);
+      background: var(--surface-inset);
       padding: 1px 6px;
       border-radius: var(--radius-xs);
       font-size: 11px;
@@ -1416,7 +1416,7 @@ onUnmounted(() => {
   gap: 6px;
   background: none;
   border: none;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 12px;
   cursor: pointer;
   padding: 2px 0;
@@ -1449,7 +1449,7 @@ onUnmounted(() => {
     padding: 1px 7px;
     border-radius: 999px;
     background: rgba(var(--accent-rgb), 0.12);
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .step-tool {
     font-size: 12px;
@@ -1506,7 +1506,7 @@ onUnmounted(() => {
     outline: none;
     transition: border-color 0.15s;
 
-    &:focus { border-color: var(--accent); }
+    &:focus { border-color: var(--accent-text); }
   }
 }
 
@@ -1560,7 +1560,7 @@ onUnmounted(() => {
 }
 
 .tpl-card:hover {
-  border-color: var(--accent, var(--accent-600));
+  border-color: var(--accent-text);
   background: var(--accent-soft, rgba(var(--accent-rgb), 0.06));
 }
 
@@ -1651,7 +1651,7 @@ onUnmounted(() => {
     font-family: inherit;
     outline: none;
 
-    &:focus { border-color: var(--accent); }
+    &:focus { border-color: var(--accent-text); }
   }
 
   input[type='checkbox'] { width: auto; padding: 0; }

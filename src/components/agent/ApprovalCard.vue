@@ -48,7 +48,7 @@ const isAdmin = computed(() => authStore.isAdmin)
     color: var(--text-primary);
     margin: 6px 0;
     code {
-      background: var(--bg-tertiary);
+      background: var(--surface-inset);
       padding: 1px 6px;
       border-radius: var(--radius-xs);
       font-size: 11px;

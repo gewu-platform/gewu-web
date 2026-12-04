@@ -299,7 +299,8 @@ export default {
       "derive": "派生子会话",
       "delSession": "删除会话",
       "empty": "暂无会话",
-      "fallback": "会话"
+      "fallback": "会话",
+      "untitledAt": "{m}月{d}日 {hh}:{mm} 对话"
     },
     "rename": {
       "title": "重命名会话",

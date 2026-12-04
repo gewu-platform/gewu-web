@@ -45,7 +45,7 @@ defineEmits(['toggle'])
   gap: 6px;
   background: none;
   border: none;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 12px;
   cursor: pointer;
   padding: 2px 0;
@@ -84,7 +84,7 @@ defineEmits(['toggle'])
     padding: 1px 7px;
     border-radius: 999px;
     background: rgba(var(--accent-rgb), 0.12);
-    color: var(--accent);
+    color: var(--accent-text);
   }
   .step-tool {
     font-size: 12px;

@@ -173,14 +173,15 @@ async function copyAnswer() {
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
-  background: var(--bg-tertiary);
+  /* V2.13.2 暗色 parity：头部面用 --head-surface（暗色半透明提亮，不再比卡身更暗） */
+  background: var(--head-surface);
   border-bottom: 1px solid var(--border-low);
 }
 
 .run-badge {
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--accent-700);
+  color: var(--accent-text);
   background: var(--accent-soft);
   border: 1px solid var(--accent-a3);
   border-radius: var(--radius-sm);
@@ -217,7 +218,7 @@ async function copyAnswer() {
     background: var(--success);
   }
   &.live {
-    color: var(--accent-600);
+    color: var(--accent-text);
     background: var(--accent-soft);
     .dot { background: var(--accent-600); animation: run-pulse 1.2s infinite; }
   }
@@ -297,7 +298,7 @@ async function copyAnswer() {
 
 .rb-lib,
 .rb-skill {
-  color: var(--accent-700);
+  color: var(--accent-text);
   background: var(--accent-soft);
   border-color: var(--accent-a3);
 }
@@ -316,7 +317,7 @@ async function copyAnswer() {
   background: none;
   cursor: pointer;
 
-  &:hover { background: var(--bg-tertiary); }
+  &:hover { background: var(--surface-hover); }
   b { font-weight: 600; color: var(--text-700); }
   .chev { transition: transform 0.18s ease; flex-shrink: 0; }
 }
@@ -337,7 +338,7 @@ async function copyAnswer() {
   padding: 7px 16px;
   font-size: 13px;
 
-  &:hover { background: var(--bg-tertiary); }
+  &:hover { background: var(--surface-hover); }
 }
 
 .tr-step {
@@ -355,7 +356,7 @@ async function copyAnswer() {
   code {
     font-family: var(--font-mono);
     font-size: 12.5px;
-    background: var(--bg-tertiary);
+    background: var(--surface-inset);
     border: 1px solid var(--border-low);
     border-radius: var(--radius-xs);
     padding: 0 5px;
@@ -394,7 +395,7 @@ async function copyAnswer() {
   cursor: pointer;
   font-family: inherit;
 
-  &:hover { color: var(--accent-600); border-color: var(--accent-a5); }
+  &:hover { color: var(--accent-text); border-color: var(--accent-a5); }
 }
 
 /* 窄屏适配：trace 三列改两列，步骤行并到详情上方 */

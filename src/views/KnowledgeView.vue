@@ -645,7 +645,7 @@ watch(activeTab, async (newTab) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent-600);
+  color: var(--accent-text);
 }
 
 .nav-icon-wrap svg { width: 20px; height: 20px; }
@@ -685,14 +685,14 @@ watch(activeTab, async (newTab) => {
   transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 
-.nav-item:hover { background: var(--bg-tertiary); }
+.nav-item:hover { background: var(--surface-hover); }
 
 .nav-item.active {
   background: rgba(var(--accent-rgb), 0.08);
 }
 
 .nav-item.active .nav-item-label {
-  color: var(--accent-600);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -740,7 +740,7 @@ watch(activeTab, async (newTab) => {
   /* V2.13.2 UI 统一：色块白图标 → 软色底 + 语义色描边（与全站 Lucide 线性风格一致） */
   flex-shrink: 0;
 
-  &.tone-accent { background: var(--accent-soft); color: var(--accent-700); }
+  &.tone-accent { background: var(--accent-soft); color: var(--accent-text); }
   &.tone-success { background: var(--success-soft); color: var(--success); }
   &.tone-warning { background: var(--warning-soft); color: var(--warning); }
 }
@@ -801,7 +801,7 @@ watch(activeTab, async (newTab) => {
 
 .doc-file-icon {
   width: 16px; height: 16px;
-  color: var(--accent-600);
+  color: var(--accent-text);
   flex-shrink: 0;
 }
 
@@ -828,9 +828,9 @@ watch(activeTab, async (newTab) => {
   color: var(--text-600);
 }
 
-.type-pdf { background: rgba(var(--danger-rgb), 0.1); color: var(--danger); }
-.type-docx { background: rgba(59, 130, 246, 0.1); color: var(--accent-600); }
-.type-md { background: rgba(var(--accent-rgb), 0.1); color: var(--accent-600); }
+.type-pdf { background: rgba(var(--danger-rgb), 0.1); color: var(--danger-text); }
+.type-docx { background: rgba(59, 130, 246, 0.1); color: var(--accent-text); }
+.type-md { background: rgba(var(--accent-rgb), 0.1); color: var(--accent-text); }
 .type-txt { background: rgba(100, 116, 139, 0.12); color: var(--text-secondary); }
 
 .status-badge {
@@ -843,7 +843,7 @@ watch(activeTab, async (newTab) => {
 .status-0 { background: var(--bg-tertiary); color: var(--text-secondary); }
 .status-1 { background: rgba(var(--warning-rgb), 0.12); color: var(--warning); }
 .status-2 { background: rgba(var(--success-rgb), 0.12); color: var(--success); }
-.status-3 { background: rgba(var(--danger-rgb), 0.1); color: var(--danger); }
+.status-3 { background: rgba(var(--danger-rgb), 0.1); color: var(--danger-text); }
 
 .col-action {
   display: flex;
@@ -865,8 +865,8 @@ watch(activeTab, async (newTab) => {
   transition: color 0.12s, background-color 0.12s, border-color 0.12s, box-shadow 0.12s, transform 0.12s;
 }
 
-.action-btn:hover { border-color: var(--accent-600); color: var(--accent-600); }
-.action-btn.delete-btn:hover { border-color: var(--danger); color: var(--danger); }
+.action-btn:hover { border-color: var(--accent-text); color: var(--accent-text); }
+.action-btn.delete-btn:hover { border-color: var(--danger); color: var(--danger-text); }
 
 /* ===== 空状态 ===== */
 .empty-state {
@@ -914,7 +914,7 @@ watch(activeTab, async (newTab) => {
 
 .upload-dropzone:hover,
 .upload-dropzone.dragging {
-  border-color: var(--accent-600);
+  border-color: var(--accent-text);
   background: rgba(var(--accent-rgb), 0.04);
 }
 
@@ -923,7 +923,7 @@ watch(activeTab, async (newTab) => {
   color: var(--text-tertiary);
 }
 
-.upload-dropzone.dragging .upload-big-icon { color: var(--accent-600); }
+.upload-dropzone.dragging .upload-big-icon { color: var(--accent-text); }
 
 .upload-title { font-size: 15px; font-weight: 600; color: var(--text-700); margin: 0; }
 .upload-desc { font-size: 13px; color: var(--text-tertiary); margin: 0; }
@@ -970,7 +970,7 @@ watch(activeTab, async (newTab) => {
 
 .recent-icon { display: flex; color: var(--warning); }
 .recent-icon.status-2 { color: var(--success); }
-.recent-icon.status-3 { color: var(--danger); }
+.recent-icon.status-3 { color: var(--danger-text); }
 
 .recent-info {
   display: flex;
@@ -1003,7 +1003,7 @@ watch(activeTab, async (newTab) => {
   transition: border-color 0.15s;
 }
 
-.search-input-wrap:focus-within { border-color: var(--accent-600); }
+.search-input-wrap:focus-within { border-color: var(--accent-text); }
 
 .search-input-icon {
   width: 18px; height: 18px;
@@ -1018,10 +1018,10 @@ watch(activeTab, async (newTab) => {
 
 .search-btn {
   background: var(--accent-600);
-  border-color: var(--accent-600);
+  border-color: var(--accent-text);
 }
 
-.search-btn:hover { background: var(--accent-700); border-color: var(--accent-700); }
+.search-btn:hover { background: var(--accent-700); border-color: var(--accent-text); }
 
 .search-options {
   display: flex;
@@ -1048,7 +1048,7 @@ watch(activeTab, async (newTab) => {
   transition: border-color 0.15s;
 }
 
-.result-card:hover { border-color: var(--accent-600); }
+.result-card:hover { border-color: var(--accent-text); }
 
 .result-header {
   display: flex;
@@ -1076,7 +1076,7 @@ watch(activeTab, async (newTab) => {
   margin-left: auto;
   font-size: 12px;
   font-weight: 600;
-  color: var(--accent-600);
+  color: var(--accent-text);
 }
 
 .result-content {
@@ -1137,7 +1137,7 @@ watch(activeTab, async (newTab) => {
   padding: 10px 14px;
   border-radius: var(--radius-md);
   background: rgba(var(--danger-rgb), 0.06);
-  color: var(--danger);
+  color: var(--danger-text);
   font-size: 13px;
 }
 

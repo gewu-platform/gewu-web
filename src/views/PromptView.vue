@@ -390,7 +390,7 @@ watch(extractedVars, (vars) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--module-indigo);
+  color: var(--module-indigo-text);
   flex-shrink: 0;
 }
 
@@ -454,7 +454,7 @@ watch(extractedVars, (vars) => {
 }
 
 .template-item:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   border-color: var(--border-base);
 }
 
@@ -502,7 +502,7 @@ watch(extractedVars, (vars) => {
 
 .template-model {
   font-size: 11px;
-  color: var(--module-indigo);
+  color: var(--module-indigo-text);
   font-weight: 500;
 }
 
@@ -573,7 +573,7 @@ watch(extractedVars, (vars) => {
 
 .tab-btn.active {
   background: var(--bg-secondary);
-  color: var(--module-indigo);
+  color: var(--module-indigo-text);
   box-shadow: var(--shadow-1);
 }
 
@@ -681,7 +681,7 @@ watch(extractedVars, (vars) => {
 .var-label {
   font-size: 13px;
   font-weight: 600;
-  color: var(--module-indigo);
+  color: var(--module-indigo-text);
   font-family: 'SF Mono', 'Fira Code', monospace;
 }
 
@@ -746,7 +746,7 @@ watch(extractedVars, (vars) => {
 .result-icon {
   width: 20px;
   height: 20px;
-  color: var(--module-indigo);
+  color: var(--module-indigo-text);
 }
 
 .result-title {
@@ -775,7 +775,7 @@ watch(extractedVars, (vars) => {
 }
 
 .meta-chip.model-chip {
-  color: var(--module-indigo);
+  color: var(--module-indigo-text);
   background: rgba(var(--module-indigo-rgb), 0.08);
   border-color: rgba(var(--module-indigo-rgb), 0.15);
 }
@@ -803,7 +803,7 @@ watch(extractedVars, (vars) => {
   padding: 2px 6px;
   border-radius: var(--radius-xs);
   font-size: 0.9em;
-  color: var(--module-indigo);
+  color: var(--module-indigo-text);
 }
 .result-block pre {
   background: var(--text-800);

@@ -52,7 +52,7 @@ const placeholder = computed(() => route.meta.placeholder || t('placeholder.deve
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent-600);
+  color: var(--accent-text);
 }
 
 .placeholder-icon svg {

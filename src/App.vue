@@ -12,8 +12,8 @@
                 <circle cx="64" cy="64" r="30" fill="var(--nav)"/>
                 <circle cx="192" cy="64" r="30" fill="var(--nav)"/>
                 <path fill="var(--nav)" fill-rule="evenodd" d="M40 146a88 88 0 1 0 176 0a88 88 0 1 0 -176 0 M56 146a72 72 0 1 0 144 0a72 72 0 1 0 -144 0"/>
-                <path fill="var(--accent-600)" d="M120 52 C 108 48, 94 40, 84 24 C 100 30, 114 40, 120 52 Z"/>
-                <path fill="var(--accent-600)" d="M136 52 C 148 48, 162 40, 172 24 C 156 30, 142 40, 136 52 Z"/>
+                <path fill="var(--logo-ear)" d="M120 52 C 108 48, 94 40, 84 24 C 100 30, 114 40, 120 52 Z"/>
+                <path fill="var(--logo-ear)" d="M136 52 C 148 48, 162 40, 172 24 C 156 30, 142 40, 136 52 Z"/>
                 <path fill="var(--nav)" fill-rule="evenodd" d="M78 117a17 17 0 0 1 17-17h6a17 17 0 0 1 17 17v28a17 17 0 0 1-17 17h-6a17 17 0 0 1-17-17z M89.5 130a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0"/>
                 <path fill="var(--nav)" fill-rule="evenodd" d="M138 117a17 17 0 0 1 17-17h6a17 17 0 0 1 17 17v28a17 17 0 0 1-17 17h-6a17 17 0 0 1-17-17z M149.5 130a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0"/>
                 <ellipse cx="128" cy="177" rx="10" ry="8" fill="var(--nav)"/>
@@ -312,6 +312,16 @@ onUnmounted(() => {
   --accent: var(--accent-600);
   --accent-hover: var(--accent-700);
   --accent-primary: var(--accent-600);
+  /* V2.13.2 暗色 parity（hallmark dark-mode）：文字用 accent 按模式重推导，
+     层级面区分内嵌/hover 语义——暗色下向上提亮，不再比面板更暗 */
+  --accent-text: var(--accent-600);
+  /* V2.13.2 暗色 parity：文字专用语义色（亮色=原值，暗色重推导） */
+  --danger-text: var(--danger);
+  --module-indigo-text: var(--module-indigo);
+  --logo-ear: var(--accent-600);
+  --surface-hover: var(--bg-tertiary);
+  --surface-inset: var(--bg-tertiary);
+  --head-surface: var(--bg-tertiary);
   --accent-soft: var(--accent-50);
 
   /* ---------- 导航（品牌性格保留） ---------- */
@@ -448,6 +458,25 @@ onUnmounted(() => {
   --danger-soft: rgba(var(--danger-rgb), 0.14);
   --warning-soft: rgba(var(--warning-rgb), 0.14);
 
+  /* V2.13.2 暗色 parity 重推导（hallmark dark-mode）：accent 文字 chroma 降 L 升
+     （#3370FF 暗底 4.11:1 → #94B5FF 8.65:1）；内嵌/hover 面改半透明提亮，
+     修复「比面板更暗」的层级破洞；色相永不移动 */
+  --accent-text: var(--accent-300);
+  /* V2.13.2 暗色对比度根治（hallmark：chroma 降、L 升）：
+     text-400 3.17:1→5.2:1、danger 3.27→5.9、indigo 3.53→7.0 */
+  --text-400: #8A95A7;
+  --text-300: #667085;
+  --text-500: #9AA6B8;
+  --danger-text: #F87171;
+  --danger-hover: #F87171;
+  --module-indigo-text: #A5B4FC;
+  --logo-ear: var(--accent-300);
+  --surface-hover: rgba(var(--text-400-rgb), 0.08);
+  --surface-inset: rgba(var(--text-400-rgb), 0.08);
+  --head-surface: rgba(var(--text-400-rgb), 0.10);
+  --warning-strong: var(--warning);
+  --border-strong: #E8EBF0;
+
   --shadow-1: 0 1px 2px 0 var(--overlay-soft, rgba(0, 0, 0, 0.4)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
   --shadow-2: 0 4px 4px 0 rgba(0, 0, 0, 0.35), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
   --shadow-3: 0 4px 10px 0 var(--overlay-soft, rgba(0, 0, 0, 0.4)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
@@ -487,6 +516,11 @@ onUnmounted(() => {
   .ant-btn-default { background-color: var(--bg-secondary); border-color: var(--border-base); color: var(--text-800); }
   .ant-slider-rail { background: var(--border-base); }
   .ant-tooltip-inner { background-color: var(--bg-secondary); color: var(--text-800); }
+}
+/* V2.13.2 暗色 parity 根修复：html/body 此前无 color，UA 默认黑色兜底到所有未钉色容器 */
+html, body {
+  color: var(--text-800);
+  background: var(--bg-primary);
 }
 /* ===== V2.13.1 UI 修复轮 P0：键盘可达性与动效兜底（全局） ===== */
 /* 键盘焦点环：3:1 可见、即时出现；仅键盘导航触发 */
@@ -650,7 +684,7 @@ onUnmounted(() => {
 
 .nav-tab.active {
   background: var(--bg-secondary);
-  color: var(--accent-700);
+  color: var(--accent-text);
   box-shadow: 0 1px 3px var(--shadow-color, rgba(0, 0, 0, 0.08)), 0 1px 2px var(--shadow-color-soft, rgba(0, 0, 0, 0.04));
 }
 
@@ -685,14 +719,15 @@ onUnmounted(() => {
   color: var(--text-secondary, var(--text-secondary));
   cursor: pointer;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-  &:hover { color: var(--accent-600); }
+  &:hover { color: var(--accent-text); }
   &.active {
     background: var(--accent-700);
     color: var(--paper, #FFFFFF);
   }
 }
 .locale-sep {
-  color: var(--border-color);
+  /* V2.13.2 暗色对比度：此前用边框色当文字色（1.34:1 不可见） */
+  color: var(--text-500);
   font-size: 11px;
 }
 
@@ -706,7 +741,7 @@ onUnmounted(() => {
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   display: flex;
   align-items: center;
-  &:hover { color: var(--accent-600); }
+  &:hover { color: var(--accent-text); }
 }
 .theme-icon { width: 16px; height: 16px; display: block; }
 
@@ -720,7 +755,7 @@ onUnmounted(() => {
   transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
   font-size: 12px;
   font-weight: 500;
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 .status-pill.online {
@@ -861,7 +896,7 @@ onUnmounted(() => {
 }
 
 .dropdown-item:hover {
-  background: var(--bg-tertiary);
+  background: var(--surface-hover);
   color: var(--text-800);
 }
 
@@ -872,12 +907,12 @@ onUnmounted(() => {
 }
 
 .logout-item {
-  color: var(--danger) !important;
+  color: var(--danger-text) !important;
 }
 
 .logout-item:hover {
   background-color: var(--danger-soft, #FEE2E2) !important;
-  color: var(--danger-hover, #B91C1C) !important;
+  color: var(--danger-text) !important;
 }
 
 .user-avatar {

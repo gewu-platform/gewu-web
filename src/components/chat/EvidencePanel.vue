@@ -106,7 +106,7 @@ function scoreText(s) {
   border-radius: var(--radius-sm);
   width: 100%;
 
-  &:hover { background: var(--bg-tertiary); color: var(--accent-600); }
+  &:hover { background: var(--surface-hover); color: var(--accent-text); }
   .rail-text {
     writing-mode: vertical-rl;
     font-size: 12px;
@@ -133,7 +133,7 @@ function scoreText(s) {
   align-items: center;
   gap: 9px;
 
-  svg { color: var(--accent-600); flex-shrink: 0; }
+  svg { color: var(--accent-text); flex-shrink: 0; }
 }
 
 .fold-btn {
@@ -145,7 +145,7 @@ function scoreText(s) {
   border-radius: var(--radius-sm);
   display: flex;
 
-  &:hover { background: var(--bg-tertiary); color: var(--text-800); }
+  &:hover { background: var(--surface-hover); color: var(--text-800); }
 }
 
 .panel-sub {
@@ -174,7 +174,7 @@ function scoreText(s) {
   align-items: center;
   gap: 8px;
 
-  svg { color: var(--accent-600); flex-shrink: 0; }
+  svg { color: var(--accent-text); flex-shrink: 0; }
 }
 
 .src-doc {
@@ -191,7 +191,7 @@ function scoreText(s) {
   margin-left: auto;
   font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--accent-700);
+  color: var(--accent-text);
   background: var(--bg-secondary);
   border: 1px solid var(--accent-a3);
   border-radius: var(--radius-sm);

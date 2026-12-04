@@ -299,7 +299,8 @@ export default {
       "derive": "Derive sub-session",
       "delSession": "Delete session",
       "empty": "No sessions",
-      "fallback": "Session"
+      "fallback": "Session",
+      "untitledAt": "Chat · {m}/{d} {hh}:{mm}"
     },
     "rename": {
       "title": "Rename session",
