@@ -137,10 +137,10 @@
                 <div class="panel-field">
                   <label class="field-label">{{ $t('settings.account.password') }}</label>
                   <a-space>
-                    <a-button type="primary" ghost @click="saveProfile" :disabled="!profileChanged || savingProfile">
+                    <button class="btn-sm ok" @click="saveProfile" :disabled="!profileChanged || savingProfile">
                       {{ $t('settings.account.saveNickname') }}
-                    </a-button>
-                    <a-button @click="showPasswordModal">{{ $t('settings.account.changePassword') }}</a-button>
+                    </button>
+                    <button class="btn-sm" @click="showPasswordModal">{{ $t('settings.account.changePassword') }}</button>
                   </a-space>
                 </div>
               </div>
@@ -2044,6 +2044,7 @@ onMounted(async () => {
   white-space: nowrap;
 }
 .btn-sm:hover { border-color: var(--accent-text); color: var(--accent-text); }
+.btn-sm:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-sm.ok {
   background: var(--accent-600);
   border-color: var(--accent-text);

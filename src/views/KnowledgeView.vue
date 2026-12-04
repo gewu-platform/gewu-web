@@ -220,15 +220,13 @@
                   @pressEnter="doSearch"
                   :disabled="searching"
                 />
-                <a-button
-                  type="primary"
-                  @click="doSearch"
-                  :loading="searching"
-                  :disabled="!searchQuery.trim()"
+                <button
                   class="search-btn"
+                  @click="doSearch"
+                  :disabled="!searchQuery.trim() || searching"
                 >
                   {{ $t('knowledge.search.btn') }}
-                </a-button>
+                </button>
               </div>
 
               <div class="search-options">
@@ -1018,10 +1016,19 @@ watch(activeTab, async (newTab) => {
 
 .search-btn {
   background: var(--accent-600);
-  border-color: var(--accent-text);
+  border: none;
+  color: var(--paper);
+  padding: 0 18px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
 }
 
-.search-btn:hover { background: var(--accent-700); border-color: var(--accent-text); }
+.search-btn:hover { background: var(--accent-700); }
+.search-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .search-options {
   display: flex;

@@ -93,7 +93,7 @@
               <div class="field-divider" />
 
               <div class="detail-actions">
-                <a-button size="small" @click="executeCurrent">{{ $t('promptView.detail.executeBtn') }}</a-button>
+                <button class="detail-btn" @click="executeCurrent">{{ $t('promptView.detail.executeBtn') }}</button>
               </div>
             </div>
           </div>
@@ -648,6 +648,22 @@ watch(extractedVars, (vars) => {
   display: flex;
   justify-content: flex-end;
 }
+
+/* V2.13.2：ant button → 统一主按钮（solid accent） */
+.detail-btn {
+  padding: 5px 14px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--accent-600);
+  color: var(--paper);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.detail-btn:hover { background: var(--accent-700); }
+.detail-btn:active { transform: translateY(1px); }
+.detail-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* 执行区 */
 .execute-section {
