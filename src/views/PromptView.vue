@@ -417,7 +417,7 @@ watch(extractedVars, (vars) => {
 .add-btn {
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-semilg);
+  border-radius: var(--radius-md);
   border: none;
   background: var(--accent-600);
   color: var(--paper, #FFFFFF);
@@ -695,7 +695,7 @@ watch(extractedVars, (vars) => {
   align-items: center;
   gap: 8px;
   padding: 12px 28px;
-  border-radius: var(--radius-semilg);
+  border-radius: var(--radius-md);
   border: none;
   background: var(--accent-600);
   color: var(--paper, #FFFFFF);
@@ -706,7 +706,7 @@ watch(extractedVars, (vars) => {
 }
 
 .execute-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, var(--accent-600), var(--accent-700));
+  background: var(--accent-700);
   transform: translateY(-1px);
 }
 

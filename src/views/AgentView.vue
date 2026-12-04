@@ -856,15 +856,15 @@ onUnmounted(() => {
 
 .btn-primary {
   padding: 7px 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   border: none;
-  background: linear-gradient(135deg, var(--accent-600), var(--module-indigo));
+  background: var(--accent-600);
   color: var(--paper, #FFFFFF);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 
-  &:hover { opacity: 0.9; }
+  &:hover { background: var(--accent-700); }
 }
 
 .agents-table-wrap {
@@ -991,7 +991,7 @@ onUnmounted(() => {
   height: 32px;
   padding: 0 14px;
   border: 1px solid var(--border-base);
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: var(--bg-secondary);
   font-size: 12px;
   color: var(--text-600);
@@ -1256,7 +1256,7 @@ onUnmounted(() => {
 
   button {
     padding: 8px 14px;
-    border-radius: 999px;
+    border-radius: var(--radius-md);
     border: 1px solid var(--border-color);
     background: var(--bg-secondary);
     color: var(--text-primary);
@@ -1525,9 +1525,9 @@ onUnmounted(() => {
 
   .send-btn {
     padding: 8px 22px;
-    border-radius: 999px;
+    border-radius: var(--radius-md);
     border: none;
-    background: linear-gradient(135deg, var(--accent-600), var(--module-indigo));
+    background: var(--accent-600);
     color: var(--paper, #FFFFFF);
     font-size: 13px;
     font-weight: 600;
@@ -1535,7 +1535,7 @@ onUnmounted(() => {
     transition: opacity 0.15s;
 
     &:disabled { opacity: 0.5; cursor: not-allowed; }
-    &:not(:disabled):hover { opacity: 0.9; }
+    &:not(:disabled):hover { background: var(--accent-700); }
   }
 }
 

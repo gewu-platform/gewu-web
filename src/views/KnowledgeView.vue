@@ -699,7 +699,7 @@ watch(activeTab, async (newTab) => {
 .nav-item-icon {
   width: 34px;
   height: 34px;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -888,7 +888,7 @@ watch(activeTab, async (newTab) => {
   gap: 6px;
   margin-top: 10px;
   padding: 8px 18px;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   border: none;
   background: var(--accent-600);
   color: var(--paper, #FFFFFF);

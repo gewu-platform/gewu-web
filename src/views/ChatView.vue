@@ -1995,8 +1995,8 @@ async function initialize() {
 .send-btn {
   width: 44px;
   height: 40px;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, var(--accent-400), var(--accent-600));
+  border-radius: var(--radius-md);
+  background: var(--accent-600);
   border: none;
   color: var(--paper, #FFFFFF);
   cursor: pointer;
@@ -2007,7 +2007,7 @@ async function initialize() {
   box-shadow: 0 2px 10px rgba(var(--accent-rgb), 0.3);
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   &:hover:not(:disabled) {
-    background: linear-gradient(135deg, var(--accent-600), var(--accent-700));
+    background: var(--accent-700);
     box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.4);
     transform: translateY(-1px);
   }

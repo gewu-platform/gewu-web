@@ -234,7 +234,7 @@ const query = reactive({
 
 const statsCards = computed(() => [
   { label: t('monitor.stats.todayCalls'), icon: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>', color: MODULE_COLORS.statCalls, key: 'todayCalls' },
-  { label: t('monitor.stats.todayTokens'), icon: '<path d="M12 2v4m0 12v4m-4-8H4m16 0h-4m-2.636-5.364-2.828-2.828m0 11.314 2.828 2.828M9.172 6.344 6.344 9.172m11.314 5.656 2.828 2.828"/>', color: MODULE_COLORS.statTokens, key: 'todayTokens' },
+  { label: t('monitor.stats.todayTokens'), icon: '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>', color: MODULE_COLORS.statTokens, key: 'todayTokens' },
   { label: t('monitor.stats.todayCost'), icon: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', color: MODULE_COLORS.statCost, key: 'todayCost' },
   { label: t('monitor.stats.avgLatency'), icon: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', color: MODULE_COLORS.statLatency, key: 'avgLatency' }
 ])
@@ -677,7 +677,7 @@ onMounted(async () => {
   height: 32px;
   padding: 0 14px;
   border: 1px solid var(--border-base);
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   background: var(--bg-secondary);
   font-size: 12px;
   color: var(--text-700);

@@ -898,7 +898,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  background: linear-gradient(135deg, var(--accent-600), var(--accent-700));
+  background: var(--accent-600);
   color: var(--paper, #FFFFFF);
   border: none;
   border-radius: var(--radius-md);

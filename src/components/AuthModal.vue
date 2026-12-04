@@ -521,7 +521,7 @@ const handleForgotPassword = () => {
 .auth-button {
   width: 100%;
   height: 46px;
-  border-radius: var(--radius-semilg);
+  border-radius: var(--radius-md);
   border: none;
   background: var(--accent);
   color: var(--paper, #FFFFFF);

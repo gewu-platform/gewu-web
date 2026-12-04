@@ -1368,7 +1368,7 @@ onMounted(async () => {
   border: none;
   background: transparent;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
   font-family: inherit;
   color: var(--text-secondary);
   font-size: 14px;
@@ -1457,7 +1457,7 @@ onMounted(async () => {
   padding: 6px 14px;
   font-size: 13px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .provider-btn:hover:not(:disabled) {
@@ -1682,7 +1682,7 @@ onMounted(async () => {
   border-radius: var(--radius-mdlg);
   padding: 18px 20px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1768,7 +1768,7 @@ onMounted(async () => {
   border: 1.5px solid var(--border-base);
   background: var(--bg-secondary);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1856,11 +1856,11 @@ onMounted(async () => {
 
 .btn {
   padding: 12px 28px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2029,7 +2029,7 @@ onMounted(async () => {
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
   border: 1px solid var(--border-base);
   background: var(--bg-secondary);
   color: var(--text-600);
