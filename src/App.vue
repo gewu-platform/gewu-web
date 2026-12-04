@@ -372,6 +372,8 @@ onUnmounted(() => {
   --shadow-color: rgba(0, 0, 0, 0.08);
   --shadow-color-strong: rgba(0, 0, 0, 0.15);
   --border-strong: #CBD5E1;
+  --scrollbar-thumb: #B8C0CE;
+  --scrollbar-thumb-hover: #98A2B4;
 
   /* ---------- RGB 三元组（rgba(<rgb 三元组变量>, α) 形式引用） ---------- */
   --accent-rgb: 51, 112, 255;
@@ -476,6 +478,8 @@ onUnmounted(() => {
   --head-surface: rgba(var(--text-400-rgb), 0.10);
   --warning-strong: var(--warning);
   --border-strong: #E8EBF0;
+  --scrollbar-thumb: #3A4759;
+  --scrollbar-thumb-hover: #4E5C73;
 
   --shadow-1: 0 1px 2px 0 var(--overlay-soft, rgba(0, 0, 0, 0.4)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
   --shadow-2: 0 4px 4px 0 rgba(0, 0, 0, 0.35), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
@@ -522,6 +526,18 @@ html, body {
   color: var(--text-800);
   background: var(--bg-primary);
 }
+/* ===== V2.13.2 全站滚动条：亮暗主题 token 化（此前 UA 默认，暗色刺眼） ===== */
+html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+::-webkit-scrollbar-corner { background: transparent; }
 /* ===== V2.13.1 UI 修复轮 P0：键盘可达性与动效兜底（全局） ===== */
 /* 键盘焦点环：3:1 可见、即时出现；仅键盘导航触发 */
 :focus-visible {

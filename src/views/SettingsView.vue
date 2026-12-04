@@ -1450,7 +1450,7 @@ onMounted(async () => {
 }
 
 .provider-btn {
-  border: 1px solid var(--border-color, var(--border-base));
+  border: 1px solid var(--border-high, var(--border-base));
   background: var(--bg-secondary, #ffffff);
   color: var(--text-primary, var(--text-800));
   border-radius: var(--radius-md);
@@ -1782,12 +1782,13 @@ onMounted(async () => {
 }
 
 .data-card.danger-card {
-  border-color: #fecaca;
+  /* V2.13.2 暗色 parity：浅红硬编码 → danger 半透明 token */
+  border-color: rgba(var(--danger-rgb), 0.35);
 }
 
 .data-card.danger-card:hover {
-  border-color: #fca5a5;
-  background: #fef2f2;
+  border-color: rgba(var(--danger-rgb), 0.55);
+  background: rgba(var(--danger-rgb), 0.08);
 }
 
 .data-card-icon {
@@ -1876,7 +1877,7 @@ onMounted(async () => {
 .btn-secondary {
   background: var(--bg-secondary);
   color: var(--text-600);
-  border: 1.5px solid var(--border-base);
+  border: 1.5px solid var(--border-high);
 }
 
 .btn-secondary:hover {
@@ -2022,7 +2023,13 @@ onMounted(async () => {
 .plugin-status.off { background: rgba(var(--text-400-rgb), 0.15); color: var(--text-tertiary); }
 .plugin-status.warn { background: rgba(var(--warning-rgb), 0.15); color: var(--warning); }
 /* 表格内小按钮（安装/卸载/删除）：此前无定义导致原生按钮畸形 */
-.td-actions { display: flex; gap: 6px; justify-content: flex-start; }
+.td-actions {
+  /* V2.13.2 对齐修复：td 上 display:flex 破坏 table-cell 布局，
+     行内底边框错位——改回 table-cell，间距用 margin */
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.td-actions .btn-sm + .btn-sm { margin-left: 6px; }
 .btn-sm {
   padding: 4px 12px;
   border-radius: var(--radius-sm);
@@ -2048,7 +2055,7 @@ onMounted(async () => {
   border-color: #fecdd3;
   color: var(--danger-text);
 }
-.btn-sm.danger:hover { background: #fff1f2; border-color: var(--danger); }
+.btn-sm.danger:hover { background: rgba(var(--danger-rgb), 0.15); border-color: var(--danger); }
 .plugin-empty { font-size: 13px; color: var(--text-tertiary); }
 /* Skill 清单：目录扫描产物只读展示（FastGPT 风格浅底列表） */
 .skill-list {

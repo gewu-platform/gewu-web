@@ -904,7 +904,12 @@ onUnmounted(() => {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .td-actions { display: flex; gap: 6px; }
+  .td-actions {
+  /* V2.13.2 对齐修复：td 上 display:flex 破坏 table-cell 布局，行内底边框错位 */
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.td-actions .btn-sm + .btn-sm { margin-left: 6px; }
   .empty-row {
     text-align: center;
     color: var(--text-secondary);
