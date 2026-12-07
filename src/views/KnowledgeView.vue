@@ -36,6 +36,32 @@
             <span class="nav-item-label">{{ tab.label }}</span>
           </button>
         </nav>
+
+        <!-- V2.14.0 R3：库一级导航（多库隔离） -->
+        <div class="library-nav">
+          <div class="library-nav-header">
+            <span class="library-nav-title">{{ $t('knowledge.library.navTitle') }}</span>
+            <button class="library-add-btn" :title="$t('knowledge.library.create')" @click="openCreateLibrary">+</button>
+          </div>
+          <button
+            v-for="lib in libraries"
+            :key="lib.id"
+            class="library-item"
+            :class="{ active: activeKbId === lib.id }"
+            @click="selectLibrary(lib.id)"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+            <span class="library-item-name" :title="lib.name">{{ lib.name }}</span>
+            <button
+              v-if="lib.isDefault !== 1 && lib.id !== 'evals'"
+              class="library-delete-btn"
+              :title="$t('knowledge.library.delete')"
+              @click.stop="confirmDeleteLibrary(lib)"
+            >×</button>
+          </button>
+        </div>
       </aside>
 
       <!-- 右侧内容区 -->
@@ -345,7 +371,10 @@ import { useI18n } from 'vue-i18n'
 import { MODULE_COLORS } from '@/design/palette'
 import DocIcon from '@/components/icons/DocIcon.vue'
 import { Modal, message } from 'ant-design-vue'
-import { uploadDocument, getDocuments, getDocument, deleteDocument, searchKnowledge } from '@/api/knowledge'
+import {
+  uploadDocument, getDocuments, getDocument, deleteDocument, searchKnowledge,
+  listLibraries, createLibrary, deleteLibrary
+} from '@/api/knowledge'
 
 // 统一解包 R<T>
 function unwrap(res) {
@@ -353,6 +382,90 @@ function unwrap(res) {
     return res.data
   }
   return res
+}
+
+// ===== 知识库实体（V2.14.0 R3 多库隔离） =====
+const libraries = ref([])
+const activeKbId = ref('default')
+
+async function loadLibraries() {
+  try {
+    const res = await listLibraries()
+    const data = unwrap(res)
+    libraries.value = Array.isArray(data) ? data : []
+    // 当前选中库被删时回落默认库
+    if (!libraries.value.some(l => l.id === activeKbId.value)) {
+      activeKbId.value = 'default'
+    }
+  } catch (err) {
+    if (err.isAuthError) return
+    console.error('[Knowledge] load libraries failed:', err)
+  }
+}
+
+function selectLibrary(kbId) {
+  if (activeKbId.value === kbId) return
+  activeKbId.value = kbId
+  loadDocuments()
+}
+
+function openCreateLibrary() {
+  Modal.confirm({
+    title: t('knowledge.library.createTitle'),
+    content: h => h('div', null, [
+      h('input', {
+        id: 'gewu-lib-name-input',
+        placeholder: t('knowledge.library.namePlaceholder'),
+        style: { width: '100%', padding: '6px 10px', marginTop: '8px', border: '1px solid #d9d9d9', borderRadius: '6px' }
+      }),
+      h('input', {
+        id: 'gewu-lib-desc-input',
+        placeholder: t('knowledge.library.descPlaceholder'),
+        style: { width: '100%', padding: '6px 10px', marginTop: '8px', border: '1px solid #d9d9d9', borderRadius: '6px' }
+      })
+    ]),
+    okText: t('knowledge.msgs.ok'),
+    cancelText: t('knowledge.msgs.cancel'),
+    async onOk() {
+      const name = document.getElementById('gewu-lib-name-input')?.value?.trim()
+      const desc = document.getElementById('gewu-lib-desc-input')?.value?.trim()
+      if (!name) {
+        message.warning(t('knowledge.library.nameRequired'))
+        return Promise.reject()
+      }
+      try {
+        await createLibrary(name, desc || null)
+        message.success(t('knowledge.library.created', { name }))
+        await loadLibraries()
+      } catch (err) {
+        if (err.isAuthError) return Promise.reject()
+        message.error(t('knowledge.library.createFailed') + (err.message || ''))
+        return Promise.reject()
+      }
+    }
+  })
+}
+
+function confirmDeleteLibrary(lib) {
+  Modal.confirm({
+    title: t('knowledge.library.deleteTitle'),
+    content: t('knowledge.library.deleteContent', { name: lib.name }),
+    okText: t('knowledge.msgs.okDelete'),
+    okType: 'danger',
+    cancelText: t('knowledge.msgs.cancel'),
+    async onOk() {
+      try {
+        const res = await deleteLibrary(lib.id)
+        const data = unwrap(res)
+        message.success(t('knowledge.library.deleted', { n: data?.removedDocuments ?? 0 }))
+        await loadLibraries()
+        await loadDocuments()
+      } catch (err) {
+        if (err.isAuthError) return
+        message.error(t('knowledge.library.deleteFailed') + (err.message || t('common.failed')))
+      }
+    }
+  })
 }
 
 const tabs = computed(() => [
@@ -405,11 +518,11 @@ function stopPolling() {
   }
 }
 
-// ===== 文档列表 =====
+// ===== 文档列表（V2.14.0：按当前选中库过滤） =====
 async function loadDocuments() {
   loading.value = true
   try {
-    const res = await getDocuments()
+    const res = await getDocuments(activeKbId.value)
     const data = unwrap(res)
     documents.value = Array.isArray(data) ? data : (data?.documents || [])
     if (documents.value.some(d => d.status === 1)) {
@@ -523,7 +636,8 @@ async function uploadFile(file) {
 
   uploading.value = true
   try {
-    const res = await uploadDocument(file)
+    // V2.14.0：上传至当前选中库
+    const res = await uploadDocument(file, activeKbId.value)
     const data = unwrap(res)
     message.success(t('knowledge.msgs.uploaded', { name: file.name }))
 
@@ -568,7 +682,7 @@ async function doSearch() {
   searching.value = true
   searched.value = true
   try {
-    const res = await searchKnowledge(query, topK.value)
+    const res = await searchKnowledge(query, topK.value, activeKbId.value)
     const data = unwrap(res)
     searchResults.value = Array.isArray(data) ? data : (data?.results || [])
     if (searchResults.value.length > 0) {
@@ -589,6 +703,7 @@ async function doSearch() {
 
 // ===== 生命周期 =====
 onMounted(async () => {
+  await loadLibraries()
   await loadDocuments()
 })
 
@@ -709,6 +824,103 @@ watch(activeTab, async (newTab) => {
 .nav-item-label {
   font-size: 14px;
   color: var(--text-700);
+}
+
+/* ===== 库一级导航（V2.14.0 R3） ===== */
+.library-nav {
+  margin-top: 12px;
+  padding: 16px 12px 0;
+  border-top: 1px solid var(--border-base);
+}
+
+.library-nav-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 8px;
+}
+
+.library-nav-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-500);
+  letter-spacing: 0.5px;
+}
+
+.library-add-btn {
+  width: 22px;
+  height: 22px;
+  border: 1px dashed var(--border-strong, #bbb);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-500);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.library-add-btn:hover {
+  color: var(--accent, #3370ff);
+  border-color: var(--accent, #3370ff);
+}
+
+.library-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-700);
+  transition: background 0.15s ease;
+}
+
+.library-item:hover { background: var(--bg-hover, rgba(0, 0, 0, 0.04)); }
+
+.library-item.active {
+  background: var(--accent-soft, rgba(51, 112, 255, 0.08));
+  color: var(--accent, #3370ff);
+}
+
+.library-item-name {
+  flex: 1;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-delete-btn {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-400, #999);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.library-item:hover .library-delete-btn { opacity: 1; }
+
+.library-delete-btn:hover {
+  color: #e5484d;
+  background: rgba(229, 72, 77, 0.1);
 }
 
 /* ===== 内容区 ===== */
