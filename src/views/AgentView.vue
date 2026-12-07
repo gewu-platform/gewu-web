@@ -262,6 +262,15 @@
           <div class="form-grid">
           <label>{{ $t('agent.modal.name') }}</label>
           <input v-model="form.name" :placeholder="$t('agent.modal.namePh')" />
+          <label>{{ $t('agent.modal.modelVendor') }}</label>
+          <select v-model="selectedVendor" class="approval-select">
+            <option :value="null">{{ $t('agent.modal.modelInherit') }}</option>
+            <option v-for="vendor in modelVendors" :key="vendor" :value="vendor">{{ vendor }}</option>
+          </select>
+          <label v-if="selectedVendor">{{ $t('agent.modal.model') }}</label>
+          <select v-if="selectedVendor" v-model="form.modelId" class="approval-select">
+            <option v-for="m in modelsForVendor" :key="m.name" :value="m.name">{{ m.name }} · {{ m.modelName }}</option>
+          </select>
           <label>{{ $t('agent.modal.desc') }}</label>
           <input v-model="form.description" :placeholder="$t('agent.modal.descPh')" />
           <label>{{ $t('agent.modal.sys') }}</label>
@@ -274,9 +283,12 @@
           </div>
           <label>{{ $t('agent.modal.kb') }}</label>
           <div class="checkbox-row kb-row">
-            <label v-for="d in knowledgeDocs" :key="d.id" class="checkbox-item kb-item" :title="d.fileName">
-              <input type="checkbox" :value="d.id" v-model="form.knowledgeDocumentIds" /> {{ d.fileName }}
-            </label>
+            <template v-for="group in knowledgeDocsByLibrary" :key="group.kbId">
+              <span class="kb-group-label">{{ group.libraryName }}</span>
+              <label v-for="d in group.docs" :key="d.id" class="checkbox-item kb-item" :title="d.fileName">
+                <input type="checkbox" :value="d.id" v-model="form.knowledgeDocumentIds" /> {{ d.fileName }}
+              </label>
+            </template>
             <span v-if="knowledgeDocs.length === 0" class="kb-empty">{{ $t('agent.modal.kbEmpty') }}</span>
           </div>
           <label>{{ $t('agent.modal.skill') }}</label>
@@ -327,13 +339,18 @@
           <!-- V2.11.0 P2：R3 路径黑名单（glob，deny 优先） -->
           <label>{{ $t('agent.modal.pathDenylist') }}</label>
           <textarea v-model="pathDenylistText" rows="2" class="denylist-input" :placeholder="$t('agent.modal.pathDenylistPh')"></textarea>
-          <!-- V2.11.0 P2：R5 默认知识库（库级绑定，当前单层库仅 default = 全库文档集合） -->
+          <!-- V2.14.0 R1/R2：知识库绑定（库级多选，实时拉取库列表）与文档级绑定（按库分组） -->
           <label>{{ $t('agent.modal.kbLibs') }}</label>
           <div class="checkbox-row kb-row">
-            <label class="checkbox-item">
-              <input type="checkbox" value="default" v-model="form.knowledgeBaseIds" /> default
+            <label v-for="lib in libraryOptions" :key="lib.id" class="checkbox-item" :title="lib.description || lib.name">
+              <input type="checkbox" :value="lib.id" v-model="form.knowledgeBaseIds" /> {{ lib.name }}
             </label>
+            <span v-if="libraryOptions.length === 0" class="kb-empty">{{ $t('agent.modal.kbLibsEmpty') }}</span>
           </div>
+          <!-- V2.14.0 T2.1：Agent 级相似度阈值（空 = 走全局配置） -->
+          <label>{{ $t('agent.modal.ragThreshold') }}</label>
+          <input v-model.number="ragThresholdInput" type="number" min="0" max="1" step="0.05" class="kb-topk"
+                 :placeholder="$t('agent.modal.ragThresholdPh')" />
           <label>{{ $t('agent.modal.enabled') }}</label>
           <input v-model="form.enabled" type="checkbox" class="single-check" />
           </div>
@@ -360,7 +377,7 @@ import {
   updateDefinition, deleteDefinition, setDefinitionEnabled, reloadDefinitions
 } from '@/api/agent'
 import { getDocuments } from '@/api/knowledge'
-import { listSkills } from '@/api/settings'
+import { listSkills, listProviders } from '@/api/settings'
 
 // ========== 管理台状态 ==========
 const definitions = reactive([])
@@ -394,6 +411,9 @@ const knowledgeDocs = ref([])
 const { t } = useI18n()
 const wizardStep = ref(1) // 1=选模板 2=配置（创建模式专用）
 
+// V2.14.0：库实体选项（config.knowledgeBaseIds 候选）与文档按库分组
+const libraryOptions = ref([])
+
 async function loadKnowledgeDocs() {
   try {
     const res = await getDocuments()
@@ -401,6 +421,66 @@ async function loadKnowledgeDocs() {
     knowledgeDocs.value = (Array.isArray(data) ? data : []).filter(d => d.status === 2)
   } catch (e) { console.error('[Gewu] 知识库列表加载失败:', e) }
 }
+
+async function loadLibraryOptions() {
+  try {
+    const { listLibraries } = await import('@/api/knowledge')
+    const res = await listLibraries()
+    const data = res?.data !== undefined ? res.data : res
+    libraryOptions.value = Array.isArray(data) ? data : []
+  } catch (e) { console.error('[Gewu] 库列表加载失败:', e) }
+}
+
+const kbNameOf = (kbId) => libraryOptions.value.find(l => l.id === kbId)?.name || kbId
+
+// 文档级绑定按库分组展示（组头 = 库名）
+const knowledgeDocsByLibrary = computed(() => {
+  const groups = new Map()
+  for (const d of knowledgeDocs.value) {
+    const kbId = d.kbId || 'default'
+    if (!groups.has(kbId)) groups.set(kbId, [])
+    groups.get(kbId).push(d)
+  }
+  return Array.from(groups.entries()).map(([kbId, docs]) => ({ kbId, libraryName: kbNameOf(kbId), docs }))
+})
+
+// V2.14.0 T2.1：模型供应商 → 模型两级选择（数据源 = llm_provider chat 行，按 vendor 分组）
+const modelProviders = ref([])
+const selectedVendor = ref(null)
+
+async function loadModelProviders() {
+  try {
+    const res = await listProviders()
+    const data = res?.data !== undefined ? res.data : res
+    modelProviders.value = (Array.isArray(data) ? data : []).filter(p =>
+      p.providerType === 'chat' || p.providerType === undefined)
+  } catch (e) { console.error('[Gewu] 模型列表加载失败:', e) }
+}
+
+const modelVendors = computed(() => [...new Set(modelProviders.value.map(p => p.vendor || 'custom'))])
+
+const modelsForVendor = computed(() => modelProviders.value.filter(p =>
+  (p.vendor || 'custom') === selectedVendor.value))
+
+// 由 form.modelId 反推所属供应商（编辑回显 / 选择供应商前的初始态）
+watch(() => form.modelId, (modelId) => {
+  if (!modelId) { selectedVendor.value = null; return }
+  const provider = modelProviders.value.find(p => p.name === modelId)
+  if (provider && (provider.vendor || 'custom') !== selectedVendor.value) {
+    selectedVendor.value = provider.vendor || 'custom'
+  }
+})
+
+watch(selectedVendor, (vendor) => {
+  if (!vendor) { form.modelId = null; return }
+  // 切换供应商时旧模型失效则清空（不跨供应商保留悬空引用）
+  if (form.modelId && !modelsForVendor.value.some(m => m.name === form.modelId)) {
+    form.modelId = null
+  }
+})
+
+// V2.14.0 T2.1：Agent 级相似度阈值输入（空字符串/空 = 不设置，提交时转 null）
+const ragThresholdInput = ref(null)
 
 function applyTemplate(tpl) {
   Object.assign(form, {
@@ -556,11 +636,14 @@ async function rejectPending(id) {
 
 function openCreateModal() {
   editingId.value = null
-  Object.assign(form, { name: '', description: '', systemPrompt: '', toolIds: [], maxIterations: 5, temperature: 0.7, enabled: true, requireApproval: null, role: null, allowedWorkers: [], knowledgeDocumentIds: [], ragTopK: 4, skillIds: [], allowedTools: [], approvalPolicy: null, knowledgeBaseIds: [] })
+  Object.assign(form, { name: '', description: '', systemPrompt: '', toolIds: [], maxIterations: 5, temperature: 0.7, enabled: true, requireApproval: null, role: null, allowedWorkers: [], knowledgeDocumentIds: [], ragTopK: 4, skillIds: [], allowedTools: [], approvalPolicy: null, knowledgeBaseIds: [], modelId: null })
   pathDenylistText.value = ''
+  ragThresholdInput.value = null
   wizardStep.value = 1
   loadKnowledgeDocs()
+  loadLibraryOptions()
   loadSkills()
+  loadModelProviders()
   modalVisible.value = true
 }
 
@@ -585,6 +668,9 @@ function openEditModal(agent) {
     knowledgeBaseIds: [...(agent.config?.knowledgeBaseIds || [])]
   })
   pathDenylistText.value = (agent.config?.sandboxPathDenylist || []).join(', ')
+  ragThresholdInput.value = agent.config?.ragSimilarityThreshold ?? null
+  loadLibraryOptions()
+  loadModelProviders()
   modalVisible.value = true
 }
 
@@ -594,7 +680,7 @@ async function submitModal() {
     description: form.description,
     systemPrompt: form.systemPrompt,
     toolIds: form.toolIds,
-    modelId: null,
+    modelId: form.modelId || null,
     maxIterations: form.maxIterations,
     temperature: form.temperature,
     enabled: form.enabled,
@@ -609,6 +695,9 @@ async function submitModal() {
     approvalPolicy: form.approvalPolicy,
     sandboxPathDenylist: parseDenylistText(pathDenylistText.value),
     knowledgeBaseIds: form.knowledgeBaseIds,
+    // V2.14.0 T2.1：Agent 级相似度阈值（空 = null 走全局）
+    ragSimilarityThreshold: (typeof ragThresholdInput.value === 'number' && !isNaN(ragThresholdInput.value))
+      ? ragThresholdInput.value : null,
   }
   try {
     let res
@@ -1609,6 +1698,16 @@ onUnmounted(() => {
 .kb-empty {
   font-size: 12px;
   color: var(--text-secondary, var(--text-secondary));
+}
+
+/* V2.14.0：文档按库分组的组头（换行独占一行） */
+.kb-group-label {
+  flex-basis: 100%;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent, #3370ff);
+  padding: 4px 0 2px;
+  border-bottom: 1px solid var(--border-base, #eee);
 }
 
 .modal-mask {
