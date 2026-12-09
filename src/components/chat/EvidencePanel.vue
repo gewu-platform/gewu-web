@@ -29,6 +29,8 @@
           <div class="src-top">
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             <span class="src-doc" :title="c.docName">{{ c.docName || t('chat.fusion.panel.unnamedDoc') }}</span>
+            <!-- V2.16.0 引证防线②：轻量校验置信不足 → 待验证徽标（提示而非阻断，最终以模型引证为准） -->
+            <span v-if="c.verifiedConfidence === 'low'" class="src-verify">{{ t('chat.fusion.panel.lowConfidence') }}</span>
             <span v-if="c.score != null" class="src-score">{{ scoreText(c.score) }}</span>
           </div>
           <div v-if="c.quote" class="src-quote">{{ c.quote }}</div>
@@ -185,6 +187,22 @@ function scoreText(s) {
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
+}
+
+.src-verify {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--warning-6, #ad6800);
+  background: var(--warning-1, #fffbe6);
+  border: 1px solid var(--warning-3, #ffe58f);
+  border-radius: var(--radius-sm);
+  padding: 1px 7px;
+  flex-shrink: 0;
+}
+
+/* 两者并存时，置信徽标紧贴文档名，分数徽标靠右 */
+.src-verify + .src-score {
+  margin-left: 8px;
 }
 
 .src-score {

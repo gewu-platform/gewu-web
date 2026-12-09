@@ -162,7 +162,9 @@ export default {
       "deleteTitle": "Delete Library",
       "deleteContent": "Delete library \"{name}\"? All documents in it will be disabled together.",
       "deleted": "Library deleted ({n} documents disabled)",
-      "deleteFailed": "Delete failed: "
+      "deleteFailed": "Delete failed: ",
+      "embeddingDefault": "Embedding: global default",
+      "embeddingSelect": "Library embedding model (optional, V2.15.0)"
     },
     "docs": {
       "title": "Documents",
@@ -468,6 +470,7 @@ export default {
         "citeRef": "Citation [{n}]",
         "rankBm25": "BM25 rank {n}",
         "rankVector": "Vector rank {n}",
+        "lowConfidence": "Unverified",
         "collapse": "Collapse sources panel",
         "expand": "Expand sources panel"
       },

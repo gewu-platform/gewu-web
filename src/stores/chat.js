@@ -9,8 +9,7 @@ import {
   getSessions,
   getSessionMessages,
   getStreamStatus,
-  switchModel,
-  renameSession as apiRenameSession
+  switchModel
 } from '@/api/chat'
 
 // localStorage 键名（对齐 native）
@@ -245,20 +244,36 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   /**
-   * V2.8.1 ④：发送前确保会话就绪——pending 态则真实创建全新会话（不复用已有活跃会话）
-   * 并设置默认会话名 New Session；非 pending 态走原 initSession（getOrCreate 语义）。
+   * V2.8.1 ④：发送前确保会话就绪——pending 态则真实创建全新会话（不复用已有活跃会话）；
+   * 非 pending 态走原 initSession（getOrCreate 语义）。
+   * V2.16.0：默认名（占位名）改由后端在首条 exchange 时写入（首条消息前 12 字符），
+   * 前端不再 PATCH 硬编码 'New Session'。
    */
   async function ensureSessionForSend() {
     if (sessionId.value) return
     if (pendingNew.value) {
       const created = await createNewSession()
       pendingNew.value = false
-      if (created && created.data && created.data.sessionId) {
-        try { await apiRenameSession(created.data.sessionId, 'New Session') } catch (e) { /* 默认名设置失败不阻断 */ }
-      }
       return
     }
     await initSession()
+  }
+
+  /**
+   * V2.16.0 T4：首条回复后的标题升级延迟刷新——后端在 done 事件之后异步生成 LLM 标题
+   * （1~5s），此处约 6s 后单次 force 刷新会话列表；复用 loadSessions 去重闸门。
+   * 刷新有现成兜底（切会话/发下一条/重进页面都 loadSessions），漏了无损。
+   */
+  let titleRefreshTimer = null
+  function scheduleSessionListRefresh(delayMs = 6000) {
+    if (titleRefreshTimer) clearTimeout(titleRefreshTimer)
+    titleRefreshTimer = setTimeout(() => {
+      titleRefreshTimer = null
+      loadSessions({ force: true }).catch(() => {})
+    }, delayMs)
+  }
+  function cancelSessionListRefresh() {
+    if (titleRefreshTimer) { clearTimeout(titleRefreshTimer); titleRefreshTimer = null }
   }
 
   /**
@@ -320,6 +335,10 @@ export const useChatStore = defineStore('chat', () => {
         requestData.imageKeys = imageKeys
       }
 
+      // V2.16.0 T4：是否首条回复（本会话历史 assistant 消息 ≤1，即当前这条占位）
+      const isFirstReply = messages.value.filter(m =>
+        m.role === 'assistant' && m !== messages.value[aiMessageIndex]).length === 0
+
       // Promise 包装流式回调
       await new Promise((resolve, reject) => {
         sendMessageStream(
@@ -333,6 +352,11 @@ export const useChatStore = defineStore('chat', () => {
             messages.value[aiMessageIndex].content = fullReply
             messages.value[aiMessageIndex].model = model
             messages.value[aiMessageIndex].streaming = false
+            // V2.16.0 T4：首条回复完成后后端异步升级标题（LLM 约 1~5s），延迟单次刷新
+            // 会话列表让停留本页的用户看到升级结果；漏刷无损（切会话/下一条都 loadSessions）
+            if (isFirstReply) {
+              scheduleSessionListRefresh()
+            }
             resolve()
           },
           // onError 错误
@@ -457,6 +481,9 @@ export const useChatStore = defineStore('chat', () => {
     createNewSession,
     startNewSession,
     selectSession,
+    // V2.16.0 T4：标题升级延迟刷新
+    scheduleSessionListRefresh,
+    cancelSessionListRefresh,
     // 消息
     sendUserMessage,
     // 会话操作

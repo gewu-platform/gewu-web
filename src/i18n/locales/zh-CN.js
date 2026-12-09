@@ -162,7 +162,9 @@ export default {
       "deleteTitle": "删除知识库",
       "deleteContent": "确认删除知识库「{name}」？库内全部文档将被一并停用，此操作可在文档列表侧观察结果。",
       "deleted": "知识库已删除（{n} 篇文档一并停用）",
-      "deleteFailed": "删除失败："
+      "deleteFailed": "删除失败：",
+      "embeddingDefault": "向量模型：全局默认",
+      "embeddingSelect": "库级向量模型（可选，V2.15.0）"
     },
     "docs": {
       "title": "文档列表",
@@ -468,6 +470,7 @@ export default {
         "citeRef": "引注 [{n}]",
         "rankBm25": "BM25 路 rank {n}",
         "rankVector": "向量路 rank {n}",
+        "lowConfidence": "待验证",
         "collapse": "收起溯源栏",
         "expand": "展开溯源栏"
       },

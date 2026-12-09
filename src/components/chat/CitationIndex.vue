@@ -13,7 +13,11 @@
       <div v-for="c in citations" :key="c.no" class="fn" :id="`gw-fn-${c.no}`">
         <span class="fn-no">{{ c.no }}</span>
         <div class="fn-item-body">
-          <div class="fn-doc">{{ c.docName || t('chat.fusion.panel.unnamedDoc') }}</div>
+          <div class="fn-doc">
+            {{ c.docName || t('chat.fusion.panel.unnamedDoc') }}
+            <!-- V2.16.0 引证防线②：置信不足徽标，与会话内引证编号对应 -->
+            <span v-if="c.verifiedConfidence === 'low'" class="fn-verify">{{ t('chat.fusion.panel.lowConfidence') }}</span>
+          </div>
           <div v-if="c.quote" class="fn-quote">{{ c.quote }}</div>
           <div class="fn-meta">
             <span v-if="c.score != null">{{ t('chat.fusion.index.score', { s: scoreText(c.score) }) }}</span>
@@ -126,6 +130,18 @@ function scoreText(s) {
   font-weight: 600;
   color: var(--text-900);
   font-size: 13.5px;
+}
+
+.fn-verify {
+  margin-left: 6px;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--warning-6, #ad6800);
+  background: var(--warning-1, #fffbe6);
+  border: 1px solid var(--warning-3, #ffe58f);
+  border-radius: var(--radius-sm);
+  padding: 0 5px;
+  vertical-align: 1px;
 }
 
 .fn-quote {

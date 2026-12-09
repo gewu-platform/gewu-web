@@ -465,13 +465,20 @@ function renderMarkdown(content) {
 const citationIndexOpen = ref(false)
 const hotEvId = ref('')
 
-/** 全会话引证索引：按消息顺序归并各 assistant 消息 evidence，编全局号 */
+/** 全会话引证索引：按消息顺序归并各 assistant 消息 evidence，编全局号。
+ * V2.16.0 引证方案 A：只收录回答正文实际引用（出现 [n] 标记）的证据——
+ * 知识库无相关内容时模型不标引用，引证索引自然为空，不再展示弱相关杂讯。 */
 const sessionCitations = computed(() => {
   const out = []
   let no = 0
   chatStore.messages.forEach((m, idx) => {
     if (m.role !== 'assistant' || !Array.isArray(m.evidence)) return
+    // 本条回答正文实际引用的编号集合（[1][3] 等；代码块/链接内的不算——渲染层已排除 `( ` 后缀）
+    const citedNos = new Set()
+    const text = typeof m.content === 'string' ? m.content : ''
+    text.replace(/\[(\d{1,2})\](?!\()/g, (_, n) => { citedNos.add(Number(n)); return _ })
     m.evidence.forEach((ev, i) => {
+      if (!citedNos.has(i + 1)) return // 模型未引用该证据 → 不进引证索引
       no++
       out.push({
         no,
@@ -482,6 +489,8 @@ const sessionCitations = computed(() => {
         score: ev.fusedScore ?? ev.score ?? null,
         rankBm25: ev.rankBm25 ?? null,
         rankVector: ev.rankVector ?? null,
+        // V2.16.0 引证防线②：后端轻量校验置信信号（rerank/相似度推导），low = 待验证
+        verifiedConfidence: ev.verifiedConfidence ?? null,
         msgIndex: idx,
         runLabel: m.run?.id || `#${idx + 1}`
       })
@@ -1242,7 +1251,11 @@ function onDocMouseDown(e) {
   }
 }
 onMounted(() => document.addEventListener('mousedown', onDocMouseDown))
-onBeforeUnmount(() => document.removeEventListener('mousedown', onDocMouseDown))
+onBeforeUnmount(() => {
+  document.removeEventListener('mousedown', onDocMouseDown)
+  // V2.16.0 T4：组件卸载取消标题升级延迟刷新（切走后 loadSessions 由其他路径兜底）
+  chatStore.cancelSessionListRefresh()
+})
 watch(() => chatStore.sessionId, () => refreshContextUsage())
 // 发送完成（streaming true→false）后刷新；消息数减少（/clear 等）后刷新
 watch(() => {
