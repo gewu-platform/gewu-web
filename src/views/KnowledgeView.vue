@@ -373,7 +373,7 @@ import DocIcon from '@/components/icons/DocIcon.vue'
 import { Modal, message } from 'ant-design-vue'
 import {
   uploadDocument, getDocuments, getDocument, deleteDocument, searchKnowledge,
-  listLibraries, createLibrary, deleteLibrary
+  listLibraries, createLibrary, deleteLibrary, listEmbeddingProviders
 } from '@/api/knowledge'
 
 // 统一解包 R<T>
@@ -409,7 +409,22 @@ function selectLibrary(kbId) {
   loadDocuments()
 }
 
+// ===== V2.15.0 R2：可选向量模型候选（建库下拉） =====
+const embeddingProviders = ref([])
+
+async function loadEmbeddingProviders() {
+  try {
+    const res = await listEmbeddingProviders()
+    const data = unwrap(res)
+    embeddingProviders.value = Array.isArray(data) ? data : []
+  } catch (err) {
+    // 候选加载失败不阻断建库（下拉空 = 仅全局默认）
+    console.warn('[Knowledge] load embedding providers failed:', err)
+  }
+}
+
 function openCreateLibrary() {
+  loadEmbeddingProviders()
   Modal.confirm({
     title: t('knowledge.library.createTitle'),
     content: h => h('div', null, [
@@ -422,19 +437,30 @@ function openCreateLibrary() {
         id: 'gewu-lib-desc-input',
         placeholder: t('knowledge.library.descPlaceholder'),
         style: { width: '100%', padding: '6px 10px', marginTop: '8px', border: '1px solid #d9d9d9', borderRadius: '6px' }
-      })
+      }),
+      // V2.15.0 R2：库级向量模型绑定（可空 = 全局默认）
+      h('select', {
+        id: 'gewu-lib-embedding-select',
+        style: { width: '100%', padding: '6px 10px', marginTop: '8px', border: '1px solid #d9d9d9', borderRadius: '6px' }
+      }, [
+        h('option', { value: '' }, t('knowledge.library.embeddingDefault')),
+        ...embeddingProviders.value.map(p => h('option', { value: String(p.id) },
+          `${p.name}（${p.modelName}${p.dimension ? '，' + p.dimension + '维' : ''}）`))
+      ])
     ]),
     okText: t('knowledge.msgs.ok'),
     cancelText: t('knowledge.msgs.cancel'),
     async onOk() {
       const name = document.getElementById('gewu-lib-name-input')?.value?.trim()
       const desc = document.getElementById('gewu-lib-desc-input')?.value?.trim()
+      const providerRaw = document.getElementById('gewu-lib-embedding-select')?.value
+      const embeddingProviderId = providerRaw ? Number(providerRaw) : null
       if (!name) {
         message.warning(t('knowledge.library.nameRequired'))
         return Promise.reject()
       }
       try {
-        await createLibrary(name, desc || null)
+        await createLibrary(name, desc || null, embeddingProviderId)
         message.success(t('knowledge.library.created', { name }))
         await loadLibraries()
       } catch (err) {
