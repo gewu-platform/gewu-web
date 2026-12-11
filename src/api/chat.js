@@ -345,6 +345,11 @@ export async function sendMessageStream(data, onChunk, onDone, onError) {
   const token = localStorage.getItem('auth-token')
   const baseUrl = '/api/chat/message/stream'
 
+  // V2.13.2 配套：每次发送生成唯一 clientMsgId 供后端幂等去重——
+  // 实测外部来源（浏览器扩展/代理层）真实重复 POST 同一消息且 request_id 各异，
+  // 前端无重发逻辑；后端按此 ID 短窗拒收重复请求，双写 user 消息无从发生
+  const requestData = { clientMsgId: (crypto?.randomUUID?.() || `c-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`), ...data }
+
   try {
     const response = await fetch(baseUrl, {
       method: 'POST',
@@ -352,7 +357,7 @@ export async function sendMessageStream(data, onChunk, onDone, onError) {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {})
       },
-      body: JSON.stringify(data)
+      body: JSON.stringify(requestData)
     })
 
     if (!response.ok) {
