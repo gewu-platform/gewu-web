@@ -358,7 +358,8 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { marked } from 'marked'
+// P0/sec-02：统一走净化渲染（DOMPurify），视图不得直接 marked.parse + v-html
+import { renderMarkdown } from '@/utils/markdown'
 import { Modal, message } from 'ant-design-vue'
 import { useChatStore } from '@/stores/chat'
 import { useAuthStore } from '@/stores/auth'
@@ -452,10 +453,7 @@ const hasStreamingMessage = computed(() =>
   chatStore.messages.some(m => m.streaming)
 )
 
-// 渲染 Markdown
-function renderMarkdown(content) {
-  return marked.parse(content || '', { breaks: true, gfm: true })
-}
+// P0/sec-02：renderMarkdown 由 @/utils/markdown 提供（marked + DOMPurify 净化）
 
 // ==================== T4.4 融合稿 D：溯源栏 / run 卡 / 引证索引 ====================
 // 后端 R1 暂无 evidence/run 字段：以下全部条件渲染，字段缺失即整块隐藏，不造假数据。

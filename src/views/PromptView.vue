@@ -208,7 +208,8 @@ import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import { listTemplates, getTemplate, executeTemplate, createTemplate } from '@/api/prompt'
 import { getModelList } from '@/api/chat'
-import { marked } from 'marked'
+// P0/sec-02：统一走净化渲染（DOMPurify），视图不得直接 marked.parse + v-html
+import { renderMarkdown as renderMarkdownPlain } from '@/utils/markdown'
 import DocIcon from '@/components/icons/DocIcon.vue'
 import { useI18n } from 'vue-i18n'
 
@@ -244,8 +245,9 @@ const extractedVars = computed(() => {
   return [...new Set(matches.map(m => m.slice(1, -1)))]
 })
 
+// P0/sec-02：renderMarkdown 由 @/utils/markdown 提供（别名 renderMarkdownPlain，marked + DOMPurify 净化）
 function renderMarkdown(text) {
-  return marked.parse(text || '')
+  return renderMarkdownPlain(text)
 }
 
 async function loadTemplates() {

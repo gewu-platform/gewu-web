@@ -369,7 +369,8 @@
 import { ref, reactive, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { message as antdMessage } from 'ant-design-vue'
-import { marked } from 'marked'
+// P0/sec-02：统一走净化渲染（DOMPurify），视图不得直接 marked.parse + v-html
+import { renderMarkdown } from '@/utils/markdown'
 import {
   getEnabledAgents, getAgentTools, agentHealth,
   getPendingApprovals, approveToolCall, rejectToolCall,
@@ -554,9 +555,7 @@ const selectedAgentName = computed(() => {
   return a ? a.name : ''
 })
 
-function renderMarkdown(content) {
-  return marked.parse(content || '', { breaks: true, gfm: true })
-}
+// P0/sec-02：renderMarkdown 由 @/utils/markdown 提供（marked + DOMPurify 净化）
 
 watch(inputMessage, () => {
   if (textareaRef.value) {
