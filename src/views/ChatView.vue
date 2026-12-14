@@ -419,7 +419,7 @@ function toggleDoc(id) {
 // 智能模式开启时加载文档列表（重开时重置搜索，保留已选）
 watch(smartMode, (v) => { if (v) { kbSearch.value = ''; loadKnowledgeDocs(); loadBridgedTools() } })
 
-/** P16：拉取已桥接工具清单（/api/agent/tools 公开接口） */
+/** P16：拉取已桥接工具清单（/api/agent/tools，需登录） */
 async function loadBridgedTools() {
   try {
     const res = await getAgentTools()
