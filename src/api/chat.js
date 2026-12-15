@@ -341,7 +341,7 @@ export function sendMessage(data) {
  * @param {Function} onDone - 完成回调 (fullReply, model)
  * @param {Function} onError - 错误回调 (errMsg)
  */
-export async function sendMessageStream(data, onChunk, onDone, onError) {
+export async function sendMessageStream(data, onChunk, onDone, onError, signal) {
   const token = localStorage.getItem('auth-token')
   const baseUrl = '/api/chat/message/stream'
 
@@ -357,7 +357,9 @@ export async function sendMessageStream(data, onChunk, onDone, onError) {
         'Content-Type': 'application/json',
         ...(token ? { Authorization: `Bearer ${token}` } : {})
       },
-      body: JSON.stringify(requestData)
+      body: JSON.stringify(requestData),
+      // V2.17.2/C11：停止生成——外部传入 AbortController.signal，中断即取消模型调用（后端 disposable.dispose() 同步停止计费）
+      signal
     })
 
     if (!response.ok) {
@@ -425,6 +427,10 @@ export async function sendMessageStream(data, onChunk, onDone, onError) {
       }
     }
   } catch (error) {
+    // V2.17.2/C11：用户主动停止（AbortError）不是错误——静默返回，由调用方处理 UI 终态
+    if (error?.name === 'AbortError') {
+      return
+    }
     console.error('[SSE] 流式请求失败:', error)
     onError?.(error.message || '网络连接失败')
   }

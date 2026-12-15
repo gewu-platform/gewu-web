@@ -32,6 +32,8 @@ export const useChatStore = defineStore('chat', () => {
   const messages = ref([])
   const sessions = ref([])
   const isLoading = ref(false)
+// V2.17.2/C11：当前流式请求的中断控制器（停止生成）
+let activeAbort = null
   const error = ref(null)
   const currentModel = ref('')
 
@@ -339,6 +341,9 @@ export const useChatStore = defineStore('chat', () => {
       const isFirstReply = messages.value.filter(m =>
         m.role === 'assistant' && m !== messages.value[aiMessageIndex]).length === 0
 
+      // V2.17.2/C11：停止生成——AbortController 传给 fetch，中断即取消模型调用
+      activeAbort = new AbortController()
+
       // Promise 包装流式回调
       await new Promise((resolve, reject) => {
         sendMessageStream(
@@ -368,12 +373,22 @@ export const useChatStore = defineStore('chat', () => {
               err.isAuthError = true
             }
             reject(err)
-          }
+          },
+          activeAbort.signal
         )
       })
 
       return messages.value[aiMessageIndex]
     } catch (err) {
+      // V2.17.2/C11：用户主动停止不是错误——保留已生成部分，标记终态，不回滚不报错
+      if (err?.name === 'AbortError') {
+        const aiMsg = messages.value[aiMessageIndex]
+        if (aiMsg) {
+          aiMsg.streaming = false
+          if (!aiMsg.content) aiMsg.content = '（已停止生成）'
+        }
+        return null
+      }
       error.value = err.message
       // 回滚失败的用户消息和 AI 占位消息
       messages.value.pop()
@@ -381,6 +396,18 @@ export const useChatStore = defineStore('chat', () => {
       throw err
     } finally {
       isLoading.value = false
+      activeAbort = null
+    }
+  }
+
+  /**
+   * V2.17.2/C11：停止生成——中断当前 fetch 流式请求。
+   * 后端 emitter.onCompletion/onTimeout 挂接 disposable.dispose()，断开即停模型调用计费。
+   */
+  function stopGeneration() {
+    if (activeAbort) {
+      activeAbort.abort()
+      activeAbort = null
     }
   }
 
@@ -486,6 +513,8 @@ export const useChatStore = defineStore('chat', () => {
     cancelSessionListRefresh,
     // 消息
     sendUserMessage,
+    // V2.17.2/C11：停止生成
+    stopGeneration,
     // 会话操作
     clearHistory,
     removeSession,

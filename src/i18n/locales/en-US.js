@@ -353,7 +353,8 @@ export default {
       "withImages": "{n} images attached, keep typing...",
       "placeholder": "Type a question... (Enter to send, paste images directly)",
       "upload": "Upload image (or just Ctrl+V paste)",
-      "switchModel": "Switch model"
+      "switchModel": "Switch model",
+            "stopGeneration": "Stop generating"
     },
     "panel": {
       "online": "Backend online",

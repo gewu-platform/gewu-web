@@ -353,7 +353,8 @@ export default {
       "withImages": "已附加 {n} 张图片，可继续输入...",
       "placeholder": "输入问题... (Enter 发送，可直接粘贴图片)",
       "upload": "上传图片（或直接 Ctrl+V 粘贴）",
-      "switchModel": "切换模型"
+      "switchModel": "切换模型",
+            "stopGeneration": "停止生成"
     },
     "panel": {
       "online": "后端在线",

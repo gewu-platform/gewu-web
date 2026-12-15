@@ -265,6 +265,12 @@
               <line x1="22" y1="2" x2="11" y2="13"></line>
               <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
             </svg>
+            <!-- V2.17.2/C11：生成中变停止按钮——中断 fetch 流，后端同步停模型调用 -->
+            <svg aria-hidden="true" v-else-if="hasStreamingMessage" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
+                 class="stop-icon" role="button" :title="$t('chat.input.stopGeneration')"
+                 @click.stop="chatStore.stopGeneration()">
+              <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+            </svg>
             <span v-else class="spinner"></span>
           </button>
         </div>
