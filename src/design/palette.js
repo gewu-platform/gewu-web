@@ -46,7 +46,8 @@ export const MODULE_COLORS = {
   settingData: COLORS.red,
   settingPlugin: COLORS.teal,
   settingSkill: COLORS.green,
-  settingMemory: COLORS.pink
+  settingMemory: COLORS.pink,
+  settingAudit: COLORS.brandDeep
 };
 
 /**

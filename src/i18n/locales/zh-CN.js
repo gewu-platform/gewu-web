@@ -637,7 +637,8 @@ export default {
       "data": "数据管理",
       "plugin": "插件仓库",
       "skill": "公共 Skill",
-      "memory": "记忆管理"
+      "memory": "记忆管理",
+      "audit": "审计日志"
     },
     "account": {
       "title": "账户设置",
@@ -837,6 +838,24 @@ export default {
       "empty": "暂无记忆条目——新增一条试试",
       "loading": "加载中…",
       "loadFailed": "加载失败："
+    },
+    "audit": {
+      "title": "审计日志",
+      "desc": "管理面操作留痕（Agent 定义/模型密钥/插件/风险级/会话清理等），支持按操作者、动作、对象筛选",
+      "actorPh": "操作者（精确匹配）",
+      "actionPh": "动作（如 agent.create）",
+      "targetPh": "对象类型（如 llm_provider）",
+      "refresh": "查询",
+      "colTime": "时间",
+      "colActor": "操作者",
+      "colAction": "动作",
+      "colTarget": "对象",
+      "colDetail": "摘要",
+      "colStatus": "结果",
+      "ok": "成功",
+      "fail": "失败",
+      "empty": "暂无审计记录（调整筛选条件或先执行管理操作）",
+      "loadFailed": "审计加载失败："
     },
     "pwd": {
       "fillAll": "请填写完整",

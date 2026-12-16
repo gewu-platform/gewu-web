@@ -117,3 +117,9 @@ export function getSkillsDir() {
 export function setSkillsDir(dir) {
   return api.post('/settings/skills/dir', { dir })
 }
+
+
+/** V2.21.0/C2.3：审计日志查询（ADMIN；支持 actor/action/targetType/时间区间筛选） */
+export function listAuditLogs(params = {}) {
+  return api.get('/settings/audit-logs', { params })
+}

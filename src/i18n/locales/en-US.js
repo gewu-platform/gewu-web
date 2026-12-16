@@ -637,7 +637,8 @@ export default {
       "data": "Data",
       "plugin": "Plugins",
       "skill": "Public Skills",
-      "memory": "Memory"
+      "memory": "Memory",
+      "audit": "Audit Logs"
     },
     "account": {
       "title": "Account",
@@ -837,6 +838,24 @@ export default {
       "empty": "No memory entries yet — add one",
       "loading": "Loading…",
       "loadFailed": "Load failed: "
+    },
+    "audit": {
+      "title": "Audit Logs",
+      "desc": "Admin operation trail (agent definitions, model keys, plugins, risk tiers, session cleanup), filterable by actor, action, and target",
+      "actorPh": "Actor (exact match)",
+      "actionPh": "Action (e.g. agent.create)",
+      "targetPh": "Target type (e.g. llm_provider)",
+      "refresh": "Query",
+      "colTime": "Time",
+      "colActor": "Actor",
+      "colAction": "Action",
+      "colTarget": "Target",
+      "colDetail": "Detail",
+      "colStatus": "Status",
+      "ok": "OK",
+      "fail": "Failed",
+      "empty": "No audit records (adjust filters or perform admin operations first)",
+      "loadFailed": "Failed to load audit logs: "
     },
     "pwd": {
       "fillAll": "Please fill in all fields",

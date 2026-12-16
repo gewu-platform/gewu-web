@@ -450,10 +450,14 @@
                     <td class="td-code">{{ p.code }}</td>
                     <td>{{ p.name }}</td>
                     <td class="td-desc">{{ p.description || '—' }}</td>
-                    <td class="td-endpoint">
-                      <span v-if="p.builtin" class="ep-placeholder" :title="$t('settings.plugin.placeholderTip')">{{ $t('settings.plugin.placeholder') }}</span>
-                      {{ p.endpoint }}
-                    </td>
+                    <td class="td-endpoint">
+
+                      <span v-if="p.builtin" class="ep-placeholder" :title="$t('settings.plugin.placeholderTip')">{{ $t('settings.plugin.placeholder') }}</span>
+
+                      {{ p.endpoint }}
+
+                    </td>
+
                     <td class="td-endpoint">{{ p.endpoint }}</td>
                     <td class="td-allow">{{ p.toolAllow || $t('settings.plugin.allowAll') }}</td>
                     <td>
@@ -594,6 +598,60 @@
             </div>
           </section>
 
+            <section class="settings-section" id="section-audit">
+              <div class="section-heading">
+                <div class="section-icon tone-accent">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="section-title">{{ $t('settings.audit.title') }}</h2>
+                  <p class="section-desc">{{ $t('settings.audit.desc') }}</p>
+                </div>
+              </div>
+
+              <div class="memory-panel">
+                <div class="memory-toolbar">
+                  <a-input v-model:value="auditFilter.actor" :placeholder="$t('settings.audit.actorPh')" style="width: 160px" size="small" allow-clear />
+                  <a-input v-model:value="auditFilter.action" :placeholder="$t('settings.audit.actionPh')" style="width: 160px" size="small" allow-clear />
+                  <a-input v-model:value="auditFilter.targetType" :placeholder="$t('settings.audit.targetPh')" style="width: 160px" size="small" allow-clear />
+                  <button class="btn btn-secondary" @click="loadAuditLogs">{{ $t('settings.audit.refresh') }}</button>
+                </div>
+
+                <table v-if="auditLogs.length" class="memory-table">
+                  <thead>
+                    <tr>
+                      <th>{{ $t('settings.audit.colTime') }}</th>
+                      <th>{{ $t('settings.audit.colActor') }}</th>
+                      <th>{{ $t('settings.audit.colAction') }}</th>
+                      <th>{{ $t('settings.audit.colTarget') }}</th>
+                      <th>{{ $t('settings.audit.colDetail') }}</th>
+                      <th>{{ $t('settings.audit.colStatus') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="row in auditLogs" :key="row.id">
+                      <td class="memory-td-time">{{ formatAuditTime(row.createTime) }}</td>
+                      <td>{{ row.actor }}</td>
+                      <td><span class="memory-cat cat-fact">{{ row.action }}</span></td>
+                      <td>{{ row.targetType }}{{ row.targetId ? ':' + row.targetId : '' }}</td>
+                      <td class="audit-detail-cell" :title="row.detail">{{ row.detail || '—' }}</td>
+                      <td>
+                        <span class="memory-cat" :class="row.success === 1 ? 'cat-fact' : 'cat-preference'">
+                          {{ row.success === 1 ? $t('settings.audit.ok') : $t('settings.audit.fail') }}
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <p v-else class="plugin-empty">{{ auditLoading ? $t('settings.memory.loading') : $t('settings.audit.empty') }}</p>
+              </div>
+            </section>
+
+
         <!-- 固定底部操作栏 -->
           </div>
         </div>
@@ -650,6 +708,7 @@ import { listPlugins, createPlugin, installPlugin, uninstallPlugin, deletePlugin
 import { listSkills, rescanSkills, getSkillsDir, setSkillsDir } from '@/api/settings'
 // V2.11.0 R4 T4.4 前端：长期记忆管理
 import { listMemoryEntries, createMemoryEntry, deleteMemoryEntry } from '@/api/memory'
+import { listAuditLogs } from '@/api/settings'
 const { t } = useI18n()
 
 const router = useRouter()
@@ -669,7 +728,8 @@ const categories = computed(() => [
   { id: 'section-data', label: t('settings.tabs.data'), color: MODULE_COLORS.settingData },
   { id: 'section-plugin', label: t('settings.tabs.plugin'), color: MODULE_COLORS.settingPlugin },
   { id: 'section-skill', label: t('settings.tabs.skill'), color: MODULE_COLORS.settingSkill },
-  { id: 'section-memory', label: t('settings.tabs.memory'), color: MODULE_COLORS.settingMemory }
+  { id: 'section-memory', label: t('settings.tabs.memory'), color: MODULE_COLORS.settingMemory },
+  { id: 'section-audit', label: t('settings.tabs.audit'), color: MODULE_COLORS.settingAudit }
 ])
 
 
@@ -735,6 +795,35 @@ const memoryEntries = ref([])
 const memoryLoading = ref(false)
 const memoryAdding = ref(false)
 const newMemory = reactive({ content: '', category: 'fact' })
+
+// ==================== 审计日志查询（V2.21.0/C2.3，ADMIN） ====================
+const auditLogs = ref([])
+const auditLoading = ref(false)
+const auditFilter = reactive({ actor: '', action: '', targetType: '' })
+
+async function loadAuditLogs() {
+  auditLoading.value = true
+  try {
+    const params = {}
+    if (auditFilter.actor) params.actor = auditFilter.actor
+    if (auditFilter.action) params.action = auditFilter.action
+    if (auditFilter.targetType) params.targetType = auditFilter.targetType
+    const r = await listAuditLogs(params)
+    let d = r && (r.data !== undefined ? r.data : r)
+    if (d && d.data !== undefined) d = d.data
+    auditLogs.value = Array.isArray(d) ? d : []
+  } catch (e) {
+    auditLogs.value = []
+    message.error(t('settings.audit.loadFailed') + (e.message || t('common.failed')))
+  } finally {
+    auditLoading.value = false
+  }
+}
+
+function formatAuditTime(s) {
+  if (!s) return '—'
+  return String(s).replace('T', ' ').slice(0, 19)
+}
 
 async function loadMemoryEntries() {
   memoryLoading.value = true
@@ -2017,7 +2106,8 @@ onMounted(async () => {
 .plugin-table th { font-weight: 600; color: var(--text-secondary); }
 .td-code { font-family: monospace; }
 .td-endpoint { font-size: 12px; color: var(--text-tertiary); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.plugin-status { padding: 2px 8px; border-radius: var(--radius-semilg); font-size: 12px; font-weight: 600; }
+.plugin-status { padding: 2px 8px; border-radius: var(--radius-semilg); font-size: 12px; font-weight: 600; }
+
 .ep-placeholder { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: var(--radius-semilg); font-size: 12px; font-weight: 600; background: rgba(var(--warning-rgb), 0.15); color: var(--warning); cursor: help; }
 .plugin-status.on { background: rgba(var(--success-rgb), 0.15); color: var(--success); }
 .plugin-status.off { background: rgba(var(--text-400-rgb), 0.15); color: var(--text-tertiary); }
