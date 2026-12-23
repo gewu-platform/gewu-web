@@ -77,12 +77,14 @@ gewu-web/
 ├── vite.config.js              # Vite 配置 + /api 代理
 ├── src/
 │   ├── main.js                 # 应用入口
-│   ├── App.vue                 # 主布局 + 顶部导航 + 语言切换器
+│   ├── App.vue                 # 主布局 + 顶部导航 + 设计令牌：root + 暗色覆盖
 │   ├── i18n/                   # 国际化语言包（zh-CN / en-US）
 │   ├── router/index.js         # 路由（/chat /agent /knowledge /prompt /monitor /models）
 │   ├── stores/                 # Pinia 状态
 │   ├── api/                    # 后端 API 封装（chat/agent/knowledge/monitor/settings）
-│   ├── components/             # AuthModal 等组件
+│   ├── design/palette.js       # JS 侧令牌（模块识别色 + 图标尺寸）
+│   ├── composables/useTheme.js # 三态主题（light/dark/system）
+│   ├── components/             # AuthModal 等组件；ui/ = GButton/GEmpty 归一基础件
 │   └── views/
 │       ├── ChatView.vue        # AI 对话
 │       ├── AgentView.vue       # Agent 编排（创建向导 + 对话）
