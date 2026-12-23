@@ -42,16 +42,16 @@ const isAdmin = computed(() => authStore.isAdmin)
   background: rgba(var(--warning-rgb), 0.08);
   border: 1px solid rgba(var(--warning-rgb), 0.35);
 
-  .approval-title { font-size: 13px; font-weight: 600; color: var(--warning); }
+  .approval-title { font-size: var(--text-sm); font-weight: 600; color: var(--warning); }
   .approval-detail {
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: var(--text-primary);
     margin: 6px 0;
     code {
       background: var(--surface-inset);
       padding: 1px 6px;
       border-radius: var(--radius-xs);
-      font-size: 11px;
+      font-size: var(--text-2xs);
     }
   }
   .approval-actions {
@@ -63,7 +63,7 @@ const isAdmin = computed(() => authStore.isAdmin)
       padding: 5px 12px;
       border-radius: var(--radius-md);
       border: none;
-      font-size: 12px;
+      font-size: var(--text-xs);
       cursor: pointer;
 
       &:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -73,13 +73,13 @@ const isAdmin = computed(() => authStore.isAdmin)
   }
   .approval-result {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: var(--text-secondary);
   }
 
   .approval-readonly {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: var(--warning);
   }
 }

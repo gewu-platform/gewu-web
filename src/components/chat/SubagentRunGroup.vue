@@ -111,7 +111,7 @@ function detailText(run) {
   align-items: center;
   gap: 10px;
   padding: 7px 14px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   border-bottom: 1px solid var(--border-low);
 
   &:last-child { border-bottom: none; }
@@ -134,7 +134,7 @@ function detailText(run) {
 
 .sa-worker {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--accent-text);
   background: var(--accent-soft);
   border: 1px solid var(--accent-a3);
@@ -155,7 +155,7 @@ function detailText(run) {
 
 .sa-duration {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-500);
   white-space: nowrap;
   flex-shrink: 0;
@@ -192,7 +192,7 @@ function detailText(run) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   border-radius: 999px;
   padding: 1px 9px;
   white-space: nowrap;

@@ -910,7 +910,7 @@ onUnmounted(() => {
   justify-content: space-between;
   margin-bottom: 14px;
 
-  h2 { font-size: 18px; color: var(--text-primary); }
+  h2 { font-size: var(--text-lg); color: var(--text-primary); }
 }
 
 .console-actions {
@@ -925,7 +925,7 @@ onUnmounted(() => {
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   background: rgba(var(--danger-rgb), 0.12);
   color: var(--danger-text);
 
@@ -948,7 +948,7 @@ onUnmounted(() => {
   border: none;
   background: var(--accent-600);
   color: var(--paper, #FFFFFF);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
 
@@ -965,7 +965,7 @@ onUnmounted(() => {
 .agents-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--text-sm);
 
   th {
     text-align: left;
@@ -1009,7 +1009,7 @@ onUnmounted(() => {
   display: inline-block;
   padding: 2px 10px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
 
   &.on { background: rgba(var(--success-rgb), 0.12); color: var(--success); }
   &.off { background: rgba(var(--text-400-rgb), 0.15); color: var(--text-tertiary); }
@@ -1022,7 +1022,7 @@ onUnmounted(() => {
   display: inline-block;
   padding: 2px 10px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   background: rgba(var(--text-400-rgb), 0.15);
   color: var(--text-tertiary);
 
@@ -1037,12 +1037,12 @@ onUnmounted(() => {
   border-radius: var(--radius-sm);
   background: var(--bg-tertiary);
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .tool-chip {
   display: inline-block;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--bg-tertiary);
@@ -1063,7 +1063,7 @@ onUnmounted(() => {
   border-radius: var(--radius-lg);
   padding: 14px 16px;
 
-  h3 { font-size: 14px; margin-bottom: 12px; color: var(--text-primary); }
+  h3 { font-size: var(--text-base); margin-bottom: 12px; color: var(--text-primary); }
 }
 
 
@@ -1076,7 +1076,7 @@ onUnmounted(() => {
   margin-top: 14px;
 }
 .page-info {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-400);
   font-family: var(--font-mono);
 }
@@ -1086,7 +1086,7 @@ onUnmounted(() => {
   border: 1px solid var(--border-base);
   border-radius: var(--radius-md);
   background: var(--bg-secondary);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-600);
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
@@ -1097,7 +1097,7 @@ onUnmounted(() => {
 .tools-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: var(--text-sm);
   table-layout: fixed;
 }
 .tools-table th {
@@ -1106,7 +1106,7 @@ onUnmounted(() => {
   font-weight: 600;
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border-base);
-  font-size: 12px;
+  font-size: var(--text-xs);
   white-space: nowrap;
 }
 .tools-table td {
@@ -1129,7 +1129,7 @@ onUnmounted(() => {
 .tt-approval .approval-tag {
   display: inline-block;
   white-space: nowrap; /* 「自动执行」四字绝不竖排 */
-  font-size: 11px;
+  font-size: var(--text-2xs);
   padding: 2px 9px;
 }
 .tt-desc { color: var(--text-secondary); font-size: 12.5px; line-height: 1.55; }
@@ -1155,9 +1155,9 @@ onUnmounted(() => {
   border: 1px solid rgba(var(--warning-rgb), 0.25);
   margin-bottom: 8px;
 
-  .pending-tool { font-size: 13px; font-weight: 600; color: var(--warning); }
+  .pending-tool { font-size: var(--text-sm); font-weight: 600; color: var(--warning); }
   .pending-args {
-    font-size: 11px;
+    font-size: var(--text-2xs);
     color: var(--text-secondary);
     margin: 5px 0;
     code { background: var(--surface-inset); padding: 1px 5px; border-radius: var(--radius-xs); }
@@ -1171,7 +1171,7 @@ onUnmounted(() => {
   border: 1px solid var(--border-color);
   background: var(--bg-secondary);
   color: var(--text-primary);
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
 
   &:hover { background: var(--surface-hover); }
@@ -1199,7 +1199,7 @@ onUnmounted(() => {
   background: var(--bg-tertiary);
   border: none;
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
   text-align: left;
@@ -1251,7 +1251,7 @@ onUnmounted(() => {
 }
 
 .debug-console .section-title {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--text-secondary);
   /* V2.13.1 UI 修复轮 P2：去全大写字距 label（FAIL 67），句子式小标签 */
@@ -1282,9 +1282,9 @@ onUnmounted(() => {
     background: rgba(var(--accent-rgb), 0.08);
   }
 
-  .agent-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .agent-name { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
   .agent-desc {
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: var(--text-secondary);
     margin-top: 3px;
     display: -webkit-box;
@@ -1305,13 +1305,13 @@ onUnmounted(() => {
   &:hover, &.active { background: rgba(var(--accent-rgb), 0.08); }
 
   .history-question {
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: var(--text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .history-meta { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+  .history-meta { font-size: var(--text-2xs); color: var(--text-secondary); margin-top: 3px; }
 }
 
 .debug-console .agent-main {
@@ -1353,7 +1353,7 @@ onUnmounted(() => {
     border: 1px solid var(--border-color);
     background: var(--bg-secondary);
     color: var(--text-primary);
-    font-size: 13px;
+    font-size: var(--text-sm);
     cursor: pointer;
     transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 
@@ -1380,21 +1380,21 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
+    font-size: var(--text-md);
     flex-shrink: 0;
 
     /* V2.13.1 UI 修复轮 P2：字母徽章替代 emoji 头像（FAIL 30a） */
     &.avatar-ai {
       background: var(--accent-soft);
       color: var(--accent-text);
-      font-size: 12px;
+      font-size: var(--text-xs);
       font-weight: 700;
       font-family: var(--font-mono);
     }
     &.avatar-user {
       background: rgba(var(--text-400-rgb), 0.14);
       color: var(--text-700);
-      font-size: 13px;
+      font-size: var(--text-sm);
       font-weight: 700;
     }
   }
@@ -1414,7 +1414,7 @@ onUnmounted(() => {
 }
 
 .debug-console .message-text {
-  font-size: 14px;
+  font-size: var(--text-base);
   line-height: 1.6;
   color: var(--text-primary);
   word-break: break-word;
@@ -1424,7 +1424,7 @@ onUnmounted(() => {
     background: var(--bg-tertiary);
     padding: 1px 6px;
     border-radius: var(--radius-xs);
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   &.markdown-body :deep(pre) {
     background: var(--bg-tertiary);
@@ -1465,16 +1465,16 @@ onUnmounted(() => {
   background: rgba(var(--warning-rgb), 0.08);
   border: 1px solid rgba(var(--warning-rgb), 0.35);
 
-  .approval-title { font-size: 13px; font-weight: 600; color: var(--warning); }
+  .approval-title { font-size: var(--text-sm); font-weight: 600; color: var(--warning); }
   .approval-detail {
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: var(--text-primary);
     margin: 6px 0;
     code {
       background: var(--surface-inset);
       padding: 1px 6px;
       border-radius: var(--radius-xs);
-      font-size: 11px;
+      font-size: var(--text-2xs);
     }
   }
   .approval-actions {
@@ -1486,7 +1486,7 @@ onUnmounted(() => {
       padding: 5px 12px;
       border-radius: var(--radius-md);
       border: none;
-      font-size: 12px;
+      font-size: var(--text-xs);
       cursor: pointer;
 
       &:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -1496,7 +1496,7 @@ onUnmounted(() => {
   }
   .approval-result {
     margin-top: 8px;
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: var(--text-secondary);
   }
 }
@@ -1510,7 +1510,7 @@ onUnmounted(() => {
   background: none;
   border: none;
   color: var(--accent-text);
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
   padding: 2px 0;
 }
@@ -1545,14 +1545,14 @@ onUnmounted(() => {
     color: var(--accent-text);
   }
   .step-tool {
-    font-size: 12px;
+    font-size: var(--text-xs);
     font-weight: 600;
     color: var(--text-primary);
   }
 }
 
 .debug-console .step-item {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
   margin-bottom: 4px;
   line-height: 1.5;
@@ -1571,7 +1571,7 @@ onUnmounted(() => {
     background: var(--bg-secondary);
     padding: 1px 5px;
     border-radius: var(--radius-xs);
-    font-size: 11px;
+    font-size: var(--text-2xs);
     color: var(--text-primary);
   }
 }
@@ -1593,7 +1593,7 @@ onUnmounted(() => {
     border: 1px solid var(--border-color);
     background: var(--bg-secondary);
     color: var(--text-primary);
-    font-size: 14px;
+    font-size: var(--text-base);
     font-family: inherit;
     resize: none;
     outline: none;
@@ -1612,7 +1612,7 @@ onUnmounted(() => {
   justify-content: space-between;
 
   .input-hint {
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: var(--text-secondary);
   }
 
@@ -1622,7 +1622,7 @@ onUnmounted(() => {
     border: none;
     background: var(--accent-600);
     color: var(--paper, #FFFFFF);
-    font-size: 13px;
+    font-size: var(--text-sm);
     font-weight: 600;
     cursor: pointer;
     transition: opacity 0.15s;
@@ -1664,13 +1664,13 @@ onUnmounted(() => {
 
 .tpl-name {
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-primary, var(--text-800));
   margin-bottom: 4px;
 }
 
 .tpl-desc {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary, var(--text-secondary));
   overflow-wrap: break-word;
   line-height: 1.5;
@@ -1695,14 +1695,14 @@ onUnmounted(() => {
 }
 
 .kb-empty {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary, var(--text-secondary));
 }
 
 /* V2.14.0：文档按库分组的组头（换行独占一行） */
 .kb-group-label {
   flex-basis: 100%;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--accent, #3370ff);
   padding: 4px 0 2px;
@@ -1728,7 +1728,7 @@ onUnmounted(() => {
   padding: 22px 24px;
   box-shadow: var(--shadow-6);
 
-  h3 { font-size: 16px; margin-bottom: 16px; color: var(--text-primary); }
+  h3 { font-size: var(--text-md); margin-bottom: 16px; color: var(--text-primary); }
 }
 
 .form-grid {
@@ -1738,7 +1738,7 @@ onUnmounted(() => {
   align-items: start;
 
   label {
-    font-size: 13px;
+    font-size: var(--text-sm);
     color: var(--text-secondary);
     padding-top: 7px;
   }
@@ -1750,7 +1750,7 @@ onUnmounted(() => {
     border: 1px solid var(--border-color);
     background: var(--bg-secondary);
     color: var(--text-primary);
-    font-size: 13px;
+    font-size: var(--text-sm);
     font-family: inherit;
     outline: none;
 
@@ -1777,7 +1777,7 @@ onUnmounted(() => {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 13px;
+    font-size: var(--text-sm);
     color: var(--text-primary);
     padding-top: 0;
   }
@@ -1794,7 +1794,7 @@ onUnmounted(() => {
   margin-left: 6px;
   padding: 1px 8px;
   border-radius: var(--radius-semilg);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   vertical-align: middle;
 }

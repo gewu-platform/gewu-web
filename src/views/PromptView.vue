@@ -405,14 +405,14 @@ watch(extractedVars, (vars) => {
 }
 
 .sidebar-title {
-  font-size: 16px;
+  font-size: var(--text-md);
   font-weight: 700;
   color: var(--text-800);
   margin: 0;
 }
 
 .sidebar-sub {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-tertiary);
 }
 
@@ -473,13 +473,13 @@ watch(extractedVars, (vars) => {
 }
 
 .template-name {
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 600;
   color: var(--text-800);
 }
 
 .template-version {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   padding: 1px 6px;
   border-radius: var(--radius-xs);
   background: var(--bg-tertiary);
@@ -488,7 +488,7 @@ watch(extractedVars, (vars) => {
 }
 
 .template-desc {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-tertiary);
   margin: 0 0 8px;
   overflow: hidden;
@@ -503,13 +503,13 @@ watch(extractedVars, (vars) => {
 }
 
 .template-model {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--module-indigo-text);
   font-weight: 500;
 }
 
 .template-status {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   padding: 2px 8px;
   border-radius: var(--radius-semilg);
   font-weight: 600;
@@ -522,7 +522,7 @@ watch(extractedVars, (vars) => {
   padding: 40px;
   text-align: center;
   color: var(--text-tertiary);
-  font-size: 14px;
+  font-size: var(--text-base);
 }
 
 /* ===== 右侧主区 ===== */
@@ -566,7 +566,7 @@ watch(extractedVars, (vars) => {
   border-radius: var(--radius-md);
   border: none;
   background: transparent;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
@@ -598,7 +598,7 @@ watch(extractedVars, (vars) => {
 }
 
 .detail-meta {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-tertiary);
   margin: 0;
 }
@@ -615,7 +615,7 @@ watch(extractedVars, (vars) => {
 }
 
 .field-label {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-600);
   display: block;
@@ -623,7 +623,7 @@ watch(extractedVars, (vars) => {
 }
 
 .field-text {
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--text-secondary);
   margin: 0;
 }
@@ -633,7 +633,7 @@ watch(extractedVars, (vars) => {
   border-radius: var(--radius-semilg);
   padding: 16px;
   font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.6;
   color: var(--text-700);
   white-space: pre-wrap;
@@ -658,7 +658,7 @@ watch(extractedVars, (vars) => {
   border: none;
   background: var(--accent-600);
   color: var(--paper);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.15s ease, transform 0.15s ease;
@@ -677,7 +677,7 @@ watch(extractedVars, (vars) => {
 }
 
 .execute-title {
-  font-size: 16px;
+  font-size: var(--text-md);
   font-weight: 700;
   color: var(--text-800);
   margin: 0 0 16px;
@@ -697,7 +697,7 @@ watch(extractedVars, (vars) => {
 }
 
 .var-label {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--module-indigo-text);
   font-family: 'SF Mono', 'Fira Code', monospace;
@@ -717,7 +717,7 @@ watch(extractedVars, (vars) => {
   border: none;
   background: var(--accent-600);
   color: var(--paper, #FFFFFF);
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
@@ -785,7 +785,7 @@ watch(extractedVars, (vars) => {
   align-items: center;
   padding: 3px 10px;
   border-radius: var(--radius-sm);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
   color: var(--text-secondary);
   background: rgba(241, 245, 249, 0.8);
@@ -806,7 +806,7 @@ watch(extractedVars, (vars) => {
   background: var(--bg-primary);
   border-radius: var(--radius-lg);
   padding: 20px;
-  font-size: 14px;
+  font-size: var(--text-base);
   line-height: 1.8;
   color: var(--text-700);
   border: 1px solid var(--border-base);

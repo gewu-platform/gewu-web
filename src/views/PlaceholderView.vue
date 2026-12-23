@@ -61,14 +61,14 @@ const placeholder = computed(() => route.meta.placeholder || t('placeholder.deve
 }
 
 .placeholder-title {
-  font-size: 20px;
+  font-size: var(--text-xl);
   font-weight: 700;
   color: var(--text-800);
   margin: 0 0 8px;
 }
 
 .placeholder-desc {
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--text-secondary);
   margin: 0 0 24px;
 }
@@ -80,7 +80,7 @@ const placeholder = computed(() => route.meta.placeholder || t('placeholder.deve
   background: linear-gradient(135deg, var(--accent-600), #ec4899);
   color: var(--paper, #FFFFFF);
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 500;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }

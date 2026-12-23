@@ -351,7 +351,7 @@ const handleForgotPassword = () => {
 }
 
 .auth-title {
-  font-size: 20px;
+  font-size: var(--text-xl);
   font-weight: 700;
   color: var(--text-800);
   margin: 0 0 6px 0;
@@ -359,7 +359,7 @@ const handleForgotPassword = () => {
 }
 
 .auth-subtitle {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-tertiary);
   margin: 0;
 }
@@ -375,7 +375,7 @@ const handleForgotPassword = () => {
 
 .form-label {
   display: block;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-600);
   margin-bottom: 6px;
@@ -403,7 +403,7 @@ const handleForgotPassword = () => {
   padding: 0 14px 0 44px;
   border: 1.5px solid var(--border-base);
   border-radius: var(--radius-semilg);
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--text-800);
   background: var(--bg-secondary);
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
@@ -451,7 +451,7 @@ const handleForgotPassword = () => {
 
 .error-msg {
   display: block;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--danger-text);
   margin-top: 4px;
 }
@@ -469,7 +469,7 @@ const handleForgotPassword = () => {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
   user-select: none;
 }
@@ -506,7 +506,7 @@ const handleForgotPassword = () => {
 }
 
 .forgot-link {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--accent-text);
   text-decoration: none;
   cursor: pointer;
@@ -567,7 +567,7 @@ const handleForgotPassword = () => {
 }
 
 .switch-text {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-tertiary);
 }
 

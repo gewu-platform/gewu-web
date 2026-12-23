@@ -180,7 +180,7 @@ async function copyAnswer() {
 
 .run-badge {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--accent-text);
   background: var(--accent-soft);
   border: 1px solid var(--accent-a3);
@@ -191,7 +191,7 @@ async function copyAnswer() {
 
 .run-model {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-500);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -203,7 +203,7 @@ async function copyAnswer() {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--success);
   background: var(--success-soft);
   border-radius: 999px;
@@ -232,7 +232,7 @@ async function copyAnswer() {
 /* V2.11.0 R5/T5.3：本次绑定展示行 */
 /* V2.13.1：默认收起态（单行头部 + 预览 chips + 溢出计数），展开后完整列表 */
 .run-bindings {
-  font-size: 12px;
+  font-size: var(--text-xs);
   border-bottom: 1px solid var(--border-low);
 
   .rb-head {
@@ -265,7 +265,7 @@ async function copyAnswer() {
   }
 
   .rb-more {
-    font-size: 11px;
+    font-size: var(--text-2xs);
     color: var(--text-400);
     flex-shrink: 0;
   }
@@ -336,14 +336,14 @@ async function copyAnswer() {
   gap: 12px;
   align-items: start;
   padding: 7px 16px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 
   &:hover { background: var(--surface-hover); }
 }
 
 .tr-step {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-500);
   padding-top: 2px;
   white-space: nowrap;
@@ -365,7 +365,7 @@ async function copyAnswer() {
 
 .tr-metric {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-500);
   white-space: nowrap;
 }
@@ -386,7 +386,7 @@ async function copyAnswer() {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-600);
   border: 1px solid var(--border-base);
   border-radius: var(--radius-sm);

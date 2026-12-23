@@ -350,7 +350,7 @@ onMounted(async () => {
 .usage-select {
   background: var(--bg-secondary, #fff);
   border: 1px solid var(--border-color, var(--border-base));
-  border-radius: var(--radius-md); padding: 4px 8px; font-size: 12px; color: var(--text-primary, var(--text-800));
+  border-radius: var(--radius-md); padding: 4px 8px; font-size: var(--text-xs); color: var(--text-primary, var(--text-800));
 }
 .usage-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .usage-table th { text-align: left; padding: 8px 10px; color: var(--text-secondary, var(--text-secondary)); font-weight: 600; border-bottom: 1px solid var(--border-color, var(--border-base)); }
@@ -423,12 +423,12 @@ onMounted(async () => {
 }
 
 .stat-label {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
 }
 
 .stat-value {
-  font-size: 20px;
+  font-size: var(--text-xl);
   font-weight: 700;
   color: var(--text-900);
   font-variant-numeric: tabular-nums;
@@ -467,7 +467,7 @@ onMounted(async () => {
 }
 
 .section-title {
-  font-size: 16px;
+  font-size: var(--text-md);
   font-weight: 700;
   color: var(--text-900);
   margin: 0;
@@ -476,7 +476,7 @@ onMounted(async () => {
 }
 
 .section-desc {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-tertiary);
   margin: 2px 0 0;
 }
@@ -485,7 +485,7 @@ onMounted(async () => {
   padding: 28px 0;
   text-align: center;
   color: var(--text-tertiary);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 /* ===== 24 小时分布图 ===== */
@@ -549,7 +549,7 @@ onMounted(async () => {
 
 .ranking-header {
   background: var(--bg-primary);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
   height: 40px;
 }
@@ -557,7 +557,7 @@ onMounted(async () => {
 .ranking-row {
   height: 46px;
   border-top: 1px solid var(--border-low);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-700);
   transition: background 0.15s ease;
 
@@ -575,7 +575,7 @@ onMounted(async () => {
   width: 22px;
   height: 22px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
   background: var(--bg-tertiary);
   color: var(--text-secondary);
@@ -600,7 +600,7 @@ onMounted(async () => {
   border: 1px solid var(--border-base);
   border-radius: var(--radius-semilg);
   background: var(--bg-secondary);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-700);
   outline: none;
   transition: border-color 0.2s ease;
@@ -624,7 +624,7 @@ onMounted(async () => {
 
 .log-header {
   background: var(--bg-primary);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
   height: 40px;
 }
@@ -632,7 +632,7 @@ onMounted(async () => {
 .log-row {
   height: 44px;
   border-top: 1px solid var(--border-low);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-700);
   transition: background 0.15s ease;
 
@@ -651,7 +651,7 @@ onMounted(async () => {
   height: 22px;
   padding: 0 9px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
 
   &.success { background: rgba(var(--success-rgb), 0.12); color: var(--success); }
@@ -669,7 +669,7 @@ onMounted(async () => {
 }
 
 .page-info {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-tertiary);
 }
 
@@ -679,7 +679,7 @@ onMounted(async () => {
   border: 1px solid var(--border-base);
   border-radius: var(--radius-md);
   background: var(--bg-secondary);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-700);
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;

@@ -80,7 +80,7 @@ function scoreText(s) {
   .cnt {
     margin-left: auto;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--text-xs);
     font-weight: 400;
     color: var(--text-500);
     white-space: nowrap;
@@ -135,7 +135,7 @@ function scoreText(s) {
 .fn-verify {
   margin-left: 6px;
   font-weight: 400;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--warning-6, #ad6800);
   background: var(--warning-1, #fffbe6);
   border: 1px solid var(--warning-3, #ffe58f);
@@ -152,7 +152,7 @@ function scoreText(s) {
 
 .fn-meta {
   margin-top: 4px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-500);
   display: flex;
   align-items: baseline;
@@ -165,7 +165,7 @@ function scoreText(s) {
   border: none;
   padding: 0;
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--accent-text);
   cursor: pointer;
 

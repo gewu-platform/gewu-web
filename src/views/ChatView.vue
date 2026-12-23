@@ -1345,7 +1345,7 @@ async function initialize() {
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: var(--text-lg);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1375,7 +1375,7 @@ async function initialize() {
 
 .session-name {
   flex: 1;
-  font-size: 13px;
+  font-size: var(--text-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1390,7 +1390,7 @@ async function initialize() {
   margin-right: 5px;
   padding: 0 5px;
   border-radius: var(--radius-xs);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   background: rgba(var(--accent-rgb), 0.15);
   /* V2.13.2 暗色 parity：11px 小字用重推导 accent-text（暗色 8.65:1） */
   color: var(--accent-text);
@@ -1405,7 +1405,7 @@ async function initialize() {
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  font-size: 16px;
+  font-size: var(--text-md);
   opacity: 0;
   &:hover { color: var(--danger-text); }
   .session-item:hover & { opacity: 1; }
@@ -1417,7 +1417,7 @@ async function initialize() {
   align-items: center;
   gap: 6px;
   padding: 8px 10px 4px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
   cursor: pointer;
   user-select: none;
@@ -1433,7 +1433,7 @@ async function initialize() {
     width: 18px; height: 18px;
     border: none; background: transparent;
     color: var(--text-secondary); cursor: pointer;
-    border-radius: var(--radius-xs); font-size: 13px;
+    border-radius: var(--radius-xs); font-size: var(--text-sm);
     opacity: 0;
     &:hover { color: var(--danger-text); }
   }
@@ -1452,7 +1452,7 @@ async function initialize() {
   border-radius: var(--radius-xs);
   background: transparent; border: none;
   color: var(--text-secondary); cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-sm);
   &:hover { color: var(--accent-text); background: var(--surface-hover); }
 }
 
@@ -1472,7 +1472,7 @@ async function initialize() {
 }
 
 .mini-modal-title {
-  font-size: 14px; font-weight: 600; margin-bottom: 10px;
+  font-size: var(--text-base); font-weight: 600; margin-bottom: 10px;
 }
 
 .mini-input {
@@ -1480,7 +1480,7 @@ async function initialize() {
   padding: 8px 10px;
   border: 1px solid var(--border-color, var(--border-base));
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: var(--text-sm);
   &:focus { outline: none; border-color: var(--accent-text); }
 }
 
@@ -1492,7 +1492,7 @@ async function initialize() {
   padding: 6px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-color, var(--border-base));
-  background: transparent; cursor: pointer; font-size: 13px;
+  background: transparent; cursor: pointer; font-size: var(--text-sm);
   &.primary { background: var(--accent); color: var(--paper, #FFFFFF); border-color: var(--accent-text); }
 }
 
@@ -1505,7 +1505,7 @@ async function initialize() {
   padding: 5px 12px;
   border-radius: var(--radius-mdlg);
   border: 1px solid var(--border-color, var(--border-base));
-  background: transparent; cursor: pointer; font-size: 12px;
+  background: transparent; cursor: pointer; font-size: var(--text-xs);
   &:hover { border-color: var(--accent-text); color: var(--accent-text); }
 }
 
@@ -1513,12 +1513,12 @@ async function initialize() {
   text-align: center;
   padding: 24px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 
 .section-title {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
   margin-bottom: 8px;
 }
@@ -1564,7 +1564,7 @@ async function initialize() {
   background: transparent;
   border: 1px solid transparent;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
   outline: none;
   &:hover { background: var(--surface-hover); color: var(--text-primary); }
@@ -1610,19 +1610,19 @@ async function initialize() {
 
 /* V2.13.1 UI 修复轮 P2：用量 token 分列展示（去中点 meta 串，FAIL 63） */
 .ctx-token-item {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-500);
   b { color: var(--text-800); font-weight: 600; font-family: var(--font-mono); }
 }
 
 .ctx-panel-label {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .ctx-panel-value {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
@@ -1647,13 +1647,13 @@ async function initialize() {
 }
 
 .ctx-panel-sub {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
   margin-bottom: 2px;
 }
 
 .ctx-panel-muted {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
 }
 
@@ -1709,7 +1709,7 @@ async function initialize() {
   color: var(--text-primary);
   cursor: pointer;
   text-align: left;
-  font-size: 14px;
+  font-size: var(--text-base);
   transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
   &:hover { border-color: var(--accent-text); background: rgba(var(--accent-rgb), 0.06); }
 }
@@ -1725,12 +1725,12 @@ async function initialize() {
   background: transparent;
   border: 1px dashed var(--border-color);
   color: var(--text-tertiary);
-  font-size: 12px;
+  font-size: var(--text-xs);
   text-align: center;
   padding: 6px 14px;
 }
 .message-row.compact-mark .message-text {
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .message-row {
   display: flex;
@@ -1748,21 +1748,21 @@ async function initialize() {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: var(--text-lg);
   flex-shrink: 0;
 
   /* V2.13.1 UI 修复轮 P2：字母徽章替代 emoji 头像（FAIL 30a） */
   &.avatar-ai {
     background: var(--accent-soft);
     color: var(--accent-text);
-    font-size: 12px;
+    font-size: var(--text-xs);
     font-weight: 700;
     font-family: var(--font-mono);
   }
   &.avatar-user {
     background: rgba(var(--text-400-rgb), 0.14);
     color: var(--text-700);
-    font-size: 14px;
+    font-size: var(--text-base);
     font-weight: 700;
   }
 }
@@ -1780,7 +1780,7 @@ async function initialize() {
   align-items: center;
   gap: 8px;
   margin-bottom: 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .role-label {
@@ -1828,7 +1828,7 @@ async function initialize() {
 
 .message-text {
   line-height: 1.6;
-  font-size: 14px;
+  font-size: var(--text-base);
   /* V2.13.2 暗色 parity 根修复：assistant 走 RunCard 不经 .message-bubble，
      此前无 color 继承到 UA 默认黑；此处钉死语义色 */
   color: var(--text-800);
@@ -1843,7 +1843,7 @@ async function initialize() {
     padding: 2px 6px;
     border-radius: var(--radius-xs);
     font-family: 'JetBrains Mono', 'Courier New', monospace;
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
   :deep(pre) {
     background: var(--bg-primary);
@@ -1879,7 +1879,7 @@ async function initialize() {
   :deep(table) {
     border-collapse: collapse;
     margin: 10px 0;
-    font-size: 13px;
+    font-size: var(--text-sm);
     max-width: 100%;
   }
   :deep(th), :deep(td) {
@@ -1903,7 +1903,7 @@ async function initialize() {
 /* T4.4 融合稿 D：正文上标引注（↔ 卷尾脚注双锚）；run 卡内正文间距 */
 .run-body-inner .rag-badge { margin-top: 4px; }
 .message-text {
-  :deep(sup.cite) { font-size: 11px; line-height: 0; }
+  :deep(sup.cite) { font-size: var(--text-2xs); line-height: 0; }
   :deep(sup.cite a) {
     /* V2.13.2 暗色 parity：accent-text 按模式重推导 */
     color: var(--accent-text);
@@ -2007,13 +2007,13 @@ async function initialize() {
   border-radius: 50%;
   background: rgba(var(--accent-rgb), 0.65);
   color: var(--paper, #FFFFFF);
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
   &:hover { background: rgba(var(--accent-rgb), 0.85); }
 }
 
 .attachment-count {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-tertiary, var(--text-tertiary));
   padding: 0 4px;
 }
@@ -2048,7 +2048,7 @@ async function initialize() {
   border: none;
   padding: 8px 6px;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--text-base);
   resize: none;
   outline: none;
   line-height: 1.55;
@@ -2115,7 +2115,7 @@ async function initialize() {
   align-items: center;
   gap: 7px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
 
   input { display: none; }
@@ -2161,7 +2161,7 @@ async function initialize() {
     align-items: center;
     gap: 8px;
     align-self: flex-start;
-    font-size: 12px;
+    font-size: var(--text-xs);
     padding: 4px 12px;
     border-radius: 999px;
     border: 1px solid var(--border-color);
@@ -2193,7 +2193,7 @@ async function initialize() {
   }
 
   .kb-search {
-    font-size: 12px;
+    font-size: var(--text-xs);
     padding: 5px 10px;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-sm);
@@ -2214,10 +2214,10 @@ async function initialize() {
     padding-right: 4px;
   }
 
-  .kb-label { font-size: 12px; color: var(--text-secondary); }
+  .kb-label { font-size: var(--text-xs); color: var(--text-secondary); }
 
   .kb-doc {
-    font-size: 12px;
+    font-size: var(--text-xs);
     padding: 3px 10px;
     border-radius: 999px;
     border: 1px solid var(--border-color);
@@ -2235,12 +2235,12 @@ async function initialize() {
     }
   }
 
-  .kb-empty { font-size: 12px; color: var(--text-secondary); }
+  .kb-empty { font-size: var(--text-xs); color: var(--text-secondary); }
 }
 
 .rag-badge {
   display: inline-block;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   padding: 2px 10px;
   border-radius: 999px;
   background: rgba(var(--success-rgb), 0.1);
@@ -2255,7 +2255,7 @@ async function initialize() {
   align-items: center;
   gap: 7px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
 
   input { display: none; }
@@ -2291,7 +2291,7 @@ async function initialize() {
   background: none;
   border: none;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
   padding: 4px 0;
   transition: color 0.15s;

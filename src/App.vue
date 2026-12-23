@@ -422,6 +422,31 @@ onUnmounted(() => {
   --btn-h-md: 36px;
   --btn-h-lg: 40px;
 
+  /* ---------- 字阶（V2.22.1 P0 新增；存量 px 同值迁移用） ---------- */
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+
+  /* ---------- 动效刻度（时长/缓动统一） ---------- */
+  --dur-1: 150ms;
+  --dur-2: 200ms;
+  --dur-3: 400ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ---------- 层级 ---------- */
+  --z-header: 100;
+  --z-dropdown: 1000;
+
+  /* ---------- 间距补档（大区块） ---------- */
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
   /* ---------- 字体栈（含中文，移除未加载的 Web 字体） ---------- */
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑',
@@ -633,7 +658,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparen
 }
 
 .brand-primary {
-  font-size: 24px;
+  font-size: var(--text-2xl);
   font-weight: 700;
   letter-spacing: 0.5px;
   color: var(--text-800);
@@ -687,7 +712,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparen
   padding: 7px 14px;
   border-radius: var(--radius-md);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 500;
   text-decoration: none;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
@@ -731,7 +756,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparen
   background: transparent;
   padding: 2px 8px;
   border-radius: var(--radius-md);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary, var(--text-secondary));
   cursor: pointer;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
@@ -744,7 +769,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparen
 .locale-sep {
   /* V2.13.2 暗色对比度：此前用边框色当文字色（1.34:1 不可见） */
   color: var(--text-500);
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .theme-btn {
@@ -769,7 +794,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparen
   border-radius: var(--radius-2xl);
   background: rgba(var(--danger-rgb), 0.08);
   transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
   color: var(--danger-text);
 }
@@ -873,7 +898,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparen
   justify-content: center;
   color: var(--paper, #FFFFFF);
   font-weight: 600;
-  font-size: 18px;
+  font-size: var(--text-lg);
   margin-right: 12px;
 }
 
@@ -889,7 +914,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparen
 }
 
 .user-email {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 
@@ -906,7 +931,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparen
   padding: 12px 16px;
   text-decoration: none;
   color: var(--text-700);
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 500;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
@@ -941,7 +966,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparen
   justify-content: center;
   color: var(--paper, #FFFFFF);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-base);
 }
 
 .login-btn {
@@ -954,7 +979,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparen
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 500;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }

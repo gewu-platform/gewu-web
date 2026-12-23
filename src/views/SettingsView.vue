@@ -1430,14 +1430,14 @@ onMounted(async () => {
 }
 
 .nav-title {
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--text-800);
   letter-spacing: -0.3px;
 }
 
 .nav-subtitle {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-tertiary);
 }
 
@@ -1460,7 +1460,7 @@ onMounted(async () => {
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
   font-family: inherit;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 500;
   text-align: left;
 }
@@ -1544,7 +1544,7 @@ onMounted(async () => {
   color: var(--text-primary, var(--text-800));
   border-radius: var(--radius-md);
   padding: 6px 14px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   cursor: pointer;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
@@ -1567,7 +1567,7 @@ onMounted(async () => {
 
 .provider-btn.small {
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .provider-btn.danger:hover:not(:disabled) {
@@ -1584,7 +1584,7 @@ onMounted(async () => {
   text-align: center;
   color: var(--text-secondary, var(--text-secondary));
   padding: 32px 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .provider-list {
@@ -1613,7 +1613,7 @@ onMounted(async () => {
 
 .provider-card-name {
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--text-primary, var(--text-800));
 }
 
@@ -1627,7 +1627,7 @@ onMounted(async () => {
 
 .dim-chip,
 .key-chip {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--text-secondary, var(--text-secondary));
   background: var(--bg-tertiary);
   border-radius: var(--radius-xs);
@@ -1684,7 +1684,7 @@ onMounted(async () => {
 }
 
 .section-title {
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--text-800);
   margin: 0;
@@ -1694,7 +1694,7 @@ onMounted(async () => {
 }
 
 .section-desc {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-tertiary);
   margin: 2px 0 0;
 }
@@ -1729,13 +1729,13 @@ onMounted(async () => {
 }
 
 .field-label {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-600);
 }
 
 .field-badge {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   padding: 2px 8px;
   border-radius: var(--radius-sm);
   font-weight: 600;
@@ -1808,7 +1808,7 @@ onMounted(async () => {
 }
 
 .model-card-badge {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   padding: 3px 10px;
   border-radius: 999px;
@@ -1823,7 +1823,7 @@ onMounted(async () => {
 }
 
 .provider-chip {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   padding: 2px 8px;
   border-radius: var(--radius-sm);
@@ -1832,7 +1832,7 @@ onMounted(async () => {
 }
 
 .model-card-name {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
   font-family: 'JetBrains Mono', Consolas, monospace;
 }
@@ -1902,13 +1902,13 @@ onMounted(async () => {
 }
 
 .data-card-label {
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 600;
   color: var(--text-800);
 }
 
 .data-card-desc {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-tertiary);
 }
 
@@ -1947,7 +1947,7 @@ onMounted(async () => {
 .btn {
   padding: 12px 28px;
   border-radius: var(--radius-md);
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
@@ -2025,12 +2025,12 @@ onMounted(async () => {
 }
 
 .compact-opt-label {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
 }
 
 .compact-opt-desc {
-  font-size: 12px;
+  font-size: var(--text-xs);
   opacity: 0.65;
 }
 
@@ -2039,7 +2039,7 @@ onMounted(async () => {
   padding: 6px 10px;
   border: 1px solid rgba(128, 128, 128, 0.35);
   border-radius: var(--radius-md);
-  font-size: 13px;
+  font-size: var(--text-sm);
   background: transparent;
 }
 
@@ -2062,7 +2062,7 @@ onMounted(async () => {
   border: 1px solid var(--module-indigo);
   background: transparent;
   color: var(--module-indigo-text);
-  font-size: 13px;
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 
@@ -2076,39 +2076,39 @@ onMounted(async () => {
 }
 
 .compact-manual-hint {
-  font-size: 12px;
+  font-size: var(--text-xs);
   opacity: 0.65;
 }
 
 .compact-manual-result {
   width: 100%;
-  font-size: 12px;
+  font-size: var(--text-xs);
   opacity: 0.75;
 }
 .plugin-panel { display: flex; flex-direction: column; gap: 12px; }
 .plugin-toolbar { display: flex; align-items: center; gap: 12px; }
-.plugin-hint { font-size: 12px; color: var(--text-tertiary); line-height: 1.5; }
+.plugin-hint { font-size: var(--text-xs); color: var(--text-tertiary); line-height: 1.5; }
 /* 新增插件表单：字段卡片化，label 上置，与列表列名对齐 */
 .plugin-add-card {
   display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap;
   padding: 12px 14px; border: 1px solid var(--border-base); border-radius: var(--radius-semilg); background: var(--bg-primary);
 }
 .plugin-field { display: flex; flex-direction: column; gap: 4px; }
-.plugin-field label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+.plugin-field label { font-size: var(--text-xs); color: var(--text-secondary); font-weight: 500; }
 .plugin-field.f-code { width: 150px; }
 .plugin-field.f-name { width: 140px; }
 .plugin-field.f-endpoint { flex: 1; min-width: 240px; }
 .plugin-field.f-allow { width: 200px; }
 .plugin-field.action { padding-bottom: 1px; }
 .plugin-field.action .btn-sm { height: 32px; }
-.plugin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.plugin-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .plugin-table th, .plugin-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border-base); }
 .plugin-table th { font-weight: 600; color: var(--text-secondary); }
 .td-code { font-family: monospace; }
-.td-endpoint { font-size: 12px; color: var(--text-tertiary); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.plugin-status { padding: 2px 8px; border-radius: var(--radius-semilg); font-size: 12px; font-weight: 600; }
+.td-endpoint { font-size: var(--text-xs); color: var(--text-tertiary); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plugin-status { padding: 2px 8px; border-radius: var(--radius-semilg); font-size: var(--text-xs); font-weight: 600; }
 
-.ep-placeholder { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: var(--radius-semilg); font-size: 12px; font-weight: 600; background: rgba(var(--warning-rgb), 0.15); color: var(--warning); cursor: help; }
+.ep-placeholder { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: var(--radius-semilg); font-size: var(--text-xs); font-weight: 600; background: rgba(var(--warning-rgb), 0.15); color: var(--warning); cursor: help; }
 .plugin-status.on { background: rgba(var(--success-rgb), 0.15); color: var(--success); }
 .plugin-status.off { background: rgba(var(--text-400-rgb), 0.15); color: var(--text-tertiary); }
 .plugin-status.warn { background: rgba(var(--warning-rgb), 0.15); color: var(--warning); }
@@ -2123,7 +2123,7 @@ onMounted(async () => {
 .btn-sm {
   padding: 4px 12px;
   border-radius: var(--radius-sm);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
   cursor: pointer;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
@@ -2147,7 +2147,7 @@ onMounted(async () => {
   color: var(--danger-text);
 }
 .btn-sm.danger:hover { background: rgba(var(--danger-rgb), 0.15); border-color: var(--danger); }
-.plugin-empty { font-size: 13px; color: var(--text-tertiary); }
+.plugin-empty { font-size: var(--text-sm); color: var(--text-tertiary); }
 /* Skill 清单：目录扫描产物只读展示（FastGPT 风格浅底列表） */
 .skill-list {
   display: flex; flex-direction: column;
@@ -2155,7 +2155,7 @@ onMounted(async () => {
   max-height: 360px; overflow-y: auto;
 }
 .skill-item { cursor: pointer;
-.skill-item-expand-hint { margin-left: auto; font-size: 11px; color: var(--text-tertiary); flex-shrink: 0; }
+.skill-item-expand-hint { margin-left: auto; font-size: var(--text-2xs); color: var(--text-tertiary); flex-shrink: 0; }
 .skill-item-exp {
   width: 100%;
   margin: 8px 0 2px;
@@ -2165,14 +2165,14 @@ onMounted(async () => {
   border: 1px solid var(--border-color);
   color: var(--text-700);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.6;
   white-space: pre-wrap;
   word-break: break-word;
   max-height: 320px;
   overflow-y: auto;
 }
-  display: flex; align-items: baseline; gap: 12px; font-size: 13px;
+  display: flex; align-items: baseline; gap: 12px; font-size: var(--text-sm);
   padding: 9px 14px;
   border-bottom: 1px solid var(--border-low);
   transition: background 0.12s ease;
@@ -2181,30 +2181,30 @@ onMounted(async () => {
 .skill-item:hover { background: var(--bg-primary); }
 .skill-item-id {
   font-family: monospace; color: var(--accent-text); flex-shrink: 0;
-  font-size: 12px; font-weight: 600;
+  font-size: var(--text-xs); font-weight: 600;
 }
 .skill-item-name { font-weight: 500; color: var(--text-800); flex-shrink: 0; }
 .skill-item-desc {
   color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
-.skill-empty { font-size: 13px; color: var(--text-tertiary); }
+.skill-empty { font-size: var(--text-sm); color: var(--text-tertiary); }
 
 .skill-panel { display: flex; flex-direction: column; gap: 10px; }
 .skill-dir-row { display: flex; align-items: center; gap: 10px; }
-.skill-dir-label { min-width: 72px; font-size: 13px; color: var(--text-secondary); }
-.skill-meta { display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary); }
+.skill-dir-label { min-width: 72px; font-size: var(--text-sm); color: var(--text-secondary); }
+.skill-meta { display: flex; gap: 16px; font-size: var(--text-xs); color: var(--text-secondary); }
 .skill-readable { padding: 1px 8px; border-radius: var(--radius-semilg); font-weight: 600; }
 .skill-readable.on { background: rgba(var(--success-rgb), 0.15); color: var(--success); }
 .skill-readable.off { background: rgba(var(--danger-rgb), 0.15); color: var(--danger-text); }
-.skill-hint { font-size: 12px; color: var(--text-tertiary); }
+.skill-hint { font-size: var(--text-xs); color: var(--text-tertiary); }
 
-.td-allow { font-size: 12px; color: var(--text-secondary); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-allow { font-size: var(--text-xs); color: var(--text-secondary); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ==================== 长期记忆管理（V2.11.0 R4 T4.4 前端） ==================== */
 .memory-panel { display: flex; flex-direction: column; gap: 10px; }
 .memory-toolbar { display: flex; align-items: center; gap: 12px; }
-.memory-hint { font-size: 12px; color: var(--text-tertiary); }
+.memory-hint { font-size: var(--text-xs); color: var(--text-tertiary); }
 
 .memory-add-card {
   display: flex;
@@ -2224,7 +2224,7 @@ onMounted(async () => {
 }
 
 .memory-add-content label {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
 }
 
@@ -2243,7 +2243,7 @@ onMounted(async () => {
 }
 
 .memory-category label {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
 }
 
@@ -2259,7 +2259,7 @@ onMounted(async () => {
 
 .memory-table .memory-td-time {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-500);
   white-space: nowrap;
 }
@@ -2268,7 +2268,7 @@ onMounted(async () => {
   display: inline-block;
   padding: 1px 8px;
   border-radius: var(--radius-semilg);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 

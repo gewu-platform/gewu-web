@@ -111,7 +111,7 @@ function scoreText(s) {
   &:hover { background: var(--surface-hover); color: var(--accent-text); }
   .rail-text {
     writing-mode: vertical-rl;
-    font-size: 12px;
+    font-size: var(--text-xs);
     letter-spacing: 0.12em;
     white-space: nowrap;
     overflow: hidden;
@@ -191,7 +191,7 @@ function scoreText(s) {
 
 .src-verify {
   margin-left: auto;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--warning-6, #ad6800);
   background: var(--warning-1, #fffbe6);
   border: 1px solid var(--warning-3, #ffe58f);
@@ -208,7 +208,7 @@ function scoreText(s) {
 .src-score {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--accent-text);
   background: var(--bg-secondary);
   border: 1px solid var(--accent-a3);
@@ -219,7 +219,7 @@ function scoreText(s) {
 
 .src-quote {
   margin-top: 8px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-600);
   border-left: 2px solid var(--border-high);
   padding-left: 10px;
@@ -228,7 +228,7 @@ function scoreText(s) {
 
 .src-meta {
   margin-top: 9px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-500);
   display: flex;
   gap: 10px;

@@ -107,7 +107,7 @@ onMounted(() => {
 .page-header {
   margin-bottom: 24px;
   h2 { font-size: 22px; margin-bottom: 6px; }
-  p { color: var(--text-secondary); font-size: 14px; }
+  p { color: var(--text-secondary); font-size: var(--text-base); }
 }
 
 .current-model {
@@ -116,15 +116,15 @@ onMounted(() => {
   border-radius: var(--radius-lg);
   padding: 20px;
   margin-bottom: 24px;
-  .label { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+  .label { font-size: var(--text-xs); color: var(--text-secondary); margin-bottom: 8px; }
   .value { display: flex; align-items: center; gap: 12px; }
   .model-id {
     font-family: monospace;
-    font-size: 18px;
+    font-size: var(--text-lg);
     font-weight: 600;
     color: var(--accent-text);
   }
-  .model-name { font-size: 14px; color: var(--text-secondary); }
+  .model-name { font-size: var(--text-base); color: var(--text-secondary); }
 }
 
 .model-list {
@@ -161,7 +161,7 @@ onMounted(() => {
   background: var(--accent);
   color: var(--paper, #FFFFFF);
   border-radius: var(--radius-xs);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
 }
 
@@ -177,19 +177,19 @@ onMounted(() => {
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xs);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--text-secondary);
   text-transform: uppercase;
 }
 
 .model-name {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
   font-family: monospace;
 }
 
 .model-description {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
 }
 
@@ -205,7 +205,7 @@ onMounted(() => {
   justify-content: center;
   gap: 12px;
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: var(--text-md);
   z-index: 100;
   .spinner {
     width: 24px;

@@ -795,13 +795,13 @@ watch(activeTab, async (newTab) => {
 }
 
 .nav-title {
-  font-size: 16px;
+  font-size: var(--text-md);
   font-weight: 700;
   color: var(--text-900);
 }
 
 .nav-subtitle {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
 }
 
@@ -848,7 +848,7 @@ watch(activeTab, async (newTab) => {
 .nav-item-icon svg { width: 17px; height: 17px; }
 
 .nav-item-label {
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--text-700);
 }
 
@@ -867,7 +867,7 @@ watch(activeTab, async (newTab) => {
 }
 
 .library-nav-title {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--text-500);
   letter-spacing: 0.5px;
@@ -918,7 +918,7 @@ watch(activeTab, async (newTab) => {
 
 .library-item-name {
   flex: 1;
-  font-size: 13px;
+  font-size: var(--text-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -931,7 +931,7 @@ watch(activeTab, async (newTab) => {
   border-radius: 4px;
   background: transparent;
   color: var(--text-400, #999);
-  font-size: 14px;
+  font-size: var(--text-base);
   line-height: 1;
   cursor: pointer;
   display: flex;
@@ -993,7 +993,7 @@ watch(activeTab, async (newTab) => {
 }
 
 .section-desc {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
   margin: 2px 0 0;
 }
@@ -1018,7 +1018,7 @@ watch(activeTab, async (newTab) => {
 }
 
 .doc-table-header {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border-base);
@@ -1042,7 +1042,7 @@ watch(activeTab, async (newTab) => {
 }
 
 .doc-filename {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-900);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1050,14 +1050,14 @@ watch(activeTab, async (newTab) => {
 }
 
 .col-size, .col-chunks, .col-time {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-600);
 }
 
 .type-badge {
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   text-transform: uppercase;
   background: var(--bg-tertiary);
@@ -1072,7 +1072,7 @@ watch(activeTab, async (newTab) => {
 .status-badge {
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
 }
 
@@ -1116,7 +1116,7 @@ watch(activeTab, async (newTab) => {
 
 .empty-icon { width: 40px; height: 40px; }
 .empty-title { font-size: 15px; font-weight: 600; color: var(--text-600); margin: 0; }
-.empty-desc { font-size: 13px; margin: 0; }
+.empty-desc { font-size: var(--text-sm); margin: 0; }
 
 .empty-action-btn {
   display: flex;
@@ -1128,7 +1128,7 @@ watch(activeTab, async (newTab) => {
   border: none;
   background: var(--accent-600);
   color: var(--paper, #FFFFFF);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
 }
@@ -1162,7 +1162,7 @@ watch(activeTab, async (newTab) => {
 .upload-dropzone.dragging .upload-big-icon { color: var(--accent-text); }
 
 .upload-title { font-size: 15px; font-weight: 600; color: var(--text-700); margin: 0; }
-.upload-desc { font-size: 13px; color: var(--text-tertiary); margin: 0; }
+.upload-desc { font-size: var(--text-sm); color: var(--text-tertiary); margin: 0; }
 
 .hidden-file-input { display: none; }
 
@@ -1175,7 +1175,7 @@ watch(activeTab, async (newTab) => {
 }
 
 .upload-progress-text {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
   margin: 0;
 }
@@ -1184,7 +1184,7 @@ watch(activeTab, async (newTab) => {
 .recent-uploads { margin-top: 24px; }
 
 .recent-title {
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 600;
   color: var(--text-700);
   margin: 0 0 12px;
@@ -1215,7 +1215,7 @@ watch(activeTab, async (newTab) => {
 }
 
 .recent-name {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text-900);
   overflow: hidden;
@@ -1223,7 +1223,7 @@ watch(activeTab, async (newTab) => {
   white-space: nowrap;
 }
 
-.recent-meta { font-size: 12px; color: var(--text-tertiary); }
+.recent-meta { font-size: var(--text-xs); color: var(--text-tertiary); }
 
 /* ===== 检索 ===== */
 .search-box { margin-bottom: 20px; }
@@ -1259,7 +1259,7 @@ watch(activeTab, async (newTab) => {
   padding: 0 18px;
   height: 40px;
   border-radius: var(--radius-md);
-  font-size: 14px;
+  font-size: var(--text-base);
   cursor: pointer;
   flex-shrink: 0;
   transition: background-color 0.15s ease;
@@ -1276,10 +1276,10 @@ watch(activeTab, async (newTab) => {
   padding-left: 6px;
 }
 
-.search-option-label { font-size: 12px; color: var(--text-secondary); }
+.search-option-label { font-size: var(--text-xs); color: var(--text-secondary); }
 
 .results-summary {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-600);
   margin: 0 0 12px;
 }
@@ -1303,7 +1303,7 @@ watch(activeTab, async (newTab) => {
 }
 
 .result-rank {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
   color: var(--warning);
 }
@@ -1312,20 +1312,20 @@ watch(activeTab, async (newTab) => {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-900);
 }
 
 .result-similarity {
   margin-left: auto;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--accent-text);
 }
 
 .result-content {
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.65;
   color: var(--text-600);
   white-space: pre-wrap;
@@ -1345,7 +1345,7 @@ watch(activeTab, async (newTab) => {
 
 .search-empty-icon { width: 36px; height: 36px; }
 .search-empty-title { font-size: 15px; font-weight: 600; color: var(--text-600); margin: 0; }
-.search-empty-desc { font-size: 13px; margin: 0; }
+.search-empty-desc { font-size: var(--text-sm); margin: 0; }
 
 /* ===== 详情弹窗 ===== */
 .detail-grid { display: flex; flex-direction: column; gap: 4px; }
@@ -1360,13 +1360,13 @@ watch(activeTab, async (newTab) => {
 
 .detail-label {
   width: 90px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
   flex-shrink: 0;
 }
 
 .detail-value {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-900);
   min-width: 0;
   overflow: hidden;
@@ -1383,7 +1383,7 @@ watch(activeTab, async (newTab) => {
   border-radius: var(--radius-md);
   background: rgba(var(--danger-rgb), 0.06);
   color: var(--danger-text);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .detail-error svg { width: 16px; height: 16px; flex-shrink: 0; }

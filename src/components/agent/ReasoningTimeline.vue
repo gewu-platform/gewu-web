@@ -46,7 +46,7 @@ defineEmits(['toggle'])
   background: none;
   border: none;
   color: var(--accent-text);
-  font-size: 12px;
+  font-size: var(--text-xs);
   cursor: pointer;
   padding: 2px 0;
 }
@@ -87,14 +87,14 @@ defineEmits(['toggle'])
     color: var(--accent-text);
   }
   .step-tool {
-    font-size: 12px;
+    font-size: var(--text-xs);
     font-weight: 600;
     color: var(--text-primary);
   }
 }
 
 .step-item {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
   margin-bottom: 4px;
   line-height: 1.5;
@@ -113,7 +113,7 @@ defineEmits(['toggle'])
     background: var(--bg-secondary);
     padding: 1px 5px;
     border-radius: var(--radius-xs);
-    font-size: 11px;
+    font-size: var(--text-2xs);
     color: var(--text-primary);
   }
 }
