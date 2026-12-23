@@ -492,7 +492,9 @@ function openCreateLibrary() {
   loadEmbeddingProviders()
   Modal.confirm({
     title: t('knowledge.library.createTitle'),
-    content: h => h('div', null, [
+    // 走查修复④真因：ant-design-vue Modal.confirm 的 content 回调不传 h（React 写法误用），
+    // 参数名 h 遮蔽了导入的渲染函数 → h is not a function；改无参回调 + 顶部导入的 h
+    content: () => h('div', null, [
       h('input', {
         id: 'gewu-lib-name-input',
         placeholder: t('knowledge.library.namePlaceholder'),
