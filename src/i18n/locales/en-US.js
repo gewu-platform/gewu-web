@@ -236,6 +236,7 @@ export default {
       "loadFailed": "Load documents failed: ",
       "detailFailed": "Get document details failed: ",
       "deleted": "Document deleted",
+      "ok": "Create",
       "deleteFailed": "Delete failed: ",
       "deleteTitle": "Delete document",
       "deleteContent": "Delete \"{name}\"? Its vector index will be removed too.",

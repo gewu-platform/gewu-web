@@ -233,9 +233,10 @@ export default {
       "title": "最近上传"
     },
     "msgs": {
-      "loadFailed": "加载文档列表失败: ",
-      "detailFailed": "获取文档详情失败: ",
+      "loadFailed": "加载文档列表失败： ",
+      "detailFailed": "获取文档详情失败： ",
       "deleted": "文档已删除",
+      "ok": "创建",
       "deleteFailed": "删除失败: ",
       "deleteTitle": "删除文档",
       "deleteContent": "确定删除「{name}」吗？其向量索引将同步清除。",
