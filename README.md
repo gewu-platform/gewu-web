@@ -84,7 +84,9 @@ gewu-web/
 │   ├── api/                    # 后端 API 封装（chat/agent/knowledge/monitor/settings）
 │   ├── design/palette.js       # JS 侧令牌（模块识别色 + 图标尺寸）
 │   ├── composables/useTheme.js # 三态主题（light/dark/system）
-│   ├── components/             # AuthModal 等组件；ui/ = GButton/GEmpty 归一基础件
+│   ├── components/             # AuthModal 等组件；ui/ = GButton/GEmpty 归一基础件；
+│   │                           # settings/ = 设置 8 分区组件；chat/ = 会话侧栏等
+│   ├── views/settings/         # settings.css（设置分区共享样式表）
 │   └── views/
 │       ├── ChatView.vue        # AI 对话
 │       ├── AgentView.vue       # Agent 编排（创建向导 + 对话）
