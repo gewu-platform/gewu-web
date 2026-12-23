@@ -1,5 +1,5 @@
 <template>
-  <a-config-provider :locale="antdLocale">
+  <a-config-provider :locale="antdLocale" :theme="antdThemeConfig">
   <div class="app-root">
     <!-- 顶部导航栏 -->
     <header class="header">
@@ -101,13 +101,19 @@
           <!-- 用户信息 -->
           <div v-if="authStore.isLoggedIn" class="user-area">
             <div class="user-profile-dropdown">
-              <button class="user-trigger" @click="toggleDropdown">
+              <button
+                class="user-trigger"
+                aria-haspopup="menu"
+                :aria-expanded="showDropdown"
+                aria-label="用户菜单"
+                @click="toggleDropdown"
+              >
                 <div class="user-avatar">
                   {{ (authStore.currentUser?.nickname || authStore.currentUser?.username || 'U').charAt(0).toUpperCase() }}
                 </div>
               </button>
 
-              <div v-show="showDropdown" class="dropdown-menu" ref="dropdownRef">
+              <div v-show="showDropdown" class="dropdown-menu" ref="dropdownRef" role="menu">
                 <div class="dropdown-header">
                   <div class="user-avatar-large">
                     {{ (authStore.currentUser?.nickname || authStore.currentUser?.username || 'U').charAt(0).toUpperCase() }}
@@ -120,7 +126,7 @@
 
                 <div class="dropdown-divider"></div>
 
-                <a href="#" class="dropdown-item" @click.prevent="goToProfile">
+                <a href="#" class="dropdown-item" role="menuitem" @click.prevent="goToProfile">
                   <svg aria-hidden="true" class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                     <circle cx="12" cy="7" r="4"/>
@@ -128,7 +134,7 @@
                   <span>个人中心</span>
                 </a>
 
-                <a href="#" class="dropdown-item" @click.prevent="goToSettings">
+                <a href="#" class="dropdown-item" role="menuitem" @click.prevent="goToSettings">
                   <svg aria-hidden="true" class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="12" r="3"/>
                     <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1m6 6l-3 3m3-3l3 3m-3-3l-3-3m3 3l3-3"/>
@@ -138,7 +144,7 @@
 
                 <div class="dropdown-divider"></div>
 
-                <a href="#" class="dropdown-item logout-item" @click.prevent="authStore.logout">
+                <a href="#" class="dropdown-item logout-item" role="menuitem" @click.prevent="authStore.logout">
                   <svg aria-hidden="true" class="dropdown-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                     <polyline points="10 17 15 12 10 7"/>
@@ -191,7 +197,7 @@ import zhCN from 'ant-design-vue/es/locale/zh_CN'
 import enUS from 'ant-design-vue/es/locale/en_US'
 import { computed } from 'vue'
 import AuthModal from '@/components/AuthModal.vue'
-import { message } from 'ant-design-vue'
+import { message, theme as antdTheme } from 'ant-design-vue'
 import { useTheme } from '@/composables/useTheme'
 
 const authStore = useAuthStore()
@@ -204,7 +210,21 @@ function switchLocale(loc) {
 }
 const router = useRouter()
 // P18 暗色模式：三态主题（light/dark/system），详见 composables/useTheme.js
-const { theme, cycle: cycleTheme } = useTheme()
+const { theme, applied: appliedTheme, cycle: cycleTheme } = useTheme()
+// V2.22.1 P1：antd v4 CSS-in-JS 主题化——令牌与 :root 设计令牌同源，
+// 暗色走官方 darkAlgorithm，替代 V2.13.2 的手写 .ant-* 暗色覆盖
+const antdThemeConfig = computed(() => ({
+  algorithm: appliedTheme.value === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+  token: {
+    colorPrimary: '#3370FF',   // = --accent-600
+    colorInfo: '#3370FF',
+    colorSuccess: '#12B76A',   // = --success
+    colorWarning: '#F79009',   // = --warning
+    colorError: '#D92D20',     // = --danger
+    borderRadius: 8,           // = --radius-md
+    fontFamily: 'inherit'      // 随 body 的 --font-sans
+  }
+}))
 const backendHealth = ref(false)
 const showDropdown = ref(false)
 const dropdownRef = ref(null)
@@ -216,6 +236,14 @@ const handleClickOutside = (event) => {
 
   if (!isInsideDropdown && !isTriggerButton) {
     showDropdown.value = false;
+  }
+}
+
+// P1 a11y：Esc 关闭下拉，焦点回到触发钮
+const handleKeydown = (event) => {
+  if (event.key === 'Escape' && showDropdown.value) {
+    showDropdown.value = false;
+    document.querySelector('.user-trigger')?.focus();
   }
 }
 
@@ -272,11 +300,13 @@ onMounted(async () => {
   await checkBackend()
   setInterval(checkBackend, 30000)
   document.addEventListener('click', handleClickOutside)
+  window.addEventListener('keydown', handleKeydown)
 })
 
 onUnmounted(() => {
   window.removeEventListener('auth-expired', handleAuthExpired)
   document.removeEventListener('click', handleClickOutside)
+  window.removeEventListener('keydown', handleKeydown)
 })
 </script>
 
@@ -515,36 +545,8 @@ onUnmounted(() => {
   --shadow-7: 0 32px 64px -12px var(--overlay, rgba(0, 0, 0, 0.5)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
   --shadow-focus: 0 0 0 3px rgba(var(--accent-rgb), 0.25);
 
-  /* ---------- antd 组件暗色适配（v3 编译产物无变量，按组件覆盖） ---------- */
-  .ant-input,
-  .ant-input-number,
-  .ant-input-affix-wrapper,
-  .ant-select-selector,
-  textarea.ant-input {
-    background-color: var(--bg-secondary);
-    border-color: var(--border-base);
-    color: var(--text-800);
-  }
-  .ant-input::placeholder,
-  .ant-select-selection-placeholder { color: var(--text-400); }
-  .ant-select-arrow { color: var(--text-400); }
-  .ant-select-dropdown { background-color: var(--bg-secondary); }
-  .ant-select-item { color: var(--text-700); }
-  .ant-select-item-option-active:not(.ant-select-item-option-selected) { background: rgba(var(--accent-rgb), 0.12); }
-  .ant-select-item-option-selected { background: rgba(var(--accent-rgb), 0.2); }
-  .ant-modal-content,
-  .ant-modal-header { background-color: var(--bg-secondary); }
-  .ant-modal-title,
-  .ant-modal-close-x { color: var(--text-800); }
-  .ant-form-item-label > label { color: var(--text-600); }
-  .ant-table { background: transparent; color: var(--text-800); }
-  .ant-table-thead > tr > th { background: var(--bg-tertiary); color: var(--text-600); }
-  .ant-checkbox-inner,
-  .ant-radio-inner { background-color: var(--bg-secondary); border-color: var(--border-base); }
-  .ant-checkbox-wrapper, .ant-radio-wrapper { color: var(--text-700); }
-  .ant-btn-default { background-color: var(--bg-secondary); border-color: var(--border-base); color: var(--text-800); }
-  .ant-slider-rail { background: var(--border-base); }
-  .ant-tooltip-inner { background-color: var(--bg-secondary); color: var(--text-800); }
+  /* antd 组件暗色：V2.22.1 P1 起由 v4 darkAlgorithm（ConfigProvider theme）接管，
+     V2.13.2 的手写 .ant-* 逐组件覆盖已移除 */
 }
 /* V2.13.2 暗色 parity 根修复：html/body 此前无 color，UA 默认黑色兜底到所有未钉色容器 */
 html, body {
@@ -591,6 +593,20 @@ html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparen
   font-family: var(--font-sans);
   width: 100%;
   overflow: hidden;
+}
+
+/* ===== P1 a11y：小触控目标命中区扩展（视觉不变，伪元素扩到 ≥44px） ===== */
+.locale-btn,
+.theme-btn,
+.user-trigger {
+  position: relative;
+}
+.locale-btn::after,
+.theme-btn::after,
+.user-trigger::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
 }
 
 /* ===== 顶部导航栏 ===== */

@@ -192,9 +192,9 @@ function scoreText(s) {
 .src-verify {
   margin-left: auto;
   font-size: var(--text-xs);
-  color: var(--warning-6, #ad6800);
-  background: var(--warning-1, #fffbe6);
-  border: 1px solid var(--warning-3, #ffe58f);
+  color: var(--warning-strong);
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
   border-radius: var(--radius-sm);
   padding: 1px 7px;
   flex-shrink: 0;

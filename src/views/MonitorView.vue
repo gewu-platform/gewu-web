@@ -582,7 +582,7 @@ onMounted(async () => {
   color: var(--text-secondary);
 }
 
-.rank-1 { background: linear-gradient(135deg, #fbbf24, var(--warning)); color: var(--paper, #FFFFFF); }
+.rank-1 { background: linear-gradient(135deg, var(--warning), var(--warning-strong)); color: var(--paper, #FFFFFF); }
 .rank-2 { background: linear-gradient(135deg, var(--text-tertiary), var(--text-secondary)); color: var(--paper, #FFFFFF); }
 .rank-3 { background: linear-gradient(135deg, var(--warning), var(--warning-strong, #B45309)); color: var(--paper, #FFFFFF); }
 

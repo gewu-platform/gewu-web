@@ -39,7 +39,7 @@
               </span>
             </div>
           </div>
-          <div v-if="templates.length === 0" class="empty-hint">{{ $t('promptView.list.empty') }}</div>
+          <GEmpty v-if="templates.length === 0" :title="$t('promptView.list.empty')" />
         </div>
       </aside>
 
@@ -116,7 +116,7 @@
                     class="var-input"
                   />
                 </div>
-                <div v-if="extractedVars.length === 0" class="empty-hint">{{ $t('promptView.execute.noVars') }}</div>
+                <GEmpty v-if="extractedVars.length === 0" :title="$t('promptView.execute.noVars')" />
               </div>
 
               <GButton variant="primary" size="lg" :loading="executing" @click="doExecute">
@@ -209,6 +209,7 @@ import { getModelList } from '@/api/chat'
 import { renderMarkdown as renderMarkdownPlain } from '@/utils/markdown'
 import DocIcon from '@/components/icons/DocIcon.vue'
 import GButton from '@/components/ui/GButton.vue'
+import GEmpty from '@/components/ui/GEmpty.vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -460,7 +461,7 @@ watch(extractedVars, (vars) => {
 
 .template-item.active {
   background: linear-gradient(135deg, rgba(var(--module-indigo-rgb), 0.06), rgba(var(--module-violet-rgb), 0.06));
-  border-color: #c7d2fe;
+  border-color: var(--accent-200);
 }
 
 .template-info {
@@ -516,12 +517,7 @@ watch(extractedVars, (vars) => {
 .template-status.active { background: rgba(var(--success-rgb), 0.1); color: var(--success); }
 .template-status.inactive { background: rgba(var(--text-400-rgb), 0.15); color: var(--text-tertiary); }
 
-.empty-hint {
-  padding: 40px;
-  text-align: center;
-  color: var(--text-tertiary);
-  font-size: var(--text-base);
-}
+/* .empty-hint 已归一 → GEmpty（V2.22.1 P1） */
 
 /* ===== 右侧主区 ===== */
 .prompt-main {

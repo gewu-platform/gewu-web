@@ -412,7 +412,7 @@ const handleForgotPassword = () => {
 }
 
 .auth-input:hover {
-  border-color: #bae6fd;
+  border-color: var(--accent-200);
 }
 
 .auth-input:focus {
@@ -482,7 +482,7 @@ const handleForgotPassword = () => {
   width: 18px;
   height: 18px;
   border-radius: 5px;
-  border: 1.5px solid #d1d5db;
+  border: 1px solid var(--border-base);
   display: inline-block;
   position: relative;
   transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;

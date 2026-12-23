@@ -114,12 +114,12 @@
                   </span>
                   <span class="col col-time">{{ formatTime(doc.createTime) }}</span>
                   <span class="col col-action">
-                    <button class="action-btn view-btn" @click="viewDocument(doc)" :title="$t('knowledge.docs.viewDetail')">
+                    <button class="action-btn view-btn" @click="viewDocument(doc)" :title="$t('knowledge.docs.viewDetail')" :aria-label="$t('knowledge.docs.viewDetail')">
                       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
                       </svg>
                     </button>
-                    <button class="action-btn delete-btn" @click="confirmDelete(doc)" :title="$t('knowledge.docs.delete')">
+                    <button class="action-btn delete-btn" @click="confirmDelete(doc)" :title="$t('knowledge.docs.delete')" :aria-label="$t('knowledge.docs.delete')">
                       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                         <polyline points="3 6 5 6 21 6"/>
                         <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -434,17 +434,17 @@ function openCreateLibrary() {
       h('input', {
         id: 'gewu-lib-name-input',
         placeholder: t('knowledge.library.namePlaceholder'),
-        style: { width: '100%', padding: '6px 10px', marginTop: '8px', border: '1px solid #d9d9d9', borderRadius: '6px' }
+        style: { width: '100%', padding: '6px 10px', marginTop: '8px', border: '1px solid var(--border-base)', borderRadius: '6px' }
       }),
       h('input', {
         id: 'gewu-lib-desc-input',
         placeholder: t('knowledge.library.descPlaceholder'),
-        style: { width: '100%', padding: '6px 10px', marginTop: '8px', border: '1px solid #d9d9d9', borderRadius: '6px' }
+        style: { width: '100%', padding: '6px 10px', marginTop: '8px', border: '1px solid var(--border-base)', borderRadius: '6px' }
       }),
       // V2.15.0 R2：库级向量模型绑定（可空 = 全局默认）
       h('select', {
         id: 'gewu-lib-embedding-select',
-        style: { width: '100%', padding: '6px 10px', marginTop: '8px', border: '1px solid #d9d9d9', borderRadius: '6px' }
+        style: { width: '100%', padding: '6px 10px', marginTop: '8px', border: '1px solid var(--border-base)', borderRadius: '6px' }
       }, [
         h('option', { value: '' }, t('knowledge.library.embeddingDefault')),
         ...embeddingProviders.value.map(p => h('option', { value: String(p.id) },
@@ -948,7 +948,7 @@ watch(activeTab, async (newTab) => {
 .library-item:hover .library-delete-btn { opacity: 1; }
 
 .library-delete-btn:hover {
-  color: #e5484d;
+  color: var(--danger-text);
   background: rgba(229, 72, 77, 0.1);
 }
 
@@ -1090,6 +1090,11 @@ watch(activeTab, async (newTab) => {
   justify-content: flex-end;
 }
 
+.action-btn {
+  /* P1 a11y：命中区扩展 */
+  position: relative;
+}
+.action-btn::after { content: ''; position: absolute; inset: -6px; }
 .action-btn {
   width: 30px;
   height: 32px;

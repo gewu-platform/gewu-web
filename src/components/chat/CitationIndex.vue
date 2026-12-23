@@ -136,9 +136,9 @@ function scoreText(s) {
   margin-left: 6px;
   font-weight: 400;
   font-size: var(--text-2xs);
-  color: var(--warning-6, #ad6800);
-  background: var(--warning-1, #fffbe6);
-  border: 1px solid var(--warning-3, #ffe58f);
+  color: var(--warning-strong);
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
   border-radius: var(--radius-sm);
   padding: 0 5px;
   vertical-align: 1px;

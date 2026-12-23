@@ -77,7 +77,7 @@ const placeholder = computed(() => route.meta.placeholder || t('placeholder.deve
   display: inline-block;
   padding: 8px 20px;
   border-radius: var(--radius-semilg);
-  background: linear-gradient(135deg, var(--accent-600), #ec4899);
+  background: linear-gradient(135deg, var(--accent-600), var(--accent-800));
   color: var(--paper, #FFFFFF);
   text-decoration: none;
   font-size: var(--text-base);

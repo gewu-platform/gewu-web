@@ -7,7 +7,7 @@
   <svg aria-hidden="true" class="sessions-heading-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
   {{ $t('chat.sessions.title') }}
 </h3>
-        <button class="btn-icon" @click="handleCreateSession" :title="$t('chat.sessions.newSession')">+</button>
+        <button class="btn-icon" @click="handleCreateSession" :title="$t('chat.sessions.newSession')" :aria-label="$t('chat.sessions.newSession')">+</button>
       </div>
       <div class="session-list">
         <template v-for="group in groupedSessions" :key="group.name">
@@ -15,7 +15,7 @@
             <span class="group-caret" :class="{ collapsed: collapsedGroups.has(group.name) }">▾</span>
             <span class="group-name">{{ group.name }}</span>
             <span class="group-count">{{ group.items.length }}</span>
-            <button class="group-del" :title="$t('chat.sessions.delGroup')" @click.stop="handleDissolveGroup(group.name)">×</button>
+            <button class="group-del" :title="$t('chat.sessions.delGroup')" :aria-label="$t('chat.sessions.delGroup')" @click.stop="handleDissolveGroup(group.name)">×</button>
           </div>
           <template v-for="s in group.items" :key="s.id">
             <div
@@ -26,10 +26,10 @@
             >
               <span class="session-name"><span v-if="s.parentSessionId" class="child-tag">{{ $t('chat.sessions.childTag') }}</span>{{ sessionTitle(s) }}</span>
               <span class="session-actions">
-                <button class="btn-op" :title="$t('chat.sessions.rename')" @click.stop="openRename(s)"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
-                <button class="btn-op" :title="$t('chat.sessions.moveToGroup')" @click.stop="openMove(s)"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></button>
-                <button class="btn-op" :title="$t('chat.sessions.derive')" @click.stop="handleDerive(s)"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M12 10v6"/><path d="M9 16h6"/><path d="M12 16v5"/></svg></button>
-                <button class="btn-del" :title="$t('chat.sessions.delSession')" @click.stop="handleDeleteSession(s.id)">×</button>
+                <button class="btn-op" :title="$t('chat.sessions.rename')" :aria-label="$t('chat.sessions.rename')" @click.stop="openRename(s)"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+                <button class="btn-op" :title="$t('chat.sessions.moveToGroup')" :aria-label="$t('chat.sessions.moveToGroup')" @click.stop="openMove(s)"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></button>
+                <button class="btn-op" :title="$t('chat.sessions.derive')" :aria-label="$t('chat.sessions.derive')" @click.stop="handleDerive(s)"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M12 10v6"/><path d="M9 16h6"/><path d="M12 16v5"/></svg></button>
+                <button class="btn-del" :title="$t('chat.sessions.delSession')" :aria-label="$t('chat.sessions.delSession')" @click.stop="handleDeleteSession(s.id)">×</button>
               </span>
             </div>
           </template>
@@ -229,7 +229,7 @@
           <div v-if="pendingImages.length" class="attachment-strip">
             <div v-for="(img, idx) in pendingImages" :key="img.key" class="attachment-item">
               <img :src="img.url" :alt="img.name" class="attachment-thumb" />
-              <button class="attachment-remove" :title="$t('chat.input.remove')" @click="removePendingImage(idx)">×</button>
+              <button class="attachment-remove" :title="$t('chat.input.remove')" :aria-label="$t('chat.input.remove')" @click="removePendingImage(idx)">×</button>
             </div>
             <span class="attachment-count">{{ $t('chat.input.images', { n: pendingImages.length }) }}</span>
           </div>
@@ -277,7 +277,7 @@
         <div class="input-actions">
           <div class="actions-left">
             <div ref="ctxWidgetRef" class="ctx-widget">
-              <button class="ctx-ring-btn" :title="ctxTitle" @click="toggleCtxPanel">
+              <button class="ctx-ring-btn" :title="ctxTitle" :aria-label="ctxTitle" @click="toggleCtxPanel">
                 <svg aria-hidden="true" class="ctx-ring" width="18" height="18" viewBox="0 0 36 36">
                   <circle class="ctx-ring-bg" cx="18" cy="18" r="15.9"></circle>
                   <circle class="ctx-ring-fg" :class="ringLevel" cx="18" cy="18" r="15.9" :stroke-dasharray="ringDash"></circle>
@@ -1340,6 +1340,11 @@ async function initialize() {
 }
 
 .btn-icon {
+  /* P1 a11y：命中区扩展（伪元素，不改视觉） */
+  position: relative;
+}
+.btn-icon::after { content: ''; position: absolute; inset: -6px; }
+.btn-icon {
   width: 28px;
   height: 28px;
   border-radius: var(--radius-sm);
@@ -1527,6 +1532,12 @@ async function initialize() {
 }
 
 .ctx-ring-btn {
+  /* P1 a11y：密集行内小钮命中区扩到 ≥24px（WCAG 2.5.8 AA） */
+  position: relative;
+}
+.ctx-ring-btn::after { content: ''; position: absolute; inset: -6px; }
+
+.attachment-remove {
   background: none;
   border: none;
   padding: 0;
