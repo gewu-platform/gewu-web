@@ -1,12 +1,18 @@
 <template>
   <div class="g-empty" role="status">
     <div class="g-empty__icon" aria-hidden="true">
-      <slot name="icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
-          <path d="M13 2v7h7"/>
-        </svg>
-      </slot>
+      <Motion
+        :initial="{ scale: 0.85, opacity: 0 }"
+        :animate="{ scale: 1, opacity: 1 }"
+        :transition="{ type: 'spring', stiffness: 240, damping: 16 }"
+      >
+        <slot name="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+            <path d="M13 2v7h7"/>
+          </svg>
+        </slot>
+      </Motion>
     </div>
     <p v-if="title" class="g-empty__title">{{ title }}</p>
     <p v-if="desc" class="g-empty__desc">{{ desc }}</p>
@@ -25,6 +31,8 @@ defineProps({
   title: { type: String, default: '' },
   desc: { type: String, default: '' }
 })
+// P2 品牌向微动效：图标弹性入场（motion-v；prefers-reduced-motion 全局兑底生效）
+import { Motion } from 'motion-v'
 </script>
 
 <style scoped>

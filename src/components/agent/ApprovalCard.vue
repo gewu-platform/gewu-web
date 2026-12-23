@@ -1,5 +1,10 @@
 <template>
-  <div class="approval-box">
+  <Motion
+    class="approval-box"
+    :initial="{ opacity: 0, y: 10 }"
+    :animate="{ opacity: 1, y: 0 }"
+    :transition="{ duration: 0.3, ease: [0.2, 0, 0, 1] }"
+  >
     <div class="approval-title">{{ $t('approval.title') }}</div>
     <div class="approval-detail">
       {{ $t('approval.body') }} <b>{{ toolName }}</b>{{ $t('approval.paramsPrefix') }}<code>{{ toolInput }}</code>
@@ -10,7 +15,7 @@
     </div>
     <div v-else class="approval-readonly">{{ $t('approval.readonly') }}</div>
     <div v-if="result" class="approval-result">{{ result }}</div>
-  </div>
+  </Motion>
 </template>
 
 <script setup>
@@ -22,6 +27,7 @@
 import { computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import GButton from '@/components/ui/GButton.vue'
+import { Motion } from 'motion-v'
 
 defineProps({
   toolName: { type: String, required: true },
