@@ -1665,7 +1665,8 @@ onUnmounted(() => {
 .modal-mask {
   position: fixed;
   inset: 0;
-  background: rgba(var(--accent-rgb), 0.45);
+  /* 走查修复：此前误用品牌蓝 45% 蒙层导致整页泛蓝；改中性遮罩令牌 */
+  background: var(--overlay);
   display: flex;
   align-items: center;
   justify-content: center;

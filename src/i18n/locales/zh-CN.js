@@ -64,7 +64,7 @@ export default {
     "toLogin": "已有账号？去登录"
   },
   "model": {
-    "title": "🤖 模型管理",
+    "title": "模型管理",
     "subtitle": "查看可用模型并切换当前使用的 AI 模型",
     "currentLabel": "当前激活模型",
     "currentBadge": "当前",
@@ -72,11 +72,11 @@ export default {
     "switchFailed": "切换模型失败: "
   },
   "approval": {
-    "title": "⚠️ 工具调用需要审批",
+    "title": "工具调用需要审批",
     "body": "工具",
     "paramsPrefix": "，参数：",
-    "approve": "✅ 批准执行",
-    "reject": "❌ 拒绝",
+    "approve": "批准执行",
+    "reject": "拒绝",
     "readonly": "⏳ 审批由管理员处理，请等待管理员在 Agent 页操作"
   },
   "placeholder": {
@@ -151,6 +151,12 @@ export default {
     },
     "library": {
       "navTitle": "知识库",
+      "gridTitle": "知识库",
+      "gridSub": "选择一个知识库，进入后管理文档、检索与上传",
+      "backToGrid": "返回库列表",
+      "noDesc": "暂无描述",
+      "docUnit": "篇文档",
+      "defaultTag": "默认库",
       "create": "新建知识库",
       "createTitle": "新建知识库",
       "namePlaceholder": "库名称（必填）",
@@ -310,7 +316,7 @@ export default {
       "title": "会话",
       "newSession": "新建会话",
       "delGroup": "删除分组（会话回到默认）",
-      "childTag": "↳ 子",
+      "childTag": "子",
       "rename": "重命名",
       "moveToGroup": "移动到分组",
       "derive": "派生子会话",
@@ -334,17 +340,17 @@ export default {
       "title": "Gewu 智能对话",
       "sub": "支持同步调用、流式输出、会话记忆、角色扮演",
       "q1": "介绍一下 Gewu 的核心能力",
-      "q1Label": "🌱 Gewu 是什么？",
+      "q1Label": "Gewu 是什么？",
       "q2": "Gewu 的 Agent 工具编排和审批网关怎么用？",
-      "q2Label": "⚡ Agent 工具编排怎么用？",
+      "q2Label": "Agent 工具编排怎么用？",
       "q3": "用Java写一个工具调用的示例",
-      "q3Label": "🛠 写个 Tool Calling 示例"
+      "q3Label": "写个 Tool Calling 示例"
     },
     "msg": {
       "me": "我",
-      "ragHits": "📚 已从知识库检索 {n} 条相关内容",
-      "ragEmpty": "📚 知识库无命中",
-      "ragFailed": "📚 知识库检索失败",
+      "ragHits": "已从知识库检索 {n} 条相关内容",
+      "ragEmpty": "知识库无命中",
+      "ragFailed": "知识库检索失败",
       "attachAlt": "附图"
     },
     "input": {
@@ -364,11 +370,11 @@ export default {
       "in": "输入",
       "out": "输出",
       "smartTitle": "开启后模型可自主调用工具（计算/时间/搜索等），支持会话记忆与工具留档",
-      "smart": "🧠 智能",
+      "smart": "智能",
       "bridged": "已桥接工具：",
       "smartOn": "：工具已启用",
       "kbTitle": "开启后向已选知识文档检索",
-      "kb": "📚 知识库",
+      "kb": "知识库",
       "pickDoc": "选择文档：",
       "pickDocsCollapsed": "已选 {n}/{total} 篇文档",
       "pickDocsAll": "全部 {n} 篇",
@@ -377,7 +383,7 @@ export default {
       "pickDocsSearch": "搜索文档名…",
       "pickDocsNone": "未命中文档",
       "kbEmpty": "知识库为空，请先在「知识库」页上传文档",
-      "clearHistory": "🗑 清除会话历史",
+      "clearHistory": "清除会话历史",
       "estCost": "预估费用 ${cost}",
       "estCostLabel": "预估费用"
     },
@@ -417,11 +423,11 @@ export default {
       "streamBroken": "流式连接断开"
     },
     "approval": {
-      "approved": "✅ 已批准，继续执行中…",
-      "failPrefix": "❌ {msg}",
-      "exception": "❌ 异常：{msg}",
+      "approved": "已批准，继续执行中…",
+      "failPrefix": "{msg}",
+      "exception": "异常：{msg}",
       "userRejected": "用户拒绝",
-      "rejected": "🚫 已拒绝，继续基于拒绝结果回应"
+      "rejected": "已拒绝，继续基于拒绝结果回应"
     },
     "ctx": {
       "noSession": "上下文用量：暂无会话（发送消息后展示）",
@@ -533,11 +539,11 @@ export default {
       "title": "Agent 调试台",
       "sub": "验证 Agent 规划与工具调用。试试：",
       "q1": "计算 (128 + 56) * 3 等于多少",
-      "q1Label": "🔢 数学计算",
+      "q1Label": "数学计算",
       "q2": "现在几点了？请用工具查询",
-      "q2Label": "🕐 查时间",
+      "q2Label": "查时间",
       "q3": "帮我搜索一下今天的科技新闻",
-      "q3Label": "🔍 搜索（需审批）",
+      "q3Label": "搜索（需审批）",
       "placeholderWith": "向选中的 Agent 提问…",
       "placeholder": "向 Agent 提问，Enter 发送，Shift+Enter 换行",
       "selected": "已选 Agent: {name}",
@@ -591,7 +597,7 @@ export default {
       "pathDenylistPh": "例如：**/secret/**, /etc/**",
       "enabled": "启用",
       "cancel": "取消",
-      "repick": "← 重选模板",
+      "repick": "重选模板",
       "save": "保存"
     },
     "msgs": {
@@ -609,9 +615,9 @@ export default {
       "deleteConfirm": "确定删除 Agent「{name}」？此操作不可恢复。",
       "deleted": "已删除",
       "deleteFailed": "删除失败",
-      "reqFailed": "❌ 请求失败",
-      "approvedRunning": "✅ 已批准，Agent 继续执行中…",
-      "rejectedContinuing": "🚫 已拒绝，Agent 将基于拒绝结果继续",
+      "reqFailed": "请求失败",
+      "approvedRunning": "已批准，Agent 继续执行中…",
+      "rejectedContinuing": "已拒绝，Agent 将基于拒绝结果继续",
       "userRejected": "用户拒绝"
     },
     "labels": {

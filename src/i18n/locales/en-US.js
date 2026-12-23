@@ -64,7 +64,7 @@ export default {
     "toLogin": "Already have an account? Sign in"
   },
   "model": {
-    "title": "🤖 Model Management",
+    "title": "Model Management",
     "subtitle": "View available models and switch the active AI model",
     "currentLabel": "Active model",
     "currentBadge": "Current",
@@ -72,11 +72,11 @@ export default {
     "switchFailed": "Model switch failed: "
   },
   "approval": {
-    "title": "⚠️ Tool call requires approval",
+    "title": "Tool call requires approval",
     "body": "Tool",
     "paramsPrefix": ", args: ",
-    "approve": "✅ Approve",
-    "reject": "❌ Reject",
+    "approve": "Approve",
+    "reject": "Reject",
     "readonly": "⏳ Waiting for an admin to handle the approval on the Agent page"
   },
   "placeholder": {
@@ -151,6 +151,12 @@ export default {
     },
     "library": {
       "navTitle": "Libraries",
+      "gridTitle": "Knowledge Libraries",
+      "gridSub": "Pick a library to manage documents, retrieval and upload",
+      "backToGrid": "Back to libraries",
+      "noDesc": "No description",
+      "docUnit": "docs",
+      "defaultTag": "Default",
       "create": "New knowledge library",
       "createTitle": "New Knowledge Library",
       "namePlaceholder": "Library name (required)",
@@ -310,7 +316,7 @@ export default {
       "title": "Sessions",
       "newSession": "New session",
       "delGroup": "Delete group (sessions return to default)",
-      "childTag": "↳ child",
+      "childTag": "child",
       "rename": "Rename",
       "moveToGroup": "Move to group",
       "derive": "Derive sub-session",
@@ -334,17 +340,17 @@ export default {
       "title": "Gewu Smart Chat",
       "sub": "Sync calls, streaming output, session memory, persona roleplay",
       "q1": "Tell me about Gewu core capabilities",
-      "q1Label": "🌱 What is Gewu?",
+      "q1Label": "What is Gewu?",
       "q2": "How do agent orchestration and the approval gateway work?",
-      "q2Label": "⚡ How does agent orchestration work?",
+      "q2Label": "How does agent orchestration work?",
       "q3": "Write a tool-calling example in Java",
-      "q3Label": "🛠 Tool Calling example"
+      "q3Label": "Tool Calling example"
     },
     "msg": {
       "me": "Me",
-      "ragHits": "📚 Retrieved {n} related chunks from the knowledge base",
-      "ragEmpty": "📚 No knowledge base hits",
-      "ragFailed": "📚 Knowledge base retrieval failed",
+      "ragHits": "Retrieved {n} related chunks from the knowledge base",
+      "ragEmpty": "No knowledge base hits",
+      "ragFailed": "Knowledge base retrieval failed",
       "attachAlt": "attachment"
     },
     "input": {
@@ -364,11 +370,11 @@ export default {
       "in": "In",
       "out": "Out",
       "smartTitle": "Let the model call tools autonomously (calc/time/search etc.), with session memory and tool trails",
-      "smart": "🧠 Smart",
+      "smart": "Smart",
       "smartOn": ": tools enabled",
       "bridged": "Bridged tools: ",
       "kbTitle": "Search the selected knowledge documents",
-      "kb": "📚 Knowledge",
+      "kb": "Knowledge",
       "pickDoc": "Select documents:",
       "pickDocsCollapsed": "{n}/{total} docs selected",
       "pickDocsAll": "All {n} docs",
@@ -377,7 +383,7 @@ export default {
       "pickDocsSearch": "Search documents…",
       "pickDocsNone": "No matching docs",
       "kbEmpty": "Knowledge base is empty — upload documents on the Knowledge page first",
-      "clearHistory": "🗑 Clear session history",
+      "clearHistory": "Clear session history",
       "estCost": "Est. cost ${cost}",
       "estCostLabel": "est. cost"
     },
@@ -417,11 +423,11 @@ export default {
       "streamBroken": "Streaming connection lost"
     },
     "approval": {
-      "approved": "✅ Approved, resuming…",
-      "failPrefix": "❌ {msg}",
-      "exception": "❌ Exception: {msg}",
+      "approved": "Approved, resuming…",
+      "failPrefix": "{msg}",
+      "exception": "Exception: {msg}",
       "userRejected": "User rejected",
-      "rejected": "🚫 Rejected, responding based on the rejection"
+      "rejected": "Rejected, responding based on the rejection"
     },
     "ctx": {
       "noSession": "Context usage: no session yet (shown after sending)",
@@ -533,11 +539,11 @@ export default {
       "title": "Agent Debug Bench",
       "sub": "Verify agent planning and tool calls. Try:",
       "q1": "What is (128 + 56) * 3",
-      "q1Label": "🔢 Math",
+      "q1Label": "Math",
       "q2": "What time is it? Use a tool",
-      "q2Label": "🕐 Time",
+      "q2Label": "Time",
       "q3": "Search today's tech news",
-      "q3Label": "🔍 Search (needs approval)",
+      "q3Label": "Search (needs approval)",
       "placeholderWith": "Ask the selected agent…",
       "placeholder": "Ask the agent, Enter to send, Shift+Enter for newline",
       "selected": "Selected agent: {name}",
@@ -591,7 +597,7 @@ export default {
       "pathDenylistPh": "e.g. **/secret/**, /etc/**",
       "enabled": "Enabled",
       "cancel": "Cancel",
-      "repick": "← Re-pick template",
+      "repick": "Re-pick template",
       "save": "Save"
     },
     "msgs": {
@@ -609,9 +615,9 @@ export default {
       "deleteConfirm": "Delete agent \"{name}\"? This cannot be undone.",
       "deleted": "Deleted",
       "deleteFailed": "Delete failed",
-      "reqFailed": "❌ Request failed",
-      "approvedRunning": "✅ Approved, agent resuming…",
-      "rejectedContinuing": "🚫 Rejected, agent continues based on the rejection",
+      "reqFailed": "Request failed",
+      "approvedRunning": "Approved, agent resuming…",
+      "rejectedContinuing": "Rejected, agent continues based on the rejection",
       "userRejected": "Rejected by user"
     },
     "labels": {

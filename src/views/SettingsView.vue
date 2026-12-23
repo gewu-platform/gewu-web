@@ -75,7 +75,7 @@
           <div class="settings-content-inner">
 
             <!-- 账户设置 -->
-            <section class="settings-section" id="section-account">
+            <section v-if="activeCategory === 'section-account'" class="settings-section" id="section-account">
               <div class="section-heading">
                 <div class="section-icon tone-accent">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -153,7 +153,7 @@
             </section>
 
             <!-- 模型设置 -->
-            <section class="settings-section" id="section-model">
+            <section v-if="activeCategory === 'section-model'" class="settings-section" id="section-model">
               <div class="section-heading">
                 <div class="section-icon tone-accent">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -197,7 +197,7 @@
             </section>
 
             <!-- 数据管理 -->            <!-- 模型服务 (T3) -->
-            <section class="settings-section" id="section-providers">
+            <section v-if="activeCategory === 'section-model'" class="settings-section" id="section-providers">
               <div class="section-heading">
                 <div class="section-icon tone-accent">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -320,7 +320,7 @@
             </section>
 
             <!-- 对话设置 (T3 上下文压缩，v1.0.1 自对话侧栏迁入) -->
-            <section class="settings-section" id="section-chat">
+            <section v-if="activeCategory === 'section-chat'" class="settings-section" id="section-chat">
               <div class="section-heading">
                 <div class="section-icon tone-accent">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -361,13 +361,13 @@
                   <button class="compact-manual-btn" :disabled="compacting || !chatStore.sessionId" @click="manualCompact">
                     {{ compacting ? $t('settings.chatSettings.compacting') : $t('settings.chatSettings.compactNow') }}
                   </button>
-                  <span class="compact-manual-hint">{{ chatStore.sessionId ? $t('settings.chatSettings.currentSession', { id: chatStore.sessionId.slice(0, 8) }) : $t('settings.chatSettings.noActiveSession') }}</span>
+                  <span class="compact-manual-hint">{{ chatStore.sessionId ? $t('settings.chatSettings.currentSession', { id: currentSessionLabel }) : $t('settings.chatSettings.noActiveSession') }}</span>
                   <div v-if="compactResult" class="compact-manual-result">{{ compactResult }}</div>
                 </div>
               </div>
             </section>
 
-            <section class="settings-section" id="section-data">
+            <section v-if="activeCategory === 'section-data'" class="settings-section" id="section-data">
               <div class="section-heading">
                 <div class="section-icon tone-accent">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -412,7 +412,7 @@
             </section>
 
           <!-- 插件仓库（V2.0.0 R3） -->
-          <section class="settings-section" id="section-plugin">
+          <section v-if="activeCategory === 'section-plugin'" class="settings-section" id="section-plugin">
             <div class="section-heading">
               <div class="section-icon tone-accent">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -518,7 +518,7 @@
           </section>
 
           <!-- 公共 Skill（V2.0.0 R2 / v2.0.1 T2.3 目录可配置） -->
-          <section class="settings-section" id="section-skill">
+          <section v-if="activeCategory === 'section-skill'" class="settings-section" id="section-skill">
             <div class="section-heading">
               <div class="section-icon tone-accent">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -567,7 +567,7 @@
           </section>
 
           <!-- 长期记忆（V2.11.0 R4 T4.4）：本人记忆条目列表 + 手动新增 + 删除 -->
-          <section class="settings-section" id="section-memory">
+          <section v-if="activeCategory === 'section-memory'" class="settings-section" id="section-memory">
             <div class="section-heading">
               <div class="section-icon tone-accent">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -652,7 +652,7 @@
             </div>
           </section>
 
-            <section class="settings-section" id="section-audit">
+            <section v-if="activeCategory === 'section-audit'" class="settings-section" id="section-audit">
               <div class="section-heading">
                 <div class="section-icon tone-accent">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -798,6 +798,12 @@ const categories = computed(() => [
 const compactConf = reactive({ autoCompact: true, compactThreshold: 8000, compactKeepRecent: 20 })
 const compacting = ref(false)
 const compactResult = ref('')
+// 走查修复④：会话名显示 remark/title（原实现硬切 sessionId 前 8 位）
+const currentSessionLabel = computed(() => {
+  const sid = chatStore.sessionId
+  const s = chatStore.sessions.find(x => (x.sessionId || x.id) === sid)
+  return s?.remark || s?.title || (sid ? sid.slice(0, 8) : '')
+})
 
 async function loadCompactConf() {
   try {
@@ -1415,14 +1421,10 @@ function resetSettings() {
   })
 }
 
+// 走查修复⑤：各模块配置页独立——左侧导航切换单一分区，不再右侧长滚动
 function scrollToSection(id) {
   activeCategory.value = id
-  const el = document.getElementById(id)
-  if (el && contentRef.value) {
-    const container = contentRef.value
-    const top = el.offsetTop - container.offsetTop
-    container.scrollTo({ top, behavior: 'smooth' })
-  }
+  contentRef.value?.scrollTo({ top: 0 })
 }
 
 onMounted(async () => {

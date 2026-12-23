@@ -297,9 +297,18 @@
                   <circle class="ctx-ring-fg" :class="ringLevel" cx="18" cy="18" r="15.9" :stroke-dasharray="ringDash"></circle>
                 </svg>
               </button>
-              <select v-model="activeModelId" @change="onModelSwitch" class="model-inline" :title="$t('chat.input.switchModel')">
-                <option v-for="m in modelList" :key="m.id" :value="m.id">{{ m.description || m.modelName }}</option>
-              </select>
+              <!-- 走查修复：原生 select 弹层不可定制（暗色白条），换 a-select 走 antd v4 主题 -->
+              <a-select
+                v-model:value="activeModelId"
+                class="model-inline"
+                size="small"
+                :title="$t('chat.input.switchModel')"
+                :bordered="false"
+                :dropdown-match-select-width="false"
+                @change="onModelSwitch"
+              >
+                <a-select-option v-for="m in modelList" :key="m.id" :value="m.id">{{ m.description || m.modelName }}</a-select-option>
+              </a-select>
               <span class="online-dot" :class="{ on: backendOnline }" :title="backendOnline ? $t('chat.panel.online') : $t('chat.panel.offline')"></span>
 
               <!-- U2.1 用量详情层 -->
@@ -1547,6 +1556,12 @@ async function initialize() {
 }
 
 .ctx-ring-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
   /* P1 a11y：密集行内小钮命中区扩到 ≥24px（WCAG 2.5.8 AA） */
   position: relative;
 }
@@ -1580,17 +1595,16 @@ async function initialize() {
 
 .model-inline {
   max-width: 190px;
-  padding: 4px 6px;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--text-secondary);
   font-size: var(--text-xs);
-  cursor: pointer;
-  outline: none;
-  &:hover { background: var(--surface-hover); color: var(--text-primary); }
-  &:focus { border-color: var(--border-color); }
+  color: var(--text-secondary);
 }
+/* a-select 无边框态微调：高度与行内件对齐 */
+.model-inline :deep(.ant-select-selector) {
+  padding: 0 6px !important;
+  background: transparent !important;
+}
+.model-inline :deep(.ant-select-selection-item) { color: var(--text-secondary); }
+.model-inline:hover :deep(.ant-select-selection-item) { color: var(--text-primary); }
 
 .online-dot {
   width: 6px;

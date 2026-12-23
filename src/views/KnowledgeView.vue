@@ -1,8 +1,49 @@
 <template>
   <div class="knowledge-view">
-    <div class="knowledge-shell">
+    <!-- 走查修复②：库一级卡片视图——主次分明，先进库再管理文档/检索/上传 -->
+    <section v-if="libraryView === 'grid'" class="kb-grid-page">
+      <div class="section-heading">
+        <div class="section-icon tone-accent">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="section-title">{{ $t('knowledge.library.gridTitle') }}</h2>
+          <p class="section-desc">{{ $t('knowledge.library.gridSub') }}</p>
+        </div>
+        <GButton variant="primary" size="sm" class="grid-create-btn" @click="openCreateLibrary">+ {{ $t('knowledge.library.create') }}</GButton>
+      </div>
+      <div class="kb-card-grid">
+        <button
+          v-for="lib in libraries"
+          :key="lib.id"
+          class="kb-card"
+          @click="enterLibrary(lib.id)"
+        >
+          <div class="kb-card-icon">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <div class="kb-card-name" :title="lib.name">{{ lib.name }}</div>
+          <div class="kb-card-desc">{{ lib.description || $t('knowledge.library.noDesc') }}</div>
+          <div class="kb-card-meta">
+            <span class="kb-card-count">{{ libCounts[lib.id] ?? '—' }} {{ $t('knowledge.library.docUnit') }}</span>
+            <span v-if="lib.isDefault === 1" class="kb-card-tag">{{ $t('knowledge.library.defaultTag') }}</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <div class="knowledge-shell" v-else>
       <!-- 左侧导航 -->
       <aside class="knowledge-nav">
+        <button class="kb-back" @click="libraryView = 'grid'">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="15 18 9 12 15 6"/></svg>
+          {{ $t('knowledge.library.backToGrid') }}
+        </button>
         <div class="nav-header">
           <div class="nav-icon-wrap">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -376,7 +417,7 @@ import GButton from '@/components/ui/GButton.vue'
 import { Modal, message } from 'ant-design-vue'
 import {
   uploadDocument, getDocuments, getDocument, deleteDocument, searchKnowledge,
-  listLibraries, createLibrary, deleteLibrary, listEmbeddingProviders
+  listLibraries, createLibrary, deleteLibrary, listEmbeddingProviders, getLibraryDetail
 } from '@/api/knowledge'
 
 // 统一解包 R<T>
@@ -390,6 +431,9 @@ function unwrap(res) {
 // ===== 知识库实体（V2.14.0 R3 多库隔离） =====
 const libraries = ref([])
 const activeKbId = ref('default')
+// 走查修复②：库一级视图状态（grid=卡片列表 / detail=库内管理）+ 各库文档数
+const libraryView = ref('grid')
+const libCounts = ref({})
 
 async function loadLibraries() {
   try {
@@ -400,6 +444,7 @@ async function loadLibraries() {
     if (!libraries.value.some(l => l.id === activeKbId.value)) {
       activeKbId.value = 'default'
     }
+    loadLibCounts()
   } catch (err) {
     if (err.isAuthError) return
     console.error('[Knowledge] load libraries failed:', err)
@@ -410,6 +455,23 @@ function selectLibrary(kbId) {
   if (activeKbId.value === kbId) return
   activeKbId.value = kbId
   loadDocuments()
+}
+
+function enterLibrary(kbId) {
+  if (activeKbId.value !== kbId) selectLibrary(kbId)
+  libraryView.value = 'detail'
+}
+
+async function loadLibCounts() {
+  const out = {}
+  for (const lib of libraries.value) {
+    try {
+      const res = await getLibraryDetail(lib.id)
+      const d = res?.data ?? res
+      out[lib.id] = d?.documentCount ?? '—'
+    } catch { out[lib.id] = '—' }
+  }
+  libCounts.value = { ...out }
 }
 
 // ===== V2.15.0 R2：可选向量模型候选（建库下拉） =====
@@ -759,6 +821,122 @@ watch(activeTab, async (newTab) => {
 .knowledge-shell {
   display: flex;
   height: 100%;
+}
+
+/* ===== 走查修复②：库一级卡片视图 ===== */
+.kb-grid-page {
+  flex: 1;
+  padding: 28px 32px;
+  overflow-y: auto;
+}
+
+.grid-create-btn { margin-left: auto; }
+
+.kb-card-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.kb-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  color: var(--text-800);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+}
+
+.kb-card:hover {
+  border-color: var(--accent-500);
+  box-shadow: var(--shadow-3);
+  transform: translateY(-2px);
+}
+
+.kb-card:focus-visible {
+  outline: 2px solid var(--accent-500);
+  outline-offset: 2px;
+}
+
+.kb-card-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.kb-card-name {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text-800);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kb-card-desc {
+  font-size: var(--text-sm);
+  color: var(--text-500);
+  min-height: 2.6em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.kb-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.kb-card-count {
+  font-size: var(--text-xs);
+  color: var(--text-500);
+}
+
+.kb-card-tag {
+  font-size: var(--text-2xs);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* 库详情页返回钮 */
+.kb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 12px 12px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-500);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard);
+}
+
+.kb-back:hover {
+  color: var(--accent-text);
+  background: var(--surface-hover);
 }
 
 /* ===== 左侧导航 ===== */
