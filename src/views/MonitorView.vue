@@ -3,8 +3,8 @@
     <div class="monitor-shell">
       <div class="monitor-scroll" ref="scrollRef">
 
-        <!-- 顶部统计卡片 -->
-        <div class="stats-row">
+        <!-- 顶部统计卡片：V2.22.0 TC3——仅 ADMIN（数据源 /monitor/stats 管理员口径） -->
+        <div class="stats-row" v-if="authStore.isAdmin">
           <div class="stat-card" v-for="stat in statsCards" :key="stat.label">
             <div class="stat-icon" :style="`background: ${stat.color}15; color: ${stat.color}`">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" v-html="stat.icon" />
@@ -16,8 +16,8 @@
           </div>
         </div>
 
-        <!-- 24 小时调用分布 -->
-        <section class="monitor-section">
+        <!-- 24 小时调用分布：TC3 仅 ADMIN（数据源自 stats） -->
+        <section class="monitor-section" v-if="authStore.isAdmin">
           <div class="section-heading">
             <div class="section-icon tone-accent">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -51,8 +51,8 @@
           </div>
         </section>
 
-        <!-- 模型排行 -->
-        <section class="monitor-section">
+        <!-- 模型排行：TC3 仅 ADMIN（数据源 /monitor/models） -->
+        <section class="monitor-section" v-if="authStore.isAdmin">
           <div class="section-heading">
             <div class="section-icon tone-accent">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -218,6 +218,9 @@ import DocIcon from '@/components/icons/DocIcon.vue'
 import GButton from '@/components/ui/GButton.vue'
 import { message } from 'ant-design-vue'
 import { getMonitorStats, getCallLogs, getUsageReport } from '@/api/monitor'
+import { useAuthStore } from '@/stores/auth'
+
+const authStore = useAuthStore()
 
 const loading = ref(false)
 const stats = ref(null)
@@ -337,7 +340,12 @@ onMounted(async () => {
   loadUsageReport()
   loading.value = true
   try {
-    await Promise.all([loadStats(), loadLogs()])
+    // TC3：stats 为管理员口径，普通用户不请求（403 语义已由前端隐藏入口承担）
+    if (authStore.isAdmin) {
+      await Promise.all([loadStats(), loadLogs()])
+    } else {
+      await loadLogs()
+    }
   } finally {
     loading.value = false
   }

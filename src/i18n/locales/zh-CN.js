@@ -84,6 +84,39 @@ export default {
     "backToChat": "返回对话",
     "developing": "开发中"
   },
+  "profile": {
+    "title": "个人中心",
+    "desc": "本人用量与配额一览（只读；修改资料走 设置→账户设置）",
+    "account": {
+      "title": "账户信息",
+      "username": "用户名",
+      "nickname": "昵称",
+      "email": "邮箱",
+      "hint": "如需修改昵称/密码，请前往 设置→账户设置"
+    },
+    "usage": {
+      "title": "我的用量",
+      "todayTokens": "今日 Tokens",
+      "monthTokens": "本月 Tokens",
+      "monthCalls": "本月调用",
+      "monthCost": "本月费用"
+    },
+    "quota": {
+      "today": "当日配额",
+      "remaining": "余 {n}",
+      "disabled": "每日 Token 配额未启用（gewu.quota.enabled），展示仅统计不设上限"
+    },
+    "recent": {
+      "title": "近 30 天明细",
+      "colDate": "日期",
+      "colCalls": "调用次数",
+      "colInput": "输入 Tokens",
+      "colOutput": "输出 Tokens",
+      "colTotal": "总 Tokens",
+      "colCost": "费用",
+      "empty": "近 30 天暂无调用记录"
+    }
+  },
   "reasoning": {
     "title": "推理过程（{n} 次工具调用）"
   },

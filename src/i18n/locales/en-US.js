@@ -84,6 +84,39 @@ export default {
     "backToChat": "Back to chat",
     "developing": "Under development"
   },
+  "profile": {
+    "title": "Profile",
+    "desc": "Your own usage & quota at a glance (read-only; edit via Settings → Account)",
+    "account": {
+      "title": "Account",
+      "username": "Username",
+      "nickname": "Nickname",
+      "email": "Email",
+      "hint": "To change nickname/password, go to Settings → Account"
+    },
+    "usage": {
+      "title": "My Usage",
+      "todayTokens": "Today Tokens",
+      "monthTokens": "Month Tokens",
+      "monthCalls": "Month Calls",
+      "monthCost": "Month Cost"
+    },
+    "quota": {
+      "today": "Daily quota",
+      "remaining": "{n} left",
+      "disabled": "Daily token quota is disabled (gewu.quota.enabled) — stats shown without a cap"
+    },
+    "recent": {
+      "title": "Last 30 days",
+      "colDate": "Date",
+      "colCalls": "Calls",
+      "colInput": "Input Tokens",
+      "colOutput": "Output Tokens",
+      "colTotal": "Total Tokens",
+      "colCost": "Cost",
+      "empty": "No calls in the last 30 days"
+    }
+  },
   "reasoning": {
     "title": "Reasoning ({n} tool calls)"
   },

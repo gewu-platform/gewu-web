@@ -21,7 +21,17 @@ export const useAuthStore = defineStore('auth', () => {
   const authToken = computed(() => token.value)
   const hasError = computed(() => !!error.value)
   // P8b 权限管控：管理员（Agent 管理/审批可见性）——后端 /me 与 login 返回 admin 字段
-  const isAdmin = computed(() => !!(user.value && (user.value.admin === true || user.value.username === 'admin')))
+  // V2.22.0 TC2：权限判断统一收敛到 accessCodes（TB3 透出，ADMIN = 全部权限点）；
+  // 旧 admin 字段/用户名回退保留，兼容未升级的登录态缓存
+  const accessCodes = computed(() => (user.value && Array.isArray(user.value.accessCodes)) ? user.value.accessCodes : [])
+  const isAdmin = computed(() =>
+    accessCodes.value.length > 0 ||
+    !!(user.value && (user.value.admin === true || user.value.username === 'admin'))
+  )
+  /** TC2 单点权限判断：后端权限点 key（如 agent:definitions:manage / settings:manage） */
+  function hasPermission(code) {
+    return accessCodes.value.includes(code)
+  }
 
   // Actions
   async function login(credentials) {
@@ -199,6 +209,8 @@ export const useAuthStore = defineStore('auth', () => {
     authToken,
     hasError,
     isAdmin,
+    accessCodes,
+    hasPermission,
 
     // Actions
     login,

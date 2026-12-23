@@ -28,3 +28,10 @@ export function getModelRanking() {
 export function getUsageReport(params) {
   return api.get('/monitor/usage/report', { params })
 }
+
+/**
+ * V2.22.0 TC1：个人中心本人口径用量（按日 + 当日配额快照；服务端强制 userId=自己）
+ */
+export function getSelfUsage(days) {
+  return api.get('/monitor/usage/self', { params: { days } })
+}
