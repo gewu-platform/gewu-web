@@ -60,6 +60,12 @@
               <svg v-if="cat.id === 'section-memory'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="4"/>
               </svg>
+              <!-- 走查修复⑥：审计导航项此前无图标分支（C2.3 遗漏），补 clipboard-list -->
+              <svg v-if="cat.id === 'section-audit'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                <rect x="8" y="2" width="8" height="4" rx="1"/>
+                <path d="M9 12h6"/><path d="M9 16h6"/>
+              </svg>
             </div>
             <span class="nav-item-label">{{ cat.label }}</span>
             <svg class="nav-item-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -2168,7 +2174,42 @@ onMounted(async () => {
 .td-allow { font-size: var(--text-xs); color: var(--text-secondary); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ==================== 长期记忆管理（V2.11.0 R4 T4.4 前端） ==================== */
-.memory-panel { display: flex; flex-direction: column; gap: 10px; }
+.memory-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-base);
+  border-radius: var(--radius-lg);
+}
+
+/* 走查修复⑥：memory/audit 列表此前无基础表格样式（裸 HTML 表） */
+.memory-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.memory-table th {
+  text-align: left;
+  padding: 10px 14px;
+  background: var(--bg-tertiary);
+  color: var(--text-600);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.memory-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--border-low);
+  color: var(--text-700);
+  vertical-align: middle;
+}
+
+.memory-table tbody tr:last-child td { border-bottom: none; }
+.memory-table tbody tr:hover td { background: var(--surface-hover); }
 .memory-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 
 /* 走查修复②：审计筛选行与摘要列 */
