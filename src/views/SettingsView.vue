@@ -668,14 +668,11 @@
               </div>
 
               <div class="memory-panel">
-                <div class="memory-toolbar">
-                  <a-input v-model:value="auditFilter.actor" :placeholder="$t('settings.audit.actorPh')" style="width: 160px" size="small" allow-clear />
-                  <a-input v-model:value="auditFilter.action" :placeholder="$t('settings.audit.actionPh')" style="width: 160px" size="small" allow-clear />
-                  <a-input v-model:value="auditFilter.targetType" :placeholder="$t('settings.audit.targetPh')" style="width: 160px" size="small" allow-clear />
-                  <GButton
-      variant="secondary" size="lg"
-       @click="loadAuditLogs"
->{{ $t('settings.audit.refresh') }}</GButton>
+                <div class="memory-toolbar audit-toolbar">
+                  <a-input v-model:value="auditFilter.actor" :placeholder="$t('settings.audit.actorPh')" style="width: 220px" allow-clear />
+                  <a-input v-model:value="auditFilter.action" :placeholder="$t('settings.audit.actionPh')" style="width: 220px" allow-clear />
+                  <a-input v-model:value="auditFilter.targetType" :placeholder="$t('settings.audit.targetPh')" style="width: 220px" allow-clear />
+                  <GButton variant="primary" size="md" @click="loadAuditLogs">{{ $t('settings.audit.refresh') }}</GButton>
                 </div>
 
                 <table v-if="auditLogs.length" class="memory-table">
@@ -2172,7 +2169,19 @@ onMounted(async () => {
 
 /* ==================== 长期记忆管理（V2.11.0 R4 T4.4 前端） ==================== */
 .memory-panel { display: flex; flex-direction: column; gap: 10px; }
-.memory-toolbar { display: flex; align-items: center; gap: 12px; }
+.memory-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* 走查修复②：审计筛选行与摘要列 */
+.audit-toolbar { padding-bottom: 4px; }
+.audit-detail-cell {
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-500);
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+}
 .memory-hint { font-size: var(--text-xs); color: var(--text-tertiary); }
 
 .memory-add-card {

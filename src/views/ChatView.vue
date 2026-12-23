@@ -331,7 +331,7 @@
               <span class="toggle-track"><span class="toggle-thumb"></span></span>
               <span class="toggle-text">{{ $t('chat.panel.smart') }}{{ smartMode ? $t('chat.panel.smartOn') : '' }}</span>
             </label>
-            <label v-if="smartMode && knowledgeDocs.length" class="kb-toggle" :class="{ on: kbEnabled }" :title="$t('chat.panel.kbTitle')">
+            <label v-if="smartMode && kbLibraries.length" class="kb-toggle" :class="{ on: kbEnabled }" :title="$t('chat.panel.kbTitle')">
               <input type="checkbox" v-model="kbEnabled" />
               <span class="toggle-track"><span class="toggle-thumb"></span></span>
               <span class="toggle-text">{{ $t('chat.panel.kb') }}</span>
@@ -343,38 +343,32 @@
         </div>
 
         
-        <!-- P8b 知识库选择抽条（V2.13.1 重构：默认收起一行摘要 + 展开搜索式多选，不再平铺撑爆布局） -->
-        <div v-if="smartMode && kbEnabled && knowledgeDocs.length" class="kb-selector">
+        <!-- 走查修复①：库级选择抽条——检索以知识库为单位（后端 knowledgeBaseIds），默认全库 -->
+        <div v-if="smartMode && kbEnabled && kbLibraries.length" class="kb-selector">
           <button class="kb-summary" type="button" :aria-expanded="kbPickerOpen" @click="kbPickerOpen = !kbPickerOpen">
             <svg aria-hidden="true" class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            <span class="kb-summary-label">{{ $t('chat.panel.pickDoc') }}</span>
-            <span class="kb-summary-count" :class="{ picked: selectedDocIds.length > 0 }">
-              {{ selectedDocIds.length ? $t('chat.panel.pickDocsCollapsed', { n: selectedDocIds.length, total: knowledgeDocs.length }) : $t('chat.panel.pickDocsAll', { n: knowledgeDocs.length }) }}
+            <span class="kb-summary-label">{{ $t('chat.panel.pickKb') }}</span>
+            <span class="kb-summary-count" :class="{ picked: selectedKbIds.length > 0 }">
+              {{ selectedKbIds.length ? $t('chat.panel.pickKbPicked', { n: selectedKbIds.length, total: kbLibraries.length }) : $t('chat.panel.pickKbAll', { n: kbLibraries.length }) }}
             </span>
           </button>
           <template v-if="kbPickerOpen">
             <div class="kb-picker">
-              <input
-                v-model="kbSearch"
-                class="kb-search"
-                type="text"
-                :placeholder="$t('chat.panel.pickDocsSearch')"
-              />
-              <div class="kb-doc-list">
+              <div class="kb-lib-list">
                 <span
-                  v-for="d in kbFilteredDocs"
-                  :key="d.id"
-                  class="kb-doc"
-                  :class="{ picked: selectedDocIds.includes(d.id), done: d.status === 2 }"
-                  @click="toggleDoc(d.id)"
+                  v-for="lib in kbLibraries"
+                  :key="lib.id"
+                  class="kb-lib"
+                  :class="{ picked: selectedKbIds.includes(lib.id) }"
+                  :title="lib.description || lib.name"
+                  @click="toggleKb(lib.id)"
                 >
-                  {{ d.status === 2 ? '' : '⏳ ' }}{{ d.fileName }}
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                  {{ lib.name }}
                 </span>
-                <span v-if="!kbFilteredDocs.length" class="kb-empty">{{ $t('chat.panel.pickDocsNone') }}</span>
               </div>
             </div>
           </template>
-          <span v-if="!knowledgeDocs.length" class="kb-empty">{{ $t('chat.panel.kbEmpty') }}</span>
         </div>
       </div>
     </main>
@@ -398,6 +392,7 @@ import { getModelList, switchModel as apiSwitchModel, healthCheck, renameSession
 import { agentChatStreamSession, approveToolCall, rejectToolCall } from '@/api/agent'
 import { getDocuments } from '@/api/knowledge'
 import { getAgentTools } from '@/api/agent'
+import { listLibraries } from '@/api/knowledge'
 import ApprovalCard from '@/components/agent/ApprovalCard.vue'
 import ReasoningTimeline from '@/components/agent/ReasoningTimeline.vue'
 // T4.4 融合稿 D：run 卡 / 溯源栏 / 引证索引 / 卷首元信息
@@ -417,20 +412,33 @@ const smartTitleText = computed(() => {
   if (!bridgedTools.value.length) return base
   return base + '\n' + t('chat.panel.bridged') + bridgedTools.value.map(x => x.name).join('、')
 })
-// P8b RAG：知识库选择（智能模式开启时可用）
+// P8b RAG：知识库选择（智能模式开启时可用）——走查修复①：库级多选，默认全库
 const kbEnabled = ref(false)
+const kbLibraries = ref([])
+const selectedKbIds = ref([])
+// 文档清单仅用于溯源卡文档名解析（RunCard/EvidencePanel），不作为检索范围
 const knowledgeDocs = ref([])
 // V2.11.0 R5/T5.3：文档 id → 文件名映射（RunCard 本次绑定行文档名解析用，无造假回退 #id）
 const knowledgeDocNameMap = computed(() => Object.fromEntries(knowledgeDocs.value.map(d => [String(d.id), d.fileName])))
-const selectedDocIds = ref([])
-// V2.13.1：KB 选择器收起/展开与搜索过滤（默认收起一行摘要，不再平铺撑爆对话框）
+// V2.13.1：KB 选择器收起/展开
 const kbPickerOpen = ref(false)
-const kbSearch = ref('')
-const kbFilteredDocs = computed(() => {
-  const kw = kbSearch.value.trim().toLowerCase()
-  if (!kw) return knowledgeDocs.value
-  return knowledgeDocs.value.filter(d => (d.fileName || '').toLowerCase().includes(kw))
-})
+
+async function loadKbLibraries() {
+  try {
+    const res = await listLibraries()
+    const data = res?.data ?? res
+    kbLibraries.value = Array.isArray(data) ? data : []
+    // 默认全库：后端 knowledgeBaseIds 为空数组时不注入检索，故开关开启即显式传全量
+    selectedKbIds.value = kbLibraries.value.map(l => l.id)
+    loadKnowledgeDocs()
+  } catch (e) { console.warn('[ChatView] 知识库列表加载失败:', e) }
+}
+
+function toggleKb(id) {
+  const i = selectedKbIds.value.indexOf(id)
+  if (i >= 0) selectedKbIds.value.splice(i, 1)
+  else selectedKbIds.value.push(id)
+}
 
 async function loadKnowledgeDocs() {
   try {
@@ -441,14 +449,8 @@ async function loadKnowledgeDocs() {
   } catch (e) { console.warn('[ChatView] 知识文档列表加载失败:', e) }
 }
 
-function toggleDoc(id) {
-  const i = selectedDocIds.value.indexOf(id)
-  if (i >= 0) selectedDocIds.value.splice(i, 1)
-  else selectedDocIds.value.push(id)
-}
-
-// 智能模式开启时加载文档列表（重开时重置搜索，保留已选）
-watch(smartMode, (v) => { if (v) { kbSearch.value = ''; loadKnowledgeDocs(); loadBridgedTools() } })
+// 智能模式开启时加载库列表（默认全库选中）与已桥接工具
+watch(smartMode, (v) => { if (v) { loadKbLibraries(); loadBridgedTools() } })
 
 /** P16：拉取已桥接工具清单（/api/agent/tools，需登录） */
 async function loadBridgedTools() {
@@ -597,7 +599,7 @@ const stripSessionName = computed(() => {
 const stripModel = computed(() => chatStore.currentModel || activeModelId.value || t('chat.fusion.strip.na'))
 const stripRetrieval = computed(() => {
   if (!kbEnabled.value) return t('chat.fusion.strip.kbOff')
-  const n = selectedDocIds.value.length || knowledgeDocs.value.length
+  const n = selectedKbIds.value.length || kbLibraries.value.length
   return t('chat.fusion.strip.kbOn', { n })
 })
 const { locale } = useI18n()
@@ -1139,9 +1141,9 @@ async function sendSmartMessage(text) {
   try {
     await agentChatStreamSession(
       { sessionId: chatStore.sessionId, message: text,
-        // V2.9.1 语义修复：知识库开启即检索——未勾选文档 = 全库（全部文档），勾选 = 限定范围（选择器是过滤器不是开关）
-        knowledgeDocumentIds: (smartMode.value && kbEnabled.value)
-          ? (selectedDocIds.value.length ? selectedDocIds.value : knowledgeDocs.value.map(d => d.id))
+        // 走查修复①：检索以知识库为单位（后端 V2.14.0 knowledgeBaseIds）；未选库 = 不传（开关关）
+        knowledgeBaseIds: (smartMode.value && kbEnabled.value && selectedKbIds.value.length)
+          ? selectedKbIds.value
           : undefined },
       {
         onIteration: (e) => { aiMsg.toolIterationCount = e.iteration || 0; scrollToBottom() },
@@ -2247,6 +2249,40 @@ async function initialize() {
     max-height: 168px;
     overflow-y: auto;
     padding-right: 4px;
+  }
+
+  /* 走查修复①：库级 chips（沿用文档 chip 视觉，改用品牌色区分层级） */
+  .kb-lib-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .kb-lib {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: var(--text-xs);
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    cursor: pointer;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color var(--dur-1) var(--ease-standard), background-color var(--dur-1) var(--ease-standard), border-color var(--dur-1) var(--ease-standard), box-shadow var(--dur-1) var(--ease-standard), transform var(--dur-1) var(--ease-standard);
+
+    &:hover { border-color: var(--accent-500); }
+    &.picked {
+      border-color: var(--accent-500);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
   }
 
   .kb-label { font-size: var(--text-xs); color: var(--text-secondary); }

@@ -373,9 +373,12 @@ export default {
       "smart": "智能",
       "bridged": "已桥接工具：",
       "smartOn": "：工具已启用",
-      "kbTitle": "开启后向已选知识文档检索",
+      "kbTitle": "开启后按所选知识库范围检索（默认全部库）",
       "kb": "知识库",
       "pickDoc": "选择文档：",
+      "pickKb": "检索范围（知识库）：",
+      "pickKbPicked": "已选 {n}/{total} 个库（清空 = 不检索）",
+      "pickKbAll": "全部 {n} 个库",
       "pickDocsCollapsed": "已选 {n}/{total} 篇文档",
       "pickDocsAll": "全部 {n} 篇",
       "pickDocsExpand": "展开选择",
@@ -441,7 +444,7 @@ export default {
         "na": "—",
         "model": "模型",
         "retrieval": "检索",
-        "kbOn": "开 · 已选 {n} 篇",
+        "kbOn": "开 · {n} 个知识库",
         "kbOff": "关"
       },
       "run": {

@@ -373,9 +373,12 @@ export default {
       "smart": "Smart",
       "smartOn": ": tools enabled",
       "bridged": "Bridged tools: ",
-      "kbTitle": "Search the selected knowledge documents",
+      "kbTitle": "Retrieve within selected libraries (all libraries by default)",
       "kb": "Knowledge",
       "pickDoc": "Select documents:",
+      "pickKb": "Retrieval scope (libraries):",
+      "pickKbPicked": "{n}/{total} libraries picked (none = no retrieval)",
+      "pickKbAll": "All {n} libraries",
       "pickDocsCollapsed": "{n}/{total} docs selected",
       "pickDocsAll": "All {n} docs",
       "pickDocsExpand": "Expand",
@@ -441,7 +444,7 @@ export default {
         "na": "—",
         "model": "Model",
         "retrieval": "Retrieval",
-        "kbOn": "On · {n} docs selected",
+        "kbOn": "On · {n} libraries",
         "kbOff": "Off"
       },
       "run": {

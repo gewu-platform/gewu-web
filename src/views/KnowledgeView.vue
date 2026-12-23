@@ -409,7 +409,7 @@
 <script setup>
 
 const { t } = useI18n()
-import { ref, computed, onMounted, watch, onUnmounted } from 'vue'
+import { ref, computed, h, onMounted, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MODULE_COLORS } from '@/design/palette'
 import DocIcon from '@/components/icons/DocIcon.vue'
@@ -835,16 +835,16 @@ watch(activeTab, async (newTab) => {
 .kb-card-grid {
   margin-top: 20px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
 }
 
 .kb-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  padding: 18px;
+  gap: 8px;
+  padding: 22px 24px;
   border: 1px solid var(--border-base);
   border-radius: var(--radius-lg);
   background: var(--bg-secondary);
@@ -891,11 +891,9 @@ watch(activeTab, async (newTab) => {
 .kb-card-desc {
   font-size: var(--text-sm);
   color: var(--text-500);
-  min-height: 2.6em;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  line-height: 1.6;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .kb-card-meta {
