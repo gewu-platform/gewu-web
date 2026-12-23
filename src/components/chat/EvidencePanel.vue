@@ -128,7 +128,7 @@ function scoreText(s) {
 }
 
 .panel-title {
-  font-size: 15px;
+  font-size: var(--text-base);
   font-weight: 700;
   color: var(--text-900);
   display: flex;

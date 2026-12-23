@@ -151,7 +151,7 @@ onMounted(() => {
   margin-bottom: 8px;
   .model-id {
     font-family: monospace;
-    font-size: 15px;
+    font-size: var(--text-base);
     font-weight: 600;
   }
 }

@@ -718,7 +718,7 @@ watch(extractedVars, (vars) => {
 }
 
 .result-title {
-  font-size: 15px;
+  font-size: var(--text-base);
   font-weight: 700;
   color: var(--text-800);
   margin: 0;

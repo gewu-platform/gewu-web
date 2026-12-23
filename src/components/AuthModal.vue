@@ -525,7 +525,7 @@ const handleForgotPassword = () => {
   border: none;
   background: var(--accent);
   color: var(--paper, #FFFFFF);
-  font-size: 15px;
+  font-size: var(--text-base);
   font-weight: 600;
   cursor: pointer;
   transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;

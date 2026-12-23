@@ -925,7 +925,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparen
 .user-name {
   font-weight: 600;
   color: var(--text-800);
-  font-size: 15px;
+  font-size: var(--text-base);
   margin-bottom: 2px;
 }
 

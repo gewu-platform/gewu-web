@@ -1061,7 +1061,7 @@ watch(activeTab, async (newTab) => {
   border-radius: 6px;
   background: transparent;
   color: var(--text-500);
-  font-size: 15px;
+  font-size: var(--text-base);
   line-height: 1;
   cursor: pointer;
   display: flex;
@@ -1301,7 +1301,7 @@ watch(activeTab, async (newTab) => {
 }
 
 .empty-icon { width: 40px; height: 40px; }
-.empty-title { font-size: 15px; font-weight: 600; color: var(--text-600); margin: 0; }
+.empty-title { font-size: var(--text-base); font-weight: 600; color: var(--text-600); margin: 0; }
 .empty-desc { font-size: var(--text-sm); margin: 0; }
 
 /* ===== 上传区 ===== */
@@ -1330,7 +1330,7 @@ watch(activeTab, async (newTab) => {
 
 .upload-dropzone.dragging .upload-big-icon { color: var(--accent-text); }
 
-.upload-title { font-size: 15px; font-weight: 600; color: var(--text-700); margin: 0; }
+.upload-title { font-size: var(--text-base); font-weight: 600; color: var(--text-700); margin: 0; }
 .upload-desc { font-size: var(--text-sm); color: var(--text-tertiary); margin: 0; }
 
 .hidden-file-input { display: none; }
@@ -1498,7 +1498,7 @@ watch(activeTab, async (newTab) => {
 }
 
 .search-empty-icon { width: 36px; height: 36px; }
-.search-empty-title { font-size: 15px; font-weight: 600; color: var(--text-600); margin: 0; }
+.search-empty-title { font-size: var(--text-base); font-weight: 600; color: var(--text-600); margin: 0; }
 .search-empty-desc { font-size: var(--text-sm); margin: 0; }
 
 /* ===== 详情弹窗 ===== */

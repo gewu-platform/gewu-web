@@ -1207,7 +1207,7 @@ onUnmounted(() => {
 
 .debug-console .panel-title {
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--text-base);
   color: var(--text-primary);
 }
 

@@ -264,7 +264,7 @@ function handleDeleteSession(id) {
   justify-content: space-between;
   padding: 16px;
   border-bottom: 1px solid var(--border-color);
-  h3 { font-size: 15px; font-weight: 600; color: var(--text-800); display: flex; align-items: center; gap: 6px; }
+  h3 { font-size: var(--text-base); font-weight: 600; color: var(--text-800); display: flex; align-items: center; gap: 6px; }
   .sessions-heading-icon { width: 16px; height: 16px; flex-shrink: 0; color: var(--accent-text); }
 }
 
