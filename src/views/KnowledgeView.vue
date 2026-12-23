@@ -133,12 +133,12 @@
                   <DocIcon class="empty-icon" :stroke-width="1.5" variant="single-line" />
                   <p class="empty-title">{{ $t('knowledge.docs.empty') }}</p>
                   <p class="empty-desc">{{ $t('knowledge.docs.emptyDesc') }}</p>
-                  <button class="empty-action-btn" @click="activeTab = 'tab-upload'">
+                  <GButton variant="primary" size="sm" @click="activeTab = 'tab-upload'">
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
                       <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                     </svg>
                     {{ $t('knowledge.docs.uploadBtn') }}
-                  </button>
+                  </GButton>
                 </div>
               </div>
             </a-spin>
@@ -246,13 +246,15 @@
                   @pressEnter="doSearch"
                   :disabled="searching"
                 />
-                <button
-                  class="search-btn"
+                <GButton
+                  variant="primary"
+                  size="lg"
+                  :loading="searching"
                   @click="doSearch"
-                  :disabled="!searchQuery.trim() || searching"
+                  :disabled="!searchQuery.trim()"
                 >
                   {{ $t('knowledge.search.btn') }}
-                </button>
+                </GButton>
               </div>
 
               <div class="search-options">
@@ -370,6 +372,7 @@ import { ref, computed, onMounted, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MODULE_COLORS } from '@/design/palette'
 import DocIcon from '@/components/icons/DocIcon.vue'
+import GButton from '@/components/ui/GButton.vue'
 import { Modal, message } from 'ant-design-vue'
 import {
   uploadDocument, getDocuments, getDocument, deleteDocument, searchKnowledge,
@@ -1118,23 +1121,6 @@ watch(activeTab, async (newTab) => {
 .empty-title { font-size: 15px; font-weight: 600; color: var(--text-600); margin: 0; }
 .empty-desc { font-size: var(--text-sm); margin: 0; }
 
-.empty-action-btn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-  padding: 8px 18px;
-  border-radius: var(--radius-md);
-  border: none;
-  background: var(--accent-600);
-  color: var(--paper, #FFFFFF);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.empty-action-btn:hover { background: var(--accent-700); }
-
 /* ===== 上传区 ===== */
 .upload-dropzone {
   border: 2px dashed var(--border-strong, #CBD5E1);
@@ -1252,21 +1238,6 @@ watch(activeTab, async (newTab) => {
   background: transparent;
 }
 
-.search-btn {
-  background: var(--accent-600);
-  border: none;
-  color: var(--paper);
-  padding: 0 18px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  font-size: var(--text-base);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 0.15s ease;
-}
-
-.search-btn:hover { background: var(--accent-700); }
-.search-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .search-options {
   display: flex;

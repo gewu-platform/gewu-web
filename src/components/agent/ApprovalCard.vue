@@ -5,8 +5,8 @@
       {{ $t('approval.body') }} <b>{{ toolName }}</b>{{ $t('approval.paramsPrefix') }}<code>{{ toolInput }}</code>
     </div>
     <div v-if="isAdmin" class="approval-actions">
-      <button class="btn-approve" :disabled="done" @click="$emit('approve')">{{ $t('approval.approve') }}</button>
-      <button class="btn-reject" :disabled="done" @click="$emit('reject')">{{ $t('approval.reject') }}</button>
+      <GButton variant="success" size="sm" :disabled="done" @click="$emit('approve')">{{ $t('approval.approve') }}</GButton>
+      <GButton variant="danger" size="sm" :disabled="done" @click="$emit('reject')">{{ $t('approval.reject') }}</GButton>
     </div>
     <div v-else class="approval-readonly">{{ $t('approval.readonly') }}</div>
     <div v-if="result" class="approval-result">{{ result }}</div>
@@ -21,6 +21,7 @@
  */
 import { computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
+import GButton from '@/components/ui/GButton.vue'
 
 defineProps({
   toolName: { type: String, required: true },
@@ -58,18 +59,6 @@ const isAdmin = computed(() => authStore.isAdmin)
     display: flex;
     gap: 8px;
     margin-top: 8px;
-
-    button {
-      padding: 5px 12px;
-      border-radius: var(--radius-md);
-      border: none;
-      font-size: var(--text-xs);
-      cursor: pointer;
-
-      &:disabled { opacity: 0.5; cursor: not-allowed; }
-    }
-    .btn-approve { background: var(--success); color: var(--paper, #FFFFFF); }
-    .btn-reject { background: rgba(var(--danger-rgb), 0.9); color: var(--paper, #FFFFFF); }
   }
   .approval-result {
     margin-top: 8px;

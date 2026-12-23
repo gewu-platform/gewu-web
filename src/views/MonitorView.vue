@@ -197,9 +197,9 @@
 
           <!-- 分页 -->
           <div class="pagination-bar">
-            <button class="page-btn" :disabled="query.page <= 1" @click="query.page--; loadLogs()">{{ $t('monitor.logs.prev') }}</button>
+            <GButton variant="secondary" size="sm" :disabled="query.page <= 1" @click="query.page--; loadLogs()">{{ $t('monitor.logs.prev') }}</GButton>
             <span class="page-info">{{ $t('monitor.logs.pageInfo', { p: query.page, m: totalPages, t: total }) }}</span>
-            <button class="page-btn" :disabled="query.page >= totalPages" @click="query.page++; loadLogs()">{{ $t('monitor.logs.next') }}</button>
+            <GButton variant="secondary" size="sm" :disabled="query.page >= totalPages" @click="query.page++; loadLogs()">{{ $t('monitor.logs.next') }}</GButton>
           </div>
         </section>
 
@@ -215,6 +215,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MODULE_COLORS } from '@/design/palette'
 import DocIcon from '@/components/icons/DocIcon.vue'
+import GButton from '@/components/ui/GButton.vue'
 import { message } from 'ant-design-vue'
 import { getMonitorStats, getCallLogs, getUsageReport } from '@/api/monitor'
 
@@ -671,21 +672,6 @@ onMounted(async () => {
 .page-info {
   font-size: var(--text-xs);
   color: var(--text-tertiary);
-}
-
-.page-btn {
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid var(--border-base);
-  border-radius: var(--radius-md);
-  background: var(--bg-secondary);
-  font-size: var(--text-xs);
-  color: var(--text-700);
-  cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-
-  &:hover:not(:disabled) { border-color: rgba(var(--accent-rgb), 0.5); color: var(--accent-text); }
-  &:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 
 /* ===== 响应式 ===== */

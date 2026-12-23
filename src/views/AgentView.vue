@@ -9,7 +9,7 @@
             <span class="health-dot"></span>
             <span>{{ healthText }}</span>
           </div>
-          <button class="btn-primary" @click="openCreateModal">{{ $t('agent.console.newAgent') }}</button>
+          <GButton variant="primary" @click="openCreateModal">{{ $t('agent.console.newAgent') }}</GButton>
         </div>
       </div>
 
@@ -52,9 +52,9 @@
                 </span>
               </td>
               <td class="td-actions">
-                <button class="btn-sm" @click="toggleEnabled(agent)">{{ agent.enabled ? $t('agent.table.disable') : $t('agent.table.enable') }}</button>
-                <button class="btn-sm" @click="openEditModal(agent)">{{ $t('agent.table.edit') }}</button>
-                <button class="btn-sm danger" @click="handleDelete(agent)">{{ $t('agent.table.delete') }}</button>
+                <GButton variant="secondary" size="sm" @click="toggleEnabled(agent)">{{ agent.enabled ? $t('agent.table.disable') : $t('agent.table.enable') }}</GButton>
+                <GButton variant="secondary" size="sm" @click="openEditModal(agent)">{{ $t('agent.table.edit') }}</GButton>
+                <GButton variant="danger" size="sm" @click="handleDelete(agent)">{{ $t('agent.table.delete') }}</GButton>
               </td>
             </tr>
             <tr v-if="definitions.length === 0">
@@ -63,9 +63,9 @@
           </tbody>
         </table>
         <div class="pagination-bar">
-          <button class="page-btn" :disabled="agentPage <= 1" @click="agentPage--">{{ $t('common.prev') }}</button>
+          <GButton variant="secondary" size="sm" :disabled="agentPage <= 1" @click="agentPage--">{{ $t('common.prev') }}</GButton>
           <span class="page-info">{{ agentPage }} / {{ agentTotalPages }} · {{ definitions.length }}</span>
-          <button class="page-btn" :disabled="agentPage >= agentTotalPages" @click="agentPage++">{{ $t('common.next') }}</button>
+          <GButton variant="secondary" size="sm" :disabled="agentPage >= agentTotalPages" @click="agentPage++">{{ $t('common.next') }}</GButton>
         </div>
       </div>
 
@@ -94,9 +94,9 @@
             </tbody>
           </table>
         <div class="pagination-bar">
-          <button class="page-btn" :disabled="toolPage <= 1" @click="toolPage--">{{ $t('common.prev') }}</button>
+          <GButton variant="secondary" size="sm" :disabled="toolPage <= 1" @click="toolPage--">{{ $t('common.prev') }}</GButton>
           <span class="page-info">{{ toolPage }} / {{ toolTotalPages }} · {{ tools.length }}</span>
-          <button class="page-btn" :disabled="toolPage >= toolTotalPages" @click="toolPage++">{{ $t('common.next') }}</button>
+          <GButton variant="secondary" size="sm" :disabled="toolPage >= toolTotalPages" @click="toolPage++">{{ $t('common.next') }}</GButton>
         </div>
         </div>
 
@@ -107,8 +107,8 @@
             <div class="pending-tool">{{ req.toolName }}</div>
             <div class="pending-args"><code>{{ JSON.stringify(req.params) }}</code></div>
             <div class="pending-actions">
-              <button class="btn-sm ok" @click="approvePending(id)">{{ $t('agent.pending.approve') }}</button>
-              <button class="btn-sm danger" @click="rejectPending(id)">{{ $t('agent.pending.reject') }}</button>
+              <GButton variant="success" size="sm" @click="approvePending(id)">{{ $t('agent.pending.approve') }}</GButton>
+              <GButton variant="danger" size="sm" @click="rejectPending(id)">{{ $t('agent.pending.reject') }}</GButton>
             </div>
           </div>
         </div>
@@ -185,8 +185,8 @@
                     {{ $t('approval.body') }} <b>{{ msg.approval.toolName }}</b>{{ $t('approval.paramsPrefix') }}<code>{{ msg.approval.toolInput }}</code>
                   </div>
                   <div class="approval-actions">
-                    <button class="btn-approve" :disabled="msg.approval.done" @click="approve(msg, idx)">{{ $t('approval.approve') }}</button>
-                    <button class="btn-reject" :disabled="msg.approval.done" @click="reject(msg, idx)">{{ $t('approval.reject') }}</button>
+                    <GButton variant="success" size="sm" :disabled="msg.approval.done" @click="approve(msg, idx)">{{ $t('approval.approve') }}</GButton>
+                    <GButton variant="danger" size="sm" :disabled="msg.approval.done" @click="reject(msg, idx)">{{ $t('approval.reject') }}</GButton>
                   </div>
                   <div v-if="msg.approval.result" class="approval-result">{{ msg.approval.result }}</div>
                 </div>
@@ -356,9 +356,9 @@
           </div>
         </div>
         <div class="modal-actions">
-          <button class="btn-sm" @click="modalVisible = false">{{ $t('agent.modal.cancel') }}</button>
-          <button v-if="!editingId" class="btn-sm" @click="wizardStep = 1">{{ $t('agent.modal.repick') }}</button>
-          <button class="btn-sm ok" :disabled="!form.name" @click="submitModal">{{ $t('agent.modal.save') }}</button>
+          <GButton variant="secondary" size="sm" @click="modalVisible = false">{{ $t('agent.modal.cancel') }}</GButton>
+          <GButton v-if="!editingId" variant="secondary" size="sm" @click="wizardStep = 1">{{ $t('agent.modal.repick') }}</GButton>
+          <GButton variant="success" size="sm" :disabled="!form.name" @click="submitModal">{{ $t('agent.modal.save') }}</GButton>
         </div>
       </div>
     </div>
@@ -378,6 +378,7 @@ import {
   updateDefinition, deleteDefinition, setDefinitionEnabled, reloadDefinitions
 } from '@/api/agent'
 import { getDocuments } from '@/api/knowledge'
+import GButton from '@/components/ui/GButton.vue'
 import { listSkills, listProviders } from '@/api/settings'
 
 // ========== 管理台状态 ==========
@@ -942,18 +943,7 @@ onUnmounted(() => {
   }
 }
 
-.btn-primary {
-  padding: 7px 16px;
-  border-radius: var(--radius-md);
-  border: none;
-  background: var(--accent-600);
-  color: var(--paper, #FFFFFF);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-
-  &:hover { background: var(--accent-700); }
-}
+/* .btn-primary 已归一 → GButton（V2.22.1 P0-b） */
 
 .agents-table-wrap {
   border: 1px solid var(--border-color);
@@ -1080,19 +1070,7 @@ onUnmounted(() => {
   color: var(--text-400);
   font-family: var(--font-mono);
 }
-.page-btn {
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid var(--border-base);
-  border-radius: var(--radius-md);
-  background: var(--bg-secondary);
-  font-size: var(--text-xs);
-  color: var(--text-600);
-  cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-  font-family: inherit;
-}
-.page-btn:hover:not(:disabled) { border-color: var(--accent-300); color: var(--accent-text); }
+/* .page-btn 已归一 → GButton（V2.22.1 P0-b） */
 .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .tools-table {
   width: 100%;
@@ -1165,20 +1143,7 @@ onUnmounted(() => {
   .pending-actions { display: flex; gap: 6px; }
 }
 
-.btn-sm {
-  padding: 4px 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-color);
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  font-size: var(--text-xs);
-  cursor: pointer;
-
-  &:hover { background: var(--surface-hover); }
-  &.ok { background: var(--success); border-color: var(--success); color: var(--paper, #FFFFFF); }
-  &.danger { background: rgba(var(--danger-rgb), 0.9); border-color: transparent; color: var(--paper, #FFFFFF); }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-}
+/* .btn-sm 已归一 → GButton（V2.22.1 P0-b） */
 
 /* ===== 调试台（卡片化，与上方工具清单/待审批卡片视觉统一）===== */
 .debug-section {
@@ -1481,18 +1446,6 @@ onUnmounted(() => {
     display: flex;
     gap: 8px;
     margin-top: 8px;
-
-    button {
-      padding: 5px 12px;
-      border-radius: var(--radius-md);
-      border: none;
-      font-size: var(--text-xs);
-      cursor: pointer;
-
-      &:disabled { opacity: 0.5; cursor: not-allowed; }
-    }
-    .btn-approve { background: var(--success); color: var(--paper, #FFFFFF); }
-    .btn-reject { background: rgba(var(--danger-rgb), 0.9); color: var(--paper, #FFFFFF); }
   }
   .approval-result {
     margin-top: 8px;

@@ -93,7 +93,7 @@
               <div class="field-divider" />
 
               <div class="detail-actions">
-                <button class="detail-btn" @click="executeCurrent">{{ $t('promptView.detail.executeBtn') }}</button>
+                <GButton variant="primary" size="sm" @click="executeCurrent">{{ $t('promptView.detail.executeBtn') }}</GButton>
               </div>
             </div>
           </div>
@@ -119,12 +119,9 @@
                 <div v-if="extractedVars.length === 0" class="empty-hint">{{ $t('promptView.execute.noVars') }}</div>
               </div>
 
-              <button class="execute-btn" @click="doExecute" :disabled="executing">
-                <svg aria-hidden="true" v-if="!executing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="5 3 19 12 5 21 5 3"/>
-                </svg>
+              <GButton variant="primary" size="lg" :loading="executing" @click="doExecute">
                 {{ executing ? $t('promptView.execute.running') : $t('promptView.execute.run') }}
-              </button>
+              </GButton>
             </div>
 
             <!-- 执行结果 -->
@@ -211,6 +208,7 @@ import { getModelList } from '@/api/chat'
 // P0/sec-02：统一走净化渲染（DOMPurify），视图不得直接 marked.parse + v-html
 import { renderMarkdown as renderMarkdownPlain } from '@/utils/markdown'
 import DocIcon from '@/components/icons/DocIcon.vue'
+import GButton from '@/components/ui/GButton.vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -651,21 +649,7 @@ watch(extractedVars, (vars) => {
   justify-content: flex-end;
 }
 
-/* V2.13.2：ant button → 统一主按钮（solid accent） */
-.detail-btn {
-  padding: 5px 14px;
-  border-radius: var(--radius-md);
-  border: none;
-  background: var(--accent-600);
-  color: var(--paper);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.15s ease;
-}
-.detail-btn:hover { background: var(--accent-700); }
-.detail-btn:active { transform: translateY(1px); }
-.detail-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* V2.13.2：ant button → 统一主按钮（solid accent）——V2.22.1 P0-b 起改用 GButton */
 
 /* 执行区 */
 .execute-section {
@@ -706,36 +690,6 @@ watch(extractedVars, (vars) => {
 .var-input {
   border-radius: var(--radius-semilg) !important;
   border-color: var(--border-base) !important;
-}
-
-.execute-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 28px;
-  border-radius: var(--radius-md);
-  border: none;
-  background: var(--accent-600);
-  color: var(--paper, #FFFFFF);
-  font-size: var(--text-base);
-  font-weight: 600;
-  cursor: pointer;
-  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.execute-btn:hover:not(:disabled) {
-  background: var(--accent-700);
-  transform: translateY(-1px);
-}
-
-.execute-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.execute-btn svg {
-  width: 18px;
-  height: 18px;
 }
 
 /* 结果区 */

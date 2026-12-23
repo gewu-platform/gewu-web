@@ -23,7 +23,7 @@
             class="nav-item"
             :class="{ active: activeCategory === cat.id }"
             @click="scrollToSection(cat.id)"
-          >
+>
             <div class="nav-item-icon" :style="`background: ${cat.color}15; color: ${cat.color}`">
               <svg v-if="cat.id === 'section-account'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -137,10 +137,16 @@
                 <div class="panel-field">
                   <label class="field-label">{{ $t('settings.account.password') }}</label>
                   <a-space>
-                    <button class="btn-sm ok" @click="saveProfile" :disabled="!profileChanged || savingProfile">
+                    <GButton
+      variant="primary" size="sm"
+       @click="saveProfile" :disabled="!profileChanged || savingProfile"
+>
                       {{ $t('settings.account.saveNickname') }}
-                    </button>
-                    <button class="btn-sm" @click="showPasswordModal">{{ $t('settings.account.changePassword') }}</button>
+                    </GButton>
+                    <GButton
+      variant="secondary" size="sm"
+       @click="showPasswordModal"
+>{{ $t('settings.account.changePassword') }}</GButton>
                   </a-space>
                 </div>
               </div>
@@ -176,7 +182,7 @@
                   class="model-card"
                   :class="{ active: m.id === activeModel, switching: switching && m.id !== activeModel }"
                   @click="switchTo(m.id)"
-                >
+>
                   <div class="model-card-head">
                     <span class="model-card-id">{{ m.id }}</span>
                     <span v-if="m.id === activeModel" class="model-card-badge">{{ $t('settings.modelSection.current') }}</span>
@@ -207,7 +213,10 @@
               </div>
 
               <div class="provider-toolbar">
-                <button class="provider-btn primary" @click="openProviderForm()">{{ $t('settings.provider.newBtn') }}</button>
+                <GButton
+      variant="primary" size="sm"
+       @click="openProviderForm()"
+>{{ $t('settings.provider.newBtn') }}</GButton>
               </div>
 
               <a-spin :spinning="providersLoading">
@@ -227,10 +236,22 @@
                     </div>
                     <p v-if="p.description" class="model-card-desc">{{ p.description }}</p>
                     <div class="provider-card-actions">
-                      <button class="provider-btn small" :disabled="p.providerType === 'rerank' || testingId === p.id" :title="p.providerType === 'rerank' ? $t('settings.provider.testNotSupported') : ''" @click="testProviderConn(p)">{{ testingId === p.id ? $t('settings.provider.testing') : $t('settings.provider.testConn') }}</button>
-                      <button v-if="!p.isActive" class="provider-btn small" :disabled="actingId === p.id" @click="activateProviderRow(p)">{{ $t('settings.provider.activate') }}</button>
-                      <button class="provider-btn small" @click="openProviderForm(p)">{{ $t('settings.provider.edit') }}</button>
-                      <button class="provider-btn small danger" @click="removeProvider(p)">{{ $t('settings.provider.delete') }}</button>
+                      <GButton
+      variant="secondary" size="sm"
+       :disabled="p.providerType === 'rerank' || testingId === p.id" :title="p.providerType === 'rerank' ? $t('settings.provider.testNotSupported') : ''" @click="testProviderConn(p)"
+>{{ testingId === p.id ? $t('settings.provider.testing') : $t('settings.provider.testConn') }}</GButton>
+                      <GButton
+      variant="secondary" size="sm"
+      v-if="!p.isActive" :disabled="actingId === p.id" @click="activateProviderRow(p)"
+>{{ $t('settings.provider.activate') }}</GButton>
+                      <GButton
+      variant="secondary" size="sm"
+       @click="openProviderForm(p)"
+>{{ $t('settings.provider.edit') }}</GButton>
+                      <GButton
+      variant="danger" size="sm"
+       @click="removeProvider(p)"
+>{{ $t('settings.provider.delete') }}</GButton>
                     </div>
                   </div>
                 </div>
@@ -241,7 +262,7 @@
                 :title="providerForm.id ? $t('settings.provider.formEdit') : $t('settings.provider.formNew')"
                 :confirm-loading="providerSaving"
                 @ok="saveProviderForm"
-              >
+>
                 <a-form layout="vertical" style="margin-top: 12px">
                   <a-form-item :label="$t('settings.provider.name')" required>
                     <a-input v-model:value="providerForm.name" :disabled="!!providerForm.id" placeholder="my-chat-model" />
@@ -407,7 +428,10 @@
 
             <div class="plugin-panel">
               <div class="plugin-toolbar">
-                <button class="btn btn-secondary" @click="loadPlugins">{{ $t('settings.plugin.refresh') }}</button>
+                <GButton
+      variant="secondary" size="lg"
+       @click="loadPlugins"
+>{{ $t('settings.plugin.refresh') }}</GButton>
                 <span class="plugin-hint">{{ $t('settings.plugin.hint') }}</span>
               </div>
 
@@ -429,7 +453,10 @@
                   <a-input v-model:value="newPlugin.toolAllow" :placeholder="$t('settings.plugin.allowPh')" />
                 </div>
                 <div class="plugin-field action">
-                  <button class="btn-sm ok" @click="addPluginRow">{{ $t('settings.plugin.add') }}</button>
+                  <GButton
+      variant="primary" size="sm"
+       @click="addPluginRow"
+>{{ $t('settings.plugin.add') }}</GButton>
                 </div>
               </div>
 
@@ -466,10 +493,22 @@
                       </span>
                     </td>
                     <td class="td-actions">
-                      <button v-if="!p.installed" class="btn-sm ok" @click="installPluginRow(p)">{{ $t('settings.plugin.install') }}</button>
-                      <button v-else class="btn-sm" @click="uninstallPluginRow(p)">{{ $t('settings.plugin.uninstall') }}</button>
-                      <button v-if="p.installed && (!p.health || p.health.status !== 'connected')" class="btn-sm" @click="reconnectPluginRow(p)">{{ $t('settings.plugin.reconnect') }}</button>
-                      <button v-if="!p.builtin" class="btn-sm danger" @click="deletePluginRow(p)">{{ $t('settings.plugin.delete') }}</button>
+                      <GButton
+      variant="primary" size="sm"
+      v-if="!p.installed" @click="installPluginRow(p)"
+>{{ $t('settings.plugin.install') }}</GButton>
+                      <GButton
+      variant="secondary" size="sm"
+      v-else @click="uninstallPluginRow(p)"
+>{{ $t('settings.plugin.uninstall') }}</GButton>
+                      <GButton
+      variant="secondary" size="sm"
+      v-if="p.installed && (!p.health || p.health.status !== 'connected')" @click="reconnectPluginRow(p)"
+>{{ $t('settings.plugin.reconnect') }}</GButton>
+                      <GButton
+      variant="danger" size="sm"
+      v-if="!p.builtin" @click="deletePluginRow(p)"
+>{{ $t('settings.plugin.delete') }}</GButton>
                     </td>
                   </tr>
                 </tbody>
@@ -497,8 +536,14 @@
               <div class="skill-dir-row">
                 <label class="skill-dir-label">{{ $t('settings.skill.dir') }}</label>
                 <a-input v-model:value="skillDirInput" :placeholder="$t('settings.skill.dirPh')" style="flex: 1" />
-                <button class="btn btn-secondary" @click="applySkillDir">{{ $t('settings.skill.apply') }}</button>
-                <button class="btn btn-secondary" @click="loadSkillDir">{{ $t('settings.skill.refresh') }}</button>
+                <GButton
+      variant="secondary" size="lg"
+       @click="applySkillDir"
+>{{ $t('settings.skill.apply') }}</GButton>
+                <GButton
+      variant="secondary" size="lg"
+       @click="loadSkillDir"
+>{{ $t('settings.skill.refresh') }}</GButton>
               </div>
               <div class="skill-meta">
                 <span>{{ $t('settings.skill.current', { dir: skillDirInfo.dir || '—' }) }}</span>
@@ -537,7 +582,10 @@
 
             <div class="memory-panel">
               <div class="memory-toolbar">
-                <button class="btn btn-secondary" @click="loadMemoryEntries">{{ $t('settings.memory.refresh') }}</button>
+                <GButton
+      variant="secondary" size="lg"
+       @click="loadMemoryEntries"
+>{{ $t('settings.memory.refresh') }}</GButton>
                 <span class="memory-hint">{{ $t('settings.memory.hint') }}</span>
               </div>
 
@@ -561,9 +609,12 @@
                       <a-radio value="decision">{{ $t('settings.memory.catDecision') }}</a-radio>
                     </a-radio-group>
                   </div>
-                  <button class="btn btn-secondary memory-add-btn" :disabled="memoryAdding" @click="addMemoryEntryRow">
+                  <GButton
+      variant="secondary" size="lg" class="memory-add-btn"
+      :disabled="memoryAdding" @click="addMemoryEntryRow"
+>
                     {{ memoryAdding ? $t('settings.memory.adding') : $t('settings.memory.add') }}
-                  </button>
+                  </GButton>
                 </div>
               </div>
 
@@ -589,7 +640,10 @@
                     <td>{{ m.source ? $t(`settings.memory.source_${m.source}`) : '—' }}</td>
                     <td class="memory-td-time">{{ formatMemoryTime(m.createTime) }}</td>
                     <td class="td-actions">
-                      <button class="btn-sm danger" @click="removeMemoryEntry(m)">{{ $t('settings.memory.delete') }}</button>
+                      <GButton
+      variant="danger" size="sm"
+       @click="removeMemoryEntry(m)"
+>{{ $t('settings.memory.delete') }}</GButton>
                     </td>
                   </tr>
                 </tbody>
@@ -618,7 +672,10 @@
                   <a-input v-model:value="auditFilter.actor" :placeholder="$t('settings.audit.actorPh')" style="width: 160px" size="small" allow-clear />
                   <a-input v-model:value="auditFilter.action" :placeholder="$t('settings.audit.actionPh')" style="width: 160px" size="small" allow-clear />
                   <a-input v-model:value="auditFilter.targetType" :placeholder="$t('settings.audit.targetPh')" style="width: 160px" size="small" allow-clear />
-                  <button class="btn btn-secondary" @click="loadAuditLogs">{{ $t('settings.audit.refresh') }}</button>
+                  <GButton
+      variant="secondary" size="lg"
+       @click="loadAuditLogs"
+>{{ $t('settings.audit.refresh') }}</GButton>
                 </div>
 
                 <table v-if="auditLogs.length" class="memory-table">
@@ -656,13 +713,16 @@
           </div>
         </div>
         <div class="action-bar-fixed">
-          <button class="btn btn-secondary" @click="resetSettings">
+          <GButton
+      variant="secondary" size="lg"
+       @click="resetSettings"
+>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="1 4 1 10 7 10"/>
               <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
             </svg>
             {{ $t('settings.restore.btn') }}
-          </button>
+          </GButton>
         </div>
       </div>
     </div>
@@ -675,7 +735,7 @@
       :ok-text="$t('settings.pwd.okConfirm')"
       :cancel-text="$t('common.cancel')"
       @ok="submitPassword"
-    >
+>
       <div class="pwd-form">
         <a-form layout="vertical">
           <a-form-item :label="$t('settings.pwd.oldPwd')" required>
@@ -700,6 +760,7 @@ import { MODULE_COLORS } from '@/design/palette'
 import { useRouter } from 'vue-router'
 import { message, Modal } from 'ant-design-vue'
 import { useAuthStore } from '@/stores/auth'
+import GButton from '@/components/ui/GButton.vue'
 import { useChatStore } from '@/stores/chat'
 import { getModelList, switchModel as apiSwitchModel, getCompactSettings, saveCompactSettings, compactSession as apiCompactSession } from '@/api/chat'
 import { listProviders, createProvider, updateProvider, deleteProvider, activateProvider, testProvider as apiTestProvider } from '@/api/settings'
@@ -1538,47 +1599,7 @@ onMounted(async () => {
   margin-bottom: 12px;
 }
 
-.provider-btn {
-  border: 1px solid var(--border-high, var(--border-base));
-  background: var(--bg-secondary, #ffffff);
-  color: var(--text-primary, var(--text-800));
-  border-radius: var(--radius-md);
-  padding: 6px 14px;
-  font-size: var(--text-sm);
-  cursor: pointer;
-  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-}
-
-.provider-btn:hover:not(:disabled) {
-  border-color: var(--accent-text);
-  color: var(--accent-text);
-}
-
-.provider-btn.primary {
-  background: var(--accent, var(--accent-600));
-  border-color: var(--accent-text);
-  color: #ffffff;
-}
-
-.provider-btn.primary:hover:not(:disabled) {
-  opacity: 0.9;
-  color: #ffffff;
-}
-
-.provider-btn.small {
-  padding: 4px 10px;
-  font-size: var(--text-xs);
-}
-
-.provider-btn.danger:hover:not(:disabled) {
-  border-color: var(--danger, var(--danger));
-  color: var(--danger-text);
-}
-
-.provider-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+/* .provider-btn 已归一 → GButton（V2.22.1 P0-b） */
 
 .provider-empty {
   text-align: center;
@@ -1944,35 +1965,7 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 
-.btn {
-  padding: 12px 28px;
-  border-radius: var(--radius-md);
-  font-size: var(--text-base);
-  font-weight: 600;
-  cursor: pointer;
-  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: none;
-  font-family: inherit;
-}
-
-.btn svg {
-  width: 16px;
-  height: 16px;
-}
-
-.btn-secondary {
-  background: var(--bg-secondary);
-  color: var(--text-600);
-  border: 1.5px solid var(--border-high);
-}
-
-.btn-secondary:hover {
-  border-color: var(--accent-400);
-  color: var(--accent-text);
-}
+/* .btn/.btn-secondary 已归一 → GButton（V2.22.1 P0-b） */
 
 /* 密码表单 */
 .pwd-form {
@@ -2119,34 +2112,8 @@ onMounted(async () => {
   vertical-align: middle;
   white-space: nowrap;
 }
-.td-actions .btn-sm + .btn-sm { margin-left: 6px; }
-.btn-sm {
-  padding: 4px 12px;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  cursor: pointer;
-  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-  border: 1px solid var(--border-base);
-  background: var(--bg-secondary);
-  color: var(--text-600);
-  font-family: inherit;
-  white-space: nowrap;
-}
-.btn-sm:hover { border-color: var(--accent-text); color: var(--accent-text); }
-.btn-sm:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-sm.ok {
-  background: var(--accent-600);
-  border-color: var(--accent-text);
-  color: var(--paper);
-}
-.btn-sm.ok:hover { background: var(--accent-700); border-color: var(--accent-text); color: var(--paper); }
-.btn-sm.danger {
-  background: var(--bg-secondary);
-  border-color: #fecdd3;
-  color: var(--danger-text);
-}
-.btn-sm.danger:hover { background: rgba(var(--danger-rgb), 0.15); border-color: var(--danger); }
+.td-actions .g-btn + .g-btn { margin-left: 6px; }
+/* .btn-sm 组已归一 → GButton（V2.22.1 P0-b） */
 .plugin-empty { font-size: var(--text-sm); color: var(--text-tertiary); }
 /* Skill 清单：目录扫描产物只读展示（FastGPT 风格浅底列表） */
 .skill-list {

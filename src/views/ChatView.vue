@@ -43,8 +43,8 @@
           <div class="mini-modal-title">{{ $t('chat.rename.title') }}</div>
           <input v-model="renameValue" class="mini-input" maxlength="100" @keyup.enter="confirmRename" />
           <div class="mini-modal-actions">
-            <button class="mini-btn" @click="renameOpen = false">{{ $t('common.cancel') }}</button>
-            <button class="mini-btn primary" @click="confirmRename">{{ $t('chat.rename.save') }}</button>
+            <GButton variant="ghost" size="sm" @click="renameOpen = false">{{ $t('common.cancel') }}</GButton>
+            <GButton variant="primary" size="sm" @click="confirmRename">{{ $t('chat.rename.save') }}</GButton>
           </div>
         </div>
       </div>
@@ -64,9 +64,9 @@
           <div class="mini-modal-title" style="margin-top: 10px">{{ $t('chat.move.orNew') }}</div>
           <input v-model="newGroupName" class="mini-input" maxlength="50" :placeholder="$t('chat.move.namePh')" @keyup.enter="confirmMove(newGroupName)" />
           <div class="mini-modal-actions">
-            <button class="mini-btn" @click="confirmMove('')">{{ $t('chat.move.toDefault') }}</button>
-            <button class="mini-btn primary" :disabled="!(newGroupName || '').trim()" @click="confirmMove(newGroupName)">{{ $t('chat.move.createAndMove') }}</button>
-            <button class="mini-btn" @click="moveOpen = false">{{ $t('common.cancel') }}</button>
+            <GButton variant="ghost" size="sm" @click="confirmMove('')">{{ $t('chat.move.toDefault') }}</GButton>
+            <GButton variant="primary" size="sm" :disabled="!(newGroupName || '').trim()" @click="confirmMove(newGroupName)">{{ $t('chat.move.createAndMove') }}</GButton>
+            <GButton variant="ghost" size="sm" @click="moveOpen = false">{{ $t('common.cancel') }}</GButton>
           </div>
         </div>
       </div>
@@ -368,6 +368,7 @@ import { useI18n } from 'vue-i18n'
 import { renderMarkdown } from '@/utils/markdown'
 import { Modal, message } from 'ant-design-vue'
 import { useChatStore } from '@/stores/chat'
+import GButton from '@/components/ui/GButton.vue'
 import { useAuthStore } from '@/stores/auth'
 import { getModelList, switchModel as apiSwitchModel, healthCheck, renameSession as apiRenameSession, setSessionGroup as apiSetSessionGroup, listGroups as apiListGroups, dissolveGroup as apiDissolveGroup, getCommands, sendCommandStream, getSessionContextUsage, deriveSession as apiDeriveSession, uploadChatImage } from '@/api/chat'
 import { agentChatStreamSession, approveToolCall, rejectToolCall } from '@/api/agent'
@@ -1488,13 +1489,7 @@ async function initialize() {
   display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;
 }
 
-.mini-btn {
-  padding: 6px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color, var(--border-base));
-  background: transparent; cursor: pointer; font-size: var(--text-sm);
-  &.primary { background: var(--accent); color: var(--paper, #FFFFFF); border-color: var(--accent-text); }
-}
+/* .mini-btn 已归一 → GButton（V2.22.1 P0-b） */
 
 .group-choices {
   display: flex; flex-wrap: wrap; gap: 6px;
