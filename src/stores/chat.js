@@ -294,10 +294,12 @@ let activeAbort = null
   /**
    * 发送用户消息（SSE 流式）
    */
-  async function sendUserMessage(content, imageKeys, imageUrls) {
+  async function sendUserMessage(content, imageKeys, imageUrls, fileKeys, docNames) {
     // V2.5.0 M1.4：允许“仅图片无文字”发送（内容为空但带图时应放行）
+    // V2.22.1 P0：文档附件同理（fileKeys → 后端 buildDocumentContext 注入）
     const hasImages = Array.isArray(imageKeys) && imageKeys.length > 0
-    if (!content.trim() && !hasImages) return null
+    const hasDocs = Array.isArray(fileKeys) && fileKeys.length > 0
+    if (!content.trim() && !hasImages && !hasDocs) return null
 
     try {
       isLoading.value = true
@@ -314,6 +316,7 @@ let activeAbort = null
         role: 'user',
         content: content,
         imageUrls: hasImages ? (Array.isArray(imageUrls) && imageUrls.length ? imageUrls : imageKeys) : undefined,
+        docNames: hasDocs ? (Array.isArray(docNames) && docNames.length ? docNames : undefined) : undefined,
         timestamp: Date.now()
       })
 
@@ -335,6 +338,10 @@ let activeAbort = null
       // V2.5.0 M1.4：图片 object key 列表（后端据此从 MinIO 读出字节转 base64）
       if (hasImages) {
         requestData.imageKeys = imageKeys
+      }
+      // V2.22.1 P0：文档 object key 列表（后端解析后注入上下文）
+      if (hasDocs) {
+        requestData.fileKeys = fileKeys
       }
 
       // V2.16.0 T4：是否首条回复（本会话历史 assistant 消息 ≤1，即当前这条占位）

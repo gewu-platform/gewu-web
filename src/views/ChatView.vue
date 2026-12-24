@@ -83,6 +83,13 @@
               />
 
               <!-- V2.5.0 M1.4：消息附图（缩略图，点击可放大） -->
+              <!-- V2.22.1 P0：消息附文档 chips -->
+              <div v-if="msg.docNames && msg.docNames.length" class="message-docs">
+                <span v-for="(n, i) in msg.docNames" :key="i" class="message-doc-chip">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  {{ n }}
+                </span>
+              </div>
               <div v-if="msg.imageUrls && msg.imageUrls.length" class="message-images">
                 <a
                   v-for="(u, i) in msg.imageUrls"
@@ -176,6 +183,14 @@
             </div>
             <span class="attachment-count">{{ $t('chat.input.images', { n: pendingImages.length }) }}</span>
           </div>
+          <!-- V2.22.1 P0：待发送文档 chips（pdf/docx/txt/md） -->
+          <div v-if="pendingDocs.length" class="attachment-strip">
+            <span v-for="(d, idx) in pendingDocs" :key="d.key" class="doc-chip">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span class="doc-chip-name" :title="d.name">{{ d.name }}</span>
+              <button class="doc-chip-remove" :title="$t('chat.input.remove')" :aria-label="$t('chat.input.remove')" @click="removePendingDoc(idx)">×</button>
+            </span>
+          </div>
           <textarea
             ref="inputBoxRef"
             v-model="inputMessage"
@@ -198,7 +213,7 @@
               <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
             </svg>
           </button>
-          <input ref="fileInputRef" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="hidden-file-input" @change="onFilePicked" />
+          <input ref="fileInputRef" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.pdf,.docx,.txt,.md" multiple class="hidden-file-input" @change="onFilePicked" />
           <button
             class="send-btn"
             :disabled="(!inputMessage.trim() && !pendingImages.length) || chatStore.isLoading"
@@ -407,6 +422,9 @@ const fileInputRef = ref(null)
 const inputMessage = ref('')
 // V2.5.0 M1.4：待发送图片（{key, url, name}）与上传中标志
 const pendingImages = ref([])
+// V2.22.1 P0：文档附件（pdf/docx/txt/md）——后端 /chat/upload 按扩展名分流返回 {key,url,name}
+const pendingDocs = ref([])
+const DOC_EXTS = ['pdf', 'docx', 'txt', 'md', 'csv']
 const uploading = ref(false)
 const activeModelId = ref('')
 const modelList = ref([])
@@ -740,11 +758,14 @@ async function handlePaste(e) {
   await addFiles(files)
 }
 
-/** 逐个上传并加入待发送列表 */
+/** 逐个上传并加入待发送列表（V2.22.1 P0：图片与文档双路） */
 async function addFiles(files) {
   for (const f of files) {
     // 前端先挡一道，减少无效请求（后端仍做权威校验）
-    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(f.type)) {
+    const ext = (f.name.split('.').pop() || '').toLowerCase()
+    const isImage = (f.type || '').startsWith('image/') && ['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext)
+    const isDoc = DOC_EXTS.includes(ext)
+    if (!isImage && !isDoc) {
       message.warning(t('chat.msgs.skipNonImage', { name: f.name }))
       continue
     }
@@ -756,17 +777,27 @@ async function addFiles(files) {
     try {
       const res = await uploadChatImage(f)
       const data = res?.data ?? res
-      const url = data?.url || data?.data?.url
-      if (!url) {
-        message.error(t('chat.msgs.noUrl'))
-        continue
+      if (isImage) {
+        const url = data?.url || data?.data?.url
+        if (!url) {
+          message.error(t('chat.msgs.noUrl'))
+          continue
+        }
+        // 从预签名 URL 中提取 object key（后端存的是 key，发消息时回传 key）
+        pendingImages.value.push({
+          key: extractObjectKey(url),
+          url,
+          name: f.name
+        })
+      } else {
+        // 文档分支：后端直接返回 { key, url, name }（key 供 fileKeys 注入，name 供气泡展示）
+        const key = data?.key || data?.data?.key
+        if (!key) {
+          message.error(t('chat.msgs.noUrl'))
+          continue
+        }
+        pendingDocs.value.push({ key, url: data?.url || data?.data?.url || '', name: data?.name || f.name })
       }
-      // 从预签名 URL 中提取 object key（后端存的是 key，发消息时回传 key）
-      pendingImages.value.push({
-        key: extractObjectKey(url),
-        url,
-        name: f.name
-      })
     } catch (err) {
       if (err.isAuthError) return
       message.error(t('chat.msgs.uploadFailed') + (err.message || t('common.failed')))
@@ -779,6 +810,11 @@ async function addFiles(files) {
 /** 移除待发送图片 */
 function removePendingImage(idx) {
   pendingImages.value.splice(idx, 1)
+}
+
+/** 移除待发送文档 */
+function removePendingDoc(idx) {
+  pendingDocs.value.splice(idx, 1)
 }
 
 /** 从预签名 URL 中提取 object key（去域名、去 query） */
@@ -796,13 +832,16 @@ function extractObjectKey(url) {
 // 发送消息（SSE 流式）
 async function sendMessage() {
   const text = inputMessage.value.trim()
-  // V2.5.0 M1.4：允许仅图片无文字发送
-  if ((!text && !pendingImages.value.length) || chatStore.isLoading) return
+  // V2.5.0 M1.4：允许仅图片无文字发送；V2.22.1 P0：文档同理
+  const fileKeys = pendingDocs.value.map(d => d.key).filter(Boolean)
+  if ((!text && !pendingImages.value.length && !pendingDocs.value.length) || chatStore.isLoading) return
 
   // 取出本次要发送的图片：key 给后端、url 给气泡渲染（二者不能混用）
   const imageKeys = pendingImages.value.map(p => p.key).filter(Boolean)
   const imageUrls = pendingImages.value.map(p => p.url).filter(Boolean)
+  const docNames = pendingDocs.value.map(d => d.name)
   pendingImages.value = []
+  pendingDocs.value = []
 
   inputMessage.value = ''
 
@@ -820,6 +859,10 @@ async function sendMessage() {
 
   // P8a 方案 D：智能模式走编排层（工具循环+会话留档），普通模式走纯对话
   if (smartMode.value) {
+    // V2.22.1 P0 注记：编排层请求体暂无附件字段，附件不进智能模式上下文
+    if (imageKeys.length || fileKeys.length) {
+      message.warning(t('chat.msgs.smartIgnoreAttach'))
+    }
     try {
       await sendSmartMessage(text)
     } catch (e) {
@@ -831,7 +874,7 @@ async function sendMessage() {
   }
 
   try {
-    await chatStore.sendUserMessage(text, imageKeys, imageUrls)
+    await chatStore.sendUserMessage(text, imageKeys, imageUrls, fileKeys, docNames)
   } catch (e) {
     if (e.isAuthError) return
     console.error('[ChatView] 发送消息失败:', e)
@@ -1429,6 +1472,29 @@ async function initialize() {
   margin-bottom: 8px;
 }
 
+/* V2.22.1 P0：用户消息附文档 chips */
+.message-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.message-doc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-md);
+  background: rgba(var(--accent-rgb), 0.1);
+  color: var(--accent-text);
+  font-size: var(--text-xs);
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .message-image-link {
   display: block;
   line-height: 0;
@@ -1634,8 +1700,38 @@ async function initialize() {
 
 .attachment-count {
   font-size: var(--text-xs);
-  color: var(--text-tertiary, var(--text-tertiary));
-  padding: 0 4px;
+  color: var(--text-500);
+}
+
+/* V2.22.1 P0：待发送文档 chips */
+.doc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  font-size: var(--text-xs);
+  color: var(--text-700);
+  max-width: 240px;
+}
+
+.doc-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-chip-remove {
+  border: none;
+  background: transparent;
+  color: var(--text-500);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  line-height: 1;
+  padding: 0;
+  &:hover { color: var(--danger-text); }
 }
 
 .attach-btn {
