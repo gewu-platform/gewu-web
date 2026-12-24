@@ -859,12 +859,8 @@ async function sendMessage() {
 
   // P8a 方案 D：智能模式走编排层（工具循环+会话留档），普通模式走纯对话
   if (smartMode.value) {
-    // V2.22.1 P0 注记：编排层请求体暂无附件字段，附件不进智能模式上下文
-    if (imageKeys.length || fileKeys.length) {
-      message.warning(t('chat.msgs.smartIgnoreAttach'))
-    }
     try {
-      await sendSmartMessage(text)
+      await sendSmartMessage(text, imageKeys, fileKeys, imageUrls, docNames)
     } catch (e) {
       if (e.isAuthError) return
       console.error('[ChatView] 智能模式发送失败:', e)
@@ -888,13 +884,20 @@ async function sendMessage() {
  * 智能模式发送：复用 chatStore 的消息列表，AI 占位消息扩展
  * toolIterations（工具时间线）/ approval（审批卡）字段，done 后写回最终答案
  */
-async function sendSmartMessage(text) {
+async function sendSmartMessage(text, imageKeys, fileKeys, imageUrls, docNames) {
   if (!chatStore.sessionId) {
     await chatStore.initSession()
   }
 
   // 用户消息入列 + AI 占位（与 store.sendUserMessage 同构，直接操作 messages）
-  chatStore.messages.push({ role: 'user', content: text, timestamp: Date.now() })
+  // V2.22.1：附文档标注与图片缩略图（与 store.sendUserMessage 同构）
+  chatStore.messages.push({
+    role: 'user',
+    content: text,
+    imageUrls: imageKeys.length ? (imageUrls.length ? imageUrls : imageKeys) : undefined,
+    docNames: docNames.length ? docNames : undefined,
+    timestamp: Date.now()
+  })
   const aiMsg = reactive({
     role: 'assistant',
     content: '',
@@ -964,7 +967,10 @@ async function sendSmartMessage(text) {
         // 走查修复①：检索以知识库为单位（后端 V2.14.0 knowledgeBaseIds）；未选库 = 不传（开关关）
         knowledgeBaseIds: (smartMode.value && kbEnabled.value && selectedKbIds.value.length)
           ? selectedKbIds.value
-          : undefined },
+          : undefined,
+        // V2.22.1：附件支持（图片多模态 + 文档注入含扫描件降级，后端 vision capability 校验）
+        imageKeys: imageKeys.length ? imageKeys : undefined,
+        fileKeys: fileKeys.length ? fileKeys : undefined },
       {
         onIteration: (e) => { aiMsg.toolIterationCount = e.iteration || 0; scrollToBottom() },
         onRag: (e) => {
