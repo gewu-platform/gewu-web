@@ -324,7 +324,10 @@ export async function uploadChatImage(file) {
   const form = new FormData()
   form.append('file', file)
   // 不手动设 Content-Type：浏览器需自动带 multipart boundary
-  return api.post('/chat/upload', form)
+  // V2.22.1：显式覆盖 axios 全局默认的 application/json（否则后端 multipart 端点拒收）
+  return api.post('/chat/upload', form, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  })
 }
 
 /**
