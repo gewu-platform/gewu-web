@@ -195,6 +195,8 @@
             ref="inputBoxRef"
             v-model="inputMessage"
             @keydown.enter.exact.prevent="sendMessage"
+            @keydown.up.exact="handleHistoryUp"
+            @keydown.down.exact="handleHistoryDown"
             @keydown.esc.prevent="showCmdMenu = false"
             @paste="handlePaste"
             class="input-box"
@@ -420,6 +422,11 @@ const messagesContainer = ref(null)
 const inputBoxRef = ref(null)
 const fileInputRef = ref(null)
 const inputMessage = ref('')
+// V2.22.2：输入历史回溯（对标 openclaw input history）——Up/Down 在本会话发送过的文本间导航；
+// 仅光标在首行/末行时触发（不影响多行编辑）；会话切换重置
+const inputHistory = ref([])
+const historyIndex = ref(-1)
+const draftBeforeHistory = ref('')
 // V2.5.0 M1.4：待发送图片（{key, url, name}）与上传中标志
 const pendingImages = ref([])
 // V2.22.1 P0：文档附件（pdf/docx/txt/md）——后端 /chat/upload 按扩展名分流返回 {key,url,name}
@@ -743,6 +750,48 @@ async function onFilePicked(e) {
 }
 
 /** 粘贴监听：抓取剪贴板里的图片（截图 Ctrl+V 直接入框） */
+/**
+ * V2.22.2：输入历史回溯（对标 openclaw input history）。
+ * 仅当光标在 textarea 首行时 Up 才生效（多行编辑时 Up 是移动光标）；
+ * Down 对称：光标在末行时向后走，走到栈尾恢复草稿。
+ */
+function caretOnFirstLine() {
+  const el = inputBoxRef.value
+  if (!el) return false
+  return el.selectionStart === 0 || el.value.slice(0, el.selectionStart).indexOf('\n') === -1
+}
+
+function caretOnLastLine() {
+  const el = inputBoxRef.value
+  if (!el) return false
+  return el.selectionEnd === el.value.length || el.value.slice(el.selectionEnd).indexOf('\n') === -1
+}
+
+function handleHistoryUp() {
+  if (!caretOnFirstLine() || !inputHistory.value.length) return
+  if (historyIndex.value === -1) {
+    // 首次按 Up：暂存当前草稿
+    draftBeforeHistory.value = inputMessage.value
+    historyIndex.value = inputHistory.value.length - 1
+  } else if (historyIndex.value > 0) {
+    historyIndex.value--
+  }
+  inputMessage.value = inputHistory.value[historyIndex.value]
+}
+
+function handleHistoryDown() {
+  if (!caretOnLastLine() || historyIndex.value === -1) return
+  if (historyIndex.value < inputHistory.value.length - 1) {
+    historyIndex.value++
+    inputMessage.value = inputHistory.value[historyIndex.value]
+  } else {
+    // 走到栈尾：恢复草稿并退出回溯态
+    historyIndex.value = -1
+    inputMessage.value = draftBeforeHistory.value
+    draftBeforeHistory.value = ''
+  }
+}
+
 async function handlePaste(e) {
   const items = e.clipboardData?.items
   if (!items) return
@@ -842,6 +891,14 @@ async function sendMessage() {
   const docNames = pendingDocs.value.map(d => d.name)
   pendingImages.value = []
   pendingDocs.value = []
+
+  // V2.22.2：发送文本入历史栈（去重相邻重复；仅纯文本有回溯意义）
+  if (text && text !== inputHistory.value[inputHistory.value.length - 1]) {
+    inputHistory.value.push(text)
+    if (inputHistory.value.length > 100) inputHistory.value.shift() // 防无界增长
+  }
+  historyIndex.value = -1
+  draftBeforeHistory.value = ''
 
   inputMessage.value = ''
 
@@ -1114,6 +1171,11 @@ onBeforeUnmount(() => {
   chatStore.cancelSessionListRefresh()
 })
 watch(() => chatStore.sessionId, () => refreshContextUsage())
+// V2.22.2：会话切换重置输入回溯态（历史栈保留跨会话，导航指针归零）
+watch(() => chatStore.sessionId, () => {
+  historyIndex.value = -1
+  draftBeforeHistory.value = ''
+})
 // 发送完成（streaming true→false）后刷新；消息数减少（/clear 等）后刷新
 watch(() => {
   const ms = chatStore.messages
