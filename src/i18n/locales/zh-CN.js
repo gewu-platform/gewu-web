@@ -392,6 +392,7 @@ export default {
       "images": "{n} 张图片",
       "withImages": "已附加 {n} 张图片，可继续输入...",
       "placeholder": "输入问题... (Enter 发送，可直接粘贴图片)",
+      "placeholderDuringRun": "回答生成中——可继续输入，Enter 将注入当前回答（steer）",
       "upload": "上传图片（或直接 Ctrl+V 粘贴）",
       "switchModel": "切换模型",
             "stopGeneration": "停止生成"

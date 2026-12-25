@@ -194,19 +194,18 @@
           <textarea
             ref="inputBoxRef"
             v-model="inputMessage"
-            @keydown.enter.exact.prevent="sendMessage"
+            @keydown.enter.exact.prevent="handleEnterDuringRun"
             @keydown.up.exact="handleHistoryUp"
             @keydown.down.exact="handleHistoryDown"
             @keydown.esc.prevent="showCmdMenu = false"
             @paste="handlePaste"
             class="input-box"
-            :placeholder="pendingImages.length ? $t('chat.input.withImages', { n: pendingImages.length }) : $t('chat.input.placeholder')"
-            :disabled="chatStore.isLoading"
+            :placeholder="inputPlaceholder"
             rows="1"
           ></textarea>
           <button
             class="attach-btn"
-            :disabled="chatStore.isLoading || uploading"
+            :disabled="uploading"
             :title="$t('chat.input.upload')"
             @click="pickImage"
           >
@@ -218,20 +217,18 @@
           <input ref="fileInputRef" type="file" accept="image/jpeg,image/png,image/webp,image/gif,.pdf,.docx,.txt,.md" multiple class="hidden-file-input" @change="onFilePicked" />
           <button
             class="send-btn"
-            :disabled="(!inputMessage.trim() && !pendingImages.length) || chatStore.isLoading"
-            @click="sendMessage"
+            :disabled="(!inputMessage.trim() && !pendingImages.length && !pendingDocs.length)"
+            @click="chatStore.isLoading ? stopGeneration() : sendMessage()"
           >
+            <!-- V2.22.2：生成中发送按钮变停止（中断当前生成）；空闲为发送。两种状态均可点击 -->
             <svg aria-hidden="true" v-if="!chatStore.isLoading" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="22" y1="2" x2="11" y2="13"></line>
               <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
             </svg>
-            <!-- V2.17.2/C11：生成中变停止按钮——中断 fetch 流，后端同步停模型调用 -->
-            <svg aria-hidden="true" v-else-if="hasStreamingMessage" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
-                 class="stop-icon" role="button" :title="$t('chat.input.stopGeneration')"
-                 @click.stop="chatStore.stopGeneration()">
+            <svg aria-hidden="true" v-else width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
+                 class="stop-icon" role="button" :title="$t('chat.input.stopGeneration')">
               <rect x="6" y="6" width="12" height="12" rx="2"></rect>
             </svg>
-            <span v-else class="spinner"></span>
           </button>
         </div>
         <div class="input-actions">
@@ -751,6 +748,21 @@ async function onFilePicked(e) {
 
 /** 粘贴监听：抓取剪贴板里的图片（截图 Ctrl+V 直接入框） */
 /**
+ * V2.22.2：生成态交互（对标 openclaw steer 模式）——
+ * 输入框保持可编辑；Enter 发送 = steer 注入当前生成（后端分流），不再禁用。
+ */
+const inputPlaceholder = computed(() => {
+  if (pendingImages.value.length) return t('chat.input.withImages', { n: pendingImages.value.length })
+  if (chatStore.isLoading) return t('chat.input.placeholderDuringRun')
+  return t('chat.input.placeholder')
+})
+
+function handleEnterDuringRun() {
+  // 斜杠命令在生成中也可用（后端命令通道独立）
+  sendMessage()
+}
+
+/**
  * V2.22.2：输入历史回溯（对标 openclaw input history）。
  * 仅当光标在 textarea 首行时 Up 才生效（多行编辑时 Up 是移动光标）；
  * Down 对称：光标在末行时向后走，走到栈尾恢复草稿。
@@ -883,7 +895,7 @@ async function sendMessage() {
   const text = inputMessage.value.trim()
   // V2.5.0 M1.4：允许仅图片无文字发送；V2.22.1 P0：文档同理
   const fileKeys = pendingDocs.value.map(d => d.key).filter(Boolean)
-  if ((!text && !pendingImages.value.length && !pendingDocs.value.length) || chatStore.isLoading) return
+  if (!text && !pendingImages.value.length && !pendingDocs.value.length) return
 
   // 取出本次要发送的图片：key 给后端、url 给气泡渲染（二者不能混用）
   const imageKeys = pendingImages.value.map(p => p.key).filter(Boolean)
@@ -902,6 +914,9 @@ async function sendMessage() {
 
   inputMessage.value = ''
 
+  // V2.22.2：生成中发送 = steer（后端 steerRunning 分流：注入当前生成而非并发 run）。
+  // 对标 openclaw steer 模式（默认）：输入框保持可编辑，发送不阻塞。
+  // 注：steer 仅对 agent 流式会话生效；普通 chat 流式沿用 V2.17.2/C11 的中断-重发语义。
   // T3.1 斜杠命令路由（/ 前缀走命令通道，流式执行）
   if (text.startsWith('/')) {
     showCmdMenu.value = false
