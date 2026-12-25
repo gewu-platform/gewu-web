@@ -124,6 +124,13 @@
               </div>
 
               <!-- V2.5.0 M1.4：用户消息附图（缩略图，点击可放大） -->
+              <!-- V2.22.2：用户消息附文档 chips（对齐 openclaw：附件发出去后气泡内可见） -->
+              <div v-if="msg.docNames && msg.docNames.length" class="message-docs">
+                <span v-for="(n, i) in msg.docNames" :key="i" class="message-doc-chip">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  {{ n }}
+                </span>
+              </div>
               <div v-if="msg.imageUrls && msg.imageUrls.length" class="message-images">
                 <a
                   v-for="(u, i) in msg.imageUrls"

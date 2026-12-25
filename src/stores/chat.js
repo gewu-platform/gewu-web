@@ -166,9 +166,18 @@ let activeAbort = null
         if (Array.isArray(parsed)) evidence = parsed
       } catch (e) { /* 非法 JSON 保留原值，条件渲染不造假 */ }
     }
+    // V2.22.2：docNames jsonb 读取路径为 JSON 字符串（同 evidence），解析为数组供气泡渲染
+    let docNames = msg.docNames
+    if (typeof docNames === 'string' && docNames.trim()) {
+      try {
+        const parsed = JSON.parse(docNames)
+        if (Array.isArray(parsed)) docNames = parsed
+      } catch (e) { /* 非法 JSON 保留原值 */ }
+    }
     return {
       ...msg,
       evidence,
+      docNames,
       timestamp: msg.timestamp || parseCreateTime(msg.createTime)
     }
   }
