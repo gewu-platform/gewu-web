@@ -729,6 +729,8 @@ export default {
       "embeddingMode": "Embedding mode",
       "temp": "Temperature (0-2)",
       "maxTokens": "Max tokens",
+      "capabilities": "Model capabilities",
+      "capabilitiesHint": "Controls whether image/audio inputs are accepted (vision gate reads this); defaults to text-only. Auto-prefilled from built-in catalog as you type the model name",
       "nameRequired": "Please fill in name, Base URL and model name",
       "apiKeyRequired": "API Key is required for a new configuration",
       "saved": "Saved; applies instantly",

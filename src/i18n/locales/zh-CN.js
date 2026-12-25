@@ -729,6 +729,8 @@ export default {
       "embeddingMode": "embedding 模式",
       "temp": "随机性 (0-2)",
       "maxTokens": "最大 token",
+      "capabilities": "模型能力",
+      "capabilitiesHint": "决定图片/音频等输入能否被接受（视觉校验读此声明）；留空默认纯文本。输入模型名后自动按内置目录预填",
       "nameRequired": "请填写名称、Base URL 与模型名称",
       "apiKeyRequired": "新增配置需要填写 API Key",
       "saved": "已保存，配置即时生效",

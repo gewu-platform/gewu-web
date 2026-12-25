@@ -61,6 +61,20 @@ export function testProvider(id) {
   return api.post(`/settings/providers/${id}/test`, {})
 }
 
+/**
+ * V2.24.0：内置目录预填——按模型 ref 匹配 capabilities 预填值
+ */
+export function resolveModelCatalog(ref) {
+  return api.get('/settings/catalog/resolve', { params: { ref } })
+}
+
+/**
+ * V2.24.0：供应商 /v1/models 目录同步（返回逐条预填视图）
+ */
+export function syncProviderCatalog(id) {
+  return api.post(`/settings/providers/${id}/sync-catalog`, {})
+}
+
 
 // ==================== V2.0.0 R2 公共 Skill 库 ====================
 

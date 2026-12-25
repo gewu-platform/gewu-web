@@ -74,6 +74,8 @@
           <div class="provider-card-meta">
             <span class="provider-chip">{{ p.vendor }}</span>
             <span class="model-card-name">{{ p.modelName }}</span>
+            <!-- V2.24.0：能力徽标（capabilities 从后端透出） -->
+            <span v-for="cap in (p.capabilities || [])" :key="cap" class="cap-chip" :class="cap">{{ capLabel(cap) }}</span>
             <span v-if="p.providerType === 'embedding' && p.dimension" class="dim-chip">{{ p.dimension }}d</span>
             <span class="key-chip">{{ p.hasApiKey ? p.apiKeyMasked : $t('settings.provider.notConfigured') }}</span>
           </div>
@@ -145,6 +147,10 @@
           <a-form-item :label="$t('settings.provider.maxTokens')">
             <a-input-number v-model:value="providerForm.maxTokens" :min="16" :max="32768" style="width: 100%" />
           </a-form-item>
+          <!-- V2.24.0：模型能力声明（vision 校验读 DB）+ 目录预填 -->
+          <a-form-item :label="$t('settings.provider.capabilities')" :extra="$t('settings.provider.capabilitiesHint')">
+            <a-checkbox-group v-model:value="providerForm.capabilities" :options="capabilityOptions" />
+          </a-form-item>
         </template>
         <a-form-item :label="$t('settings.provider.desc')">
           <a-input v-model:value="providerForm.description" />
@@ -157,7 +163,7 @@
 
 <script setup>
 // P2-b 拆分：模型卡片 + 模型服务配置（自 SettingsView 迁出）
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { message, Modal } from 'ant-design-vue'
 import GButton from '@/components/ui/GButton.vue'
@@ -171,6 +177,38 @@ const chatStore = useChatStore()
 const models = ref([])
 const activeModel = ref('')
 const switching = ref(false)
+
+// V2.24.0：模型能力声明（vision 校验读 DB llm_provider.capabilities）
+// 统一解包 R<T>（同 ModelView 先例）
+function unwrap(response) {
+  if (response?.data !== undefined) return response.data
+  return response
+}
+const capabilityOptions = [
+  { label: '文本', value: 'text' },
+  { label: '图片输入', value: 'image' },
+  { label: '音频输入', value: 'audio' },
+  { label: '视频输入', value: 'video' },
+  { label: '工具调用', value: 'tool_call' },
+  { label: '深度推理', value: 'reasoning' }
+]
+// 内置目录预填：modelName 变化时按 ref 匹配（防抖 400ms；仅在新增模式且用户未手改能力时预填）
+import { resolveModelCatalog } from '@/api/settings'
+let catalogTimer = null
+function prefetchCatalog() {
+  if (providerForm.id || providerForm.providerType !== 'chat') return
+  const ref = (providerForm.modelName || '').trim()
+  if (!ref) return
+  clearTimeout(catalogTimer)
+  catalogTimer = setTimeout(async () => {
+    try {
+      const hit = unwrap(await resolveModelCatalog(ref))
+      if (hit && hit.matched && providerForm.capabilities.length === 1 && providerForm.capabilities[0] === 'text') {
+        providerForm.capabilities = Array.isArray(hit.capabilities) ? hit.capabilities : ['text']
+      }
+    } catch (e) { /* 预填失败静默（不打断输入） */ }
+  }, 400)
+}
 
 async function loadModels() {
   try {
@@ -212,8 +250,18 @@ const providerSaving = ref(false)
 const providerForm = reactive({
   id: null, name: '', providerType: 'chat', vendor: 'volcengine', baseUrl: '',
   apiSpecialKey: '', modelName: '', dimension: 2048, mode: 'multimodal',
-  temperatureNum: 0.7, maxTokens: 1024, description: '', isActive: false
+  temperatureNum: 0.7, maxTokens: 1024, description: '', isActive: false,
+  capabilities: ['text']
 })
+
+// V2.24.0：能力徽标文案（复用 options 标签）
+function capLabel(cap) {
+  const opt = capabilityOptions.find(o => o.value === cap)
+  return opt ? opt.label : cap
+}
+
+// V2.24.0：modelName 输入触发目录预填（防抖在 prefetchCatalog 内）
+watch(() => providerForm.modelName, () => prefetchCatalog())
 
 const VENDOR_PRESETS = [
   { value: 'volcengine', label: '火山方舟（豆包）', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', group: '国内服务商' },
@@ -279,13 +327,15 @@ function openProviderForm(row) {
       dimension: row.dimension || 2048, mode: row.mode || 'multimodal',
       temperatureNum: row.temperature != null ? Number(row.temperature) : 0.7,
       maxTokens: row.maxTokens || 1024, description: row.description || '',
-      isActive: !!row.isActive
+      isActive: !!row.isActive,
+      capabilities: Array.isArray(row.capabilities) && row.capabilities.length ? [...row.capabilities] : ['text']
     })
   } else {
     Object.assign(providerForm, {
       id: null, name: '', providerType: 'chat', vendor: 'volcengine', baseUrl: '',
       apiSpecialKey: '', modelName: '', dimension: 2048, mode: 'multimodal',
-      temperatureNum: 0.7, maxTokens: 1024, description: '', isActive: false
+      temperatureNum: 0.7, maxTokens: 1024, description: '', isActive: false,
+      capabilities: ['text']
     })
   }
   providerFormOpen.value = true
@@ -314,6 +364,8 @@ async function saveProviderForm() {
     } else if (providerForm.providerType === 'chat') {
       payload.temperature = providerForm.temperatureNum
       payload.maxTokens = providerForm.maxTokens
+      // V2.24.0：能力声明随保存落库（vision 校验读 DB）
+      payload.capabilities = providerForm.capabilities.length ? providerForm.capabilities : ['text']
     }
     if (providerForm.id) { await updateProvider(providerForm.id, payload) }
     else { await createProvider(payload) }
