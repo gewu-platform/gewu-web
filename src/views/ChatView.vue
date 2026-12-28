@@ -339,6 +339,7 @@ import GButton from '@/components/ui/GButton.vue'
 import SessionSidebar from '@/components/chat/SessionSidebar.vue'
 import { Motion, motion } from 'motion-v'
 import { useAuthStore } from '@/stores/auth'
+import { extractObjectKey } from '@/utils/model.js'
 import { getModelList, switchModel as apiSwitchModel, pinSessionModel, healthCheck, getCommands, sendCommandStream, getSessionContextUsage, uploadChatImage } from '@/api/chat'
 import { agentChatStreamSession, approveToolCall, rejectToolCall } from '@/api/agent'
 import { getDocuments } from '@/api/knowledge'
@@ -902,17 +903,7 @@ function removePendingDoc(idx) {
 }
 
 /** 从预签名 URL 中提取 object key（去域名、去 query） */
-function extractObjectKey(url) {
-  try {
-    const u = new URL(url)
-    // path 形如 /gewu/chat/20261104/xxx.png → 去掉桶名（第一段）
-    const parts = u.pathname.split('/').filter(Boolean)
-    return parts.slice(1).join('/')
-  } catch (e) {
-    return url
-  }
-}
-
+// extractObjectKey 提出至 src/utils/model.js（V2.24.0 测试补底），此处 import
 // 发送消息（SSE 流式）
 async function sendMessage() {
   const text = inputMessage.value.trim()

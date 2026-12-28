@@ -871,3 +871,11 @@
   background: rgba(82, 196, 26, 0.15);
   color: #52c41a;
 }
+
+/* V2.24.0：fallback 链顺序控制 */
+.fb-chain-order { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.fb-chain-item { display: flex; align-items: center; gap: 8px; font-size: var(--text-xs);
+  background: var(--bg-tertiary); border-radius: var(--radius-xs); padding: 4px 8px; }
+.fb-chain-idx { color: var(--accent-text); font-weight: 600; min-width: 16px; }
+.fb-chain-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-chain-btns :deep(.ant-btn) { padding: 0 6px; height: 20px; }

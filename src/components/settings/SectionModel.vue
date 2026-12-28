@@ -162,6 +162,17 @@
               style="width: 100%"
               :options="chatModelOptions"
             />
+            <!-- V2.24.0：已选链顺序控制（尝试顺序 = 列表顺序，上移/下移） -->
+            <div v-if="providerForm.fallbackNames.length > 1" class="fb-chain-order">
+              <div v-for="(name, idx) in providerForm.fallbackNames" :key="name" class="fb-chain-item">
+                <span class="fb-chain-idx">{{ idx + 1 }}</span>
+                <span class="fb-chain-name">{{ fbLabel(name) }}</span>
+                <span class="fb-chain-btns">
+                  <a-button type="text" size="small" :disabled="idx === 0" @click="moveChain(idx, -1)">↑</a-button>
+                  <a-button type="text" size="small" :disabled="idx === providerForm.fallbackNames.length - 1" @click="moveChain(idx, 1)">↓</a-button>
+                </span>
+              </div>
+            </div>
           </a-form-item>
         </template>
         <a-form-item :label="$t('settings.provider.desc')">
@@ -181,6 +192,7 @@ import { message, Modal } from 'ant-design-vue'
 import GButton from '@/components/ui/GButton.vue'
 import { useChatStore } from '@/stores/chat'
 import { getModelList, switchModel as apiSwitchModel } from '@/api/chat'
+import { moveChainItem } from '@/utils/model.js'
 import { listProviders, createProvider, updateProvider, deleteProvider, activateProvider, testProvider as apiTestProvider } from '@/api/settings'
 
 const { t } = useI18n()
@@ -189,6 +201,15 @@ const chatStore = useChatStore()
 const models = ref([])
 const activeModel = ref('')
 const switching = ref(false)
+
+// V2.24.0 R4：链顺序调整 + 名称映射
+function moveChain(idx, delta) {
+  providerForm.fallbackNames = moveChainItem(providerForm.fallbackNames, idx, delta)
+}
+function fbLabel(name) {
+  const opt = chatModelOptions.value.find(o => o.value === name)
+  return opt ? opt.label : name
+}
 
 // V2.24.0 R4：fallback 链候选（仅 chat 模型，排除自身）
 const chatModelOptions = computed(() =>
