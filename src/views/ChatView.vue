@@ -339,7 +339,7 @@ import GButton from '@/components/ui/GButton.vue'
 import SessionSidebar from '@/components/chat/SessionSidebar.vue'
 import { Motion, motion } from 'motion-v'
 import { useAuthStore } from '@/stores/auth'
-import { getModelList, switchModel as apiSwitchModel, healthCheck, getCommands, sendCommandStream, getSessionContextUsage, uploadChatImage } from '@/api/chat'
+import { getModelList, switchModel as apiSwitchModel, pinSessionModel, healthCheck, getCommands, sendCommandStream, getSessionContextUsage, uploadChatImage } from '@/api/chat'
 import { agentChatStreamSession, approveToolCall, rejectToolCall } from '@/api/agent'
 import { getDocuments } from '@/api/knowledge'
 import { getAgentTools } from '@/api/agent'
@@ -688,9 +688,25 @@ async function loadModels(retried = false) {
   }
 }
 
-// 切换模型
+// 切换模型（V2.24.0 R5：会话已有消息时弹确认，对齐 openclaw；切换写入会话 pin）
 async function onModelSwitch() {
   try {
+    // 会话已有消息且非首切 → 确认（本地模型同样确认，无"本地豁免"维度）
+    if (chatStore.messages.length > 0 && chatStore.currentModel && activeModelId.value !== chatStore.currentModel) {
+      const confirmed = window.confirm(t('chat.msgs.switchConfirm', {
+        old: chatStore.currentModel, new: activeModelId.value
+      }))
+      if (!confirmed) {
+        activeModelId.value = chatStore.currentModel // 回弹
+        return
+      }
+    }
+    // 会话维度 pin（严格性分级：手选=严格失败不回退）
+    if (chatStore.sessionId) {
+      try {
+        await pinSessionModel(chatStore.sessionId, activeModelId.value)
+      } catch (e) { /* pin 失败不阻断切换（全局切换仍生效） */ }
+    }
     const res = await apiSwitchModel(activeModelId.value)
     const data = unwrap(res)
     chatStore.currentModel = data.newModel || activeModelId.value

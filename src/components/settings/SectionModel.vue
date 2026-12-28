@@ -152,6 +152,18 @@
             <a-checkbox-group v-model:value="providerForm.capabilities" :options="capabilityOptions" />
           </a-form-item>
         </template>
+        <template v-if="providerForm.providerType === 'chat' && providerForm.id">
+          <!-- V2.24.0 R4：fallback 链（有序回退模型；主模型瞬时失败时自动切换） -->
+          <a-form-item :label="$t('settings.provider.fallbackChain')" :extra="$t('settings.provider.fallbackHint')">
+            <a-select
+              v-model:value="providerForm.fallbackNames"
+              mode="multiple"
+              :placeholder="$t('settings.provider.fallbackPlaceholder')"
+              style="width: 100%"
+              :options="chatModelOptions"
+            />
+          </a-form-item>
+        </template>
         <a-form-item :label="$t('settings.provider.desc')">
           <a-input v-model:value="providerForm.description" />
         </a-form-item>
@@ -177,6 +189,13 @@ const chatStore = useChatStore()
 const models = ref([])
 const activeModel = ref('')
 const switching = ref(false)
+
+// V2.24.0 R4：fallback 链候选（仅 chat 模型，排除自身）
+const chatModelOptions = computed(() =>
+  (providers.value || [])
+    .filter(p => p.providerType === 'chat' && p.id !== providerForm.id)
+    .map(p => ({ label: p.name + '（' + (p.modelName || '') + '）', value: p.name }))
+)
 
 // V2.24.0：模型能力声明（vision 校验读 DB llm_provider.capabilities）
 // 统一解包 R<T>（同 ModelView 先例）
@@ -251,7 +270,7 @@ const providerForm = reactive({
   id: null, name: '', providerType: 'chat', vendor: 'volcengine', baseUrl: '',
   apiSpecialKey: '', modelName: '', dimension: 2048, mode: 'multimodal',
   temperatureNum: 0.7, maxTokens: 1024, description: '', isActive: false,
-  capabilities: ['text']
+  capabilities: ['text'], fallbackNames: []
 })
 
 // V2.24.0：能力徽标文案（复用 options 标签）
@@ -328,7 +347,8 @@ function openProviderForm(row) {
       temperatureNum: row.temperature != null ? Number(row.temperature) : 0.7,
       maxTokens: row.maxTokens || 1024, description: row.description || '',
       isActive: !!row.isActive,
-      capabilities: Array.isArray(row.capabilities) && row.capabilities.length ? [...row.capabilities] : ['text']
+      capabilities: Array.isArray(row.capabilities) && row.capabilities.length ? [...row.capabilities] : ['text'],
+      fallbackNames: Array.isArray(row.fallbackNames) ? [...row.fallbackNames] : []
     })
   } else {
     Object.assign(providerForm, {
@@ -366,6 +386,8 @@ async function saveProviderForm() {
       payload.maxTokens = providerForm.maxTokens
       // V2.24.0：能力声明随保存落库（vision 校验读 DB）
       payload.capabilities = providerForm.capabilities.length ? providerForm.capabilities : ['text']
+      // V2.24.0 R4：fallback 链随编辑保存
+      payload.fallbackNames = providerForm.fallbackNames
     }
     if (providerForm.id) { await updateProvider(providerForm.id, payload) }
     else { await createProvider(payload) }

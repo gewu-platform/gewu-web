@@ -449,6 +449,13 @@ export function switchModel(modelId) {
   return api.post('/chat/model', { modelId })
 }
 
+/**
+ * V2.24.0 R5：会话模型 pin（严格性分级：手选=严格失败不回退；default=清除 pin 走 fallback 链）
+ */
+export function pinSessionModel(sessionId, modelId) {
+  return api.post(`/chat/session/${sessionId}/model-pin`, { modelId: modelId || 'default' })
+}
+
 export function getCurrentModel() {
   return api.get('/chat/model')
 }
