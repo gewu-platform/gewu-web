@@ -14,8 +14,8 @@
       </div>
     </div>
 
-    <!-- 租户管理 -->
-    <div class="memory-panel">
+    <!-- 租户管理（平台级：仅 settings:manage；租户管理员不见此面板） -->
+    <div v-if="platformAdmin" class="memory-panel">
       <div class="memory-toolbar">
         <h3 class="panel-subtitle">{{ $t('settings.enterprise.tenantsTitle') }}</h3>
         <GButton variant="primary" size="md" @click="loadAll">{{ $t('settings.enterprise.refresh') }}</GButton>
@@ -106,20 +106,71 @@
         </tbody>
       </table>
     </div>
+    <!-- 菜单模块开通（R4.6）：租户管理员开本租户目录内模块；平台专属仅平台管理员可见可开 -->
+    <div class="memory-panel">
+      <div class="memory-toolbar">
+        <h3 class="panel-subtitle">{{ $t('settings.enterprise.moduleTitle') }}</h3>
+        <a-input-number v-if="platformAdmin" v-model:value="moduleTenantId" :min="1" :placeholder="$t('settings.enterprise.moduleTenantPh')" style="width: 140px" />
+        <GButton variant="primary" size="md" @click="loadModules">{{ $t('settings.enterprise.refresh') }}</GButton>
+      </div>
+      <p class="section-desc">{{ $t('settings.enterprise.moduleHint') }}</p>
+      <table v-if="modules.length" class="memory-table">
+        <thead><tr>
+          <th>{{ $t('settings.enterprise.colModule') }}</th>
+          <th>{{ $t('settings.enterprise.colScope') }}</th>
+          <th>{{ $t('settings.enterprise.colEnabled') }}</th>
+        </tr></thead>
+        <tbody>
+          <tr v-for="mod in modules.filter(m => platformAdmin || !m.platformOnly)" :key="mod.code">
+            <td>{{ mod.name }} <span class="memory-cat cat-tip">{{ mod.code }}</span></td>
+            <td><span class="memory-cat" :class="mod.platformOnly ? 'cat-risk' : 'cat-fact'">{{ mod.platformOnly ? $t('settings.enterprise.platformOnly') : $t('settings.enterprise.tenantScope') }}</span></td>
+            <td><a-switch :checked="mod.enabled" :disabled="mod.platformOnly && !platformAdmin" @change="v => onToggleModule(mod, v)" /></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </template>
 
 <script setup>
-import { ref, onMounted, h } from 'vue'
+import { ref, onMounted, h, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { message, Modal, InputNumber } from 'ant-design-vue'
 import GButton from '@/components/ui/GButton.vue'
+import { useAuthStore } from '@/stores/auth'
 import {
   listTenants, createTenant, setTenantStatus, rechargeTenant,
-  statsByModel, statsByDay, pricingAlerts, listToolQuotas, upsertToolQuota
+  statsByModel, statsByDay, pricingAlerts, listToolQuotas, upsertToolQuota,
+  listTenantModules, toggleTenantModule
 } from '@/api/enterprise'
 
 const { t } = useI18n()
+const authStore = useAuthStore()
+const platformAdmin = computed(() => authStore.hasPermission('settings:manage'))
+
+// R4.6：模块开通
+const modules = ref([])
+const moduleTenantId = ref(null)
+
+async function loadModules() {
+  try {
+    const res = await listTenantModules(moduleTenantId.value || undefined)
+    modules.value = res.data.modules || []
+  } catch (e) {
+    message.error(e.response?.data?.message || e.message)
+  }
+}
+
+async function onToggleModule(mod, enabled) {
+  try {
+    await toggleTenantModule(mod.code, enabled ? 'enable' : 'disable', moduleTenantId.value || undefined)
+    message.success(t('settings.enterprise.moduleChanged'))
+    await loadModules()
+  } catch (e) {
+    message.error(e.response?.data?.message || e.message)
+    await loadModules()
+  }
+}
 
 const tenants = ref([])
 const byModel = ref([])
@@ -228,5 +279,5 @@ async function onSaveQuota(q) {
   }
 }
 
-onMounted(loadAll)
+onMounted(() => { loadAll(); loadModules() })
 </script>

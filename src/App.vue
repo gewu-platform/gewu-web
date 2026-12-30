@@ -34,18 +34,18 @@
               </svg>
               {{ $t('nav.chat') }}
             </router-link>
-            <router-link to="/knowledge" class="nav-tab" active-class="active">
+            <router-link v-if="authStore.hasModule('knowledge')" to="/knowledge" class="nav-tab" active-class="active">
               <svg aria-hidden="true" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
                 <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
               </svg>
               {{ $t('nav.knowledge') }}
             </router-link>
-            <router-link to="/prompt" class="nav-tab" active-class="active">
+            <router-link v-if="authStore.hasModule('prompt')" to="/prompt" class="nav-tab" active-class="active">
               <DocIcon class="nav-icon" variant="lines" />
               {{ $t('nav.prompt') }}
             </router-link>
-            <router-link to="/monitor" class="nav-tab" active-class="active">
+            <router-link v-if="authStore.hasModule('monitor')" to="/monitor" class="nav-tab" active-class="active">
               <svg aria-hidden="true" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
                 <line x1="8" y1="21" x2="16" y2="21"/>
@@ -53,12 +53,14 @@
               </svg>
               {{ $t('nav.monitor') }}
             </router-link>
-            <router-link v-if="authStore.isAdmin" to="/agent" class="nav-tab" active-class="active">
+            <router-link v-if="canConsole" to="/admin" class="nav-tab" active-class="active">
               <svg aria-hidden="true" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M12 8v4l3 3"/>
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
               </svg>
-              {{ $t('nav.agent') }}
+              {{ $t('nav.console') }}
             </router-link>
             <router-link to="/settings" class="nav-tab" active-class="active">
               <svg aria-hidden="true" class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -199,8 +201,12 @@ import { computed } from 'vue'
 import AuthModal from '@/components/AuthModal.vue'
 import { message, theme as antdTheme } from 'ant-design-vue'
 import { useTheme } from '@/composables/useTheme'
+import { ADMIN_MODULES, isEntryVisible } from '@/design/modules'
 
 const authStore = useAuthStore()
+// Phase 1：管理控制台入口——任一控制台模块可见即显示（权限点 × 模块开通）
+const canConsole = computed(() =>
+  ADMIN_MODULES.some(e => e.code !== 'overview' && isEntryVisible(e, authStore)))
 const { t: tFn } = useI18n()
 const currentLocale = ref(getLocale())
 const antdLocale = computed(() => currentLocale.value === 'zh-CN' ? zhCN : enUS)
@@ -311,243 +317,7 @@ onUnmounted(() => {
 </script>
 
 <style>
-/* ===== 全局 CSS 变量（Gewu 浅色液态有机风）=====
-   ChatView 等视图引用 var(--)，此前未定义导致按钮透明/边框丢失 */
-:root {
-  /* ============================================================
-     格物 Gewu 设计令牌 v2（V2.7.0 设计系统化）
-     结构参考 FastGPT 设计体系：完整色阶 / 品牌色相阴影 / 刻度化尺寸
-     品牌性格保留：藏青导航 + 几何「格」标识
-     ============================================================ */
-
-  /* ---------- 品牌色阶（primary var(--accent-600)） ---------- */
-  --accent-50:  #F0F4FF;
-  --accent-100: #E1EAFF;
-  --accent-200: #C5D7FF;
-  --accent-300: #94B5FF;
-  --accent-400: #5E8FFF;
-  --accent-500: #487FFF;
-  --accent-600: #3370FF;
-  --accent-700: #2B5FD9;
-  --accent-800: #2450B5;
-  --accent-900: #1D4091;
-
-  /* 品牌色透明档：hover 底 / 边框 / 聚焦环 */
-  --accent-a1: rgba(var(--accent-rgb), 0.1);
-  --accent-a3: rgba(var(--accent-rgb), 0.3);
-  --accent-a5: rgba(var(--accent-rgb), 0.5);
-  --accent-a7: rgba(var(--accent-rgb), 0.7);
-
-  /* ---------- 语义主色（兼容既有引用） ---------- */
-  --accent: var(--accent-600);
-  --accent-hover: var(--accent-700);
-  --accent-primary: var(--accent-600);
-  /* V2.13.2 暗色 parity（hallmark dark-mode）：文字用 accent 按模式重推导，
-     层级面区分内嵌/hover 语义——暗色下向上提亮，不再比面板更暗 */
-  --accent-text: var(--accent-600);
-  /* V2.13.2 暗色 parity：文字专用语义色（亮色=原值，暗色重推导） */
-  --danger-text: var(--danger);
-  --module-indigo-text: var(--module-indigo);
-  --logo-ear: var(--accent-600);
-  --surface-hover: var(--bg-tertiary);
-  --surface-inset: var(--bg-tertiary);
-  --head-surface: var(--bg-tertiary);
-  --accent-soft: var(--accent-50);
-
-  /* ---------- 导航（品牌性格保留） ---------- */
-  --nav: #1E3A5F;
-  --nav-hover: #16304F;
-
-  /* ---------- 背景与表面 ---------- */
-  --bg-primary: #F6F8F9;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: #F4F6F8;
-  --header-bg: rgba(255, 255, 255, 0.85);
-
-  /* ---------- 中性灰阶 ---------- */
-  --text-900: #111824;
-  --text-800: #1D2532;
-  --text-700: #383F50;
-  --text-600: #485264;
-  --text-500: #667085;
-  --text-400: #8A95A7;
-  --text-300: var(--border-high);
-  --text-200: #E8EBF0;
-
-  --text-primary: var(--text-800);
-  --text-secondary: var(--text-500);
-  --text-tertiary: var(--text-400);
-
-  /* ---------- 边框三级 ---------- */
-  --border-low: #E8EBF0;
-  --border-base: #DFE2EA;
-  --border-high: #C4CBD7;
-  --border-color: var(--border-base);
-
-  /* ---------- 状态色 ---------- */
-  --success: #12B76A;
-  --success-soft: #EDFBF3;
-  --danger: #D92D20;
-  --danger-soft: #FEF3F2;
-  --warning: #F79009;
-  --warning-soft: #FFFAEB;
-  --warning-strong: #AD6800;
-
-  /* ---------- 表面与遮罩（V2.13.1 UI 修复轮 P1 token 化补种） ---------- */
-  --paper: #FFFFFF;
-  --overlay: rgba(0, 0, 0, 0.5);
-  --overlay-soft: rgba(0, 0, 0, 0.4);
-  --shadow-color-softer: rgba(0, 0, 0, 0.02);
-  --shadow-color-soft: rgba(0, 0, 0, 0.05);
-  --shadow-color: rgba(0, 0, 0, 0.08);
-  --shadow-color-strong: rgba(0, 0, 0, 0.15);
-  --border-strong: #CBD5E1;
-  --scrollbar-thumb: #B8C0CE;
-  --scrollbar-thumb-hover: #98A2B4;
-
-  /* ---------- RGB 三元组（rgba(<rgb 三元组变量>, α) 形式引用） ---------- */
-  --accent-rgb: 51, 112, 255;
-  --warning-rgb: 247, 144, 9;
-  --success-rgb: 18, 183, 106;
-  --danger-rgb: 217, 45, 32;
-  --text-400-rgb: 138, 149, 167;
-  --module-violet-rgb: 139, 92, 246;
-
-  /* ---------- 模块识别色（与 design/palette.js 对齐） ---------- */
-  --module-indigo: #6366F1;
-  --module-indigo-rgb: 99, 102, 241;
-
-  /* ---------- 圆角刻度 ---------- */
-  --radius-xs: 0.25rem;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-semilg: 0.625rem;
-  --radius-lg: 0.75rem;
-  --radius-mdlg: 0.875rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
-
-  /* ---------- 间距刻度（4px 基数） ---------- */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-
-  /* ---------- 阴影刻度（品牌色相） ---------- */
-  --shadow-1: 0 1px 2px 0 rgba(19, 51, 107, 0.05), 0 0 1px 0 rgba(19, 51, 107, 0.08);
-  --shadow-2: 0 4px 4px 0 rgba(19, 51, 107, 0.05), 0 0 1px 0 rgba(19, 51, 107, 0.08);
-  --shadow-3: 0 4px 10px 0 rgba(19, 51, 107, 0.08), 0 0 1px 0 rgba(19, 51, 107, 0.08);
-  --shadow-4: 0 12px 16px -4px rgba(19, 51, 107, 0.2), 0 0 1px 0 rgba(19, 51, 107, 0.2);
-  --shadow-5: 0 20px 24px -8px rgba(19, 51, 107, 0.15), 0 0 1px 0 rgba(19, 51, 107, 0.15);
-  --shadow-6: 0 24px 48px -12px rgba(19, 51, 107, 0.2), 0 0 1px 0 rgba(19, 51, 107, 0.2);
-  --shadow-7: 0 32px 64px -12px rgba(19, 51, 107, 0.2), 0 0 1px 0 rgba(19, 51, 107, 0.2);
-  --shadow-focus: 0 0 0 3px rgba(var(--accent-rgb), 0.15);
-
-  /* ---------- 按钮尺寸刻度 ---------- */
-  --btn-h-xs: 24px;
-  --btn-h-sm: 32px;
-  --btn-h-md: 36px;
-  --btn-h-lg: 40px;
-
-  /* ---------- 字阶（V2.22.1 P0 新增；存量 px 同值迁移用） ---------- */
-  --text-2xs: 11px;
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-base: 14px;
-  --text-md: 16px;
-  --text-lg: 18px;
-  --text-xl: 20px;
-  --text-2xl: 24px;
-
-  /* ---------- 动效刻度（时长/缓动统一） ---------- */
-  --dur-1: 150ms;
-  --dur-2: 200ms;
-  --dur-3: 400ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  /* ---------- 层级 ---------- */
-  --z-header: 100;
-  --z-dropdown: 1000;
-
-  /* ---------- 间距补档（大区块） ---------- */
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-
-  /* ---------- 字体栈（含中文，移除未加载的 Web 字体） ---------- */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑',
-    'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
-  --font-mono: 'SF Mono', 'Cascadia Code', Consolas, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
-}
-
-/* ============================================================
-   P18 暗色模式令牌表（html[data-theme="dark"]）
-   浅色为默认；暗色覆盖语义令牌，中间档翻转后语义别名自动跟随
-   ============================================================ */
-[data-theme='dark'] {
-  --header-bg: rgba(13, 18, 28, 0.85);
-
-  --bg-primary: #121926;
-  --bg-secondary: #1A2332;
-  --bg-tertiary: #0C111B;
-
-  --text-900: #F2F5F9;
-  --text-800: var(--border-strong, #E8EBF0);
-  --text-700: #C9D1DC;
-  --text-600: #A8B3C2;
-  --text-500: #8A95A7;
-  --text-400: #667085;
-  --text-300: #4A5568;
-  --text-200: #2A3444;
-
-  --border-low: #232D3E;
-  --border-base: #2C3850;
-  --border-high: #3A4759;
-
-  --nav: var(--border-strong, #E8EBF0);
-  --accent-hover: var(--accent-400);
-  --accent-soft: rgba(var(--accent-rgb), 0.16);
-  --success-soft: rgba(var(--success-rgb), 0.14);
-  --danger-soft: rgba(var(--danger-rgb), 0.14);
-  --warning-soft: rgba(var(--warning-rgb), 0.14);
-
-  /* V2.13.2 暗色 parity 重推导（hallmark dark-mode）：accent 文字 chroma 降 L 升
-     （#3370FF 暗底 4.11:1 → #94B5FF 8.65:1）；内嵌/hover 面改半透明提亮，
-     修复「比面板更暗」的层级破洞；色相永不移动 */
-  --accent-text: var(--accent-300);
-  /* V2.13.2 暗色对比度根治（hallmark：chroma 降、L 升）：
-     text-400 3.17:1→5.2:1、danger 3.27→5.9、indigo 3.53→7.0 */
-  --text-400: #8A95A7;
-  --text-300: #667085;
-  --text-500: #9AA6B8;
-  --danger-text: #F87171;
-  --danger-hover: #F87171;
-  --module-indigo-text: #A5B4FC;
-  --logo-ear: var(--accent-300);
-  --surface-hover: rgba(var(--text-400-rgb), 0.08);
-  --surface-inset: rgba(var(--text-400-rgb), 0.08);
-  --head-surface: rgba(var(--text-400-rgb), 0.10);
-  --warning-strong: var(--warning);
-  --border-strong: #E8EBF0;
-  --scrollbar-thumb: #3A4759;
-  --scrollbar-thumb-hover: #4E5C73;
-
-  --shadow-1: 0 1px 2px 0 var(--overlay-soft, rgba(0, 0, 0, 0.4)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
-  --shadow-2: 0 4px 4px 0 rgba(0, 0, 0, 0.35), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
-  --shadow-3: 0 4px 10px 0 var(--overlay-soft, rgba(0, 0, 0, 0.4)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
-  --shadow-4: 0 12px 16px -4px var(--overlay, rgba(0, 0, 0, 0.5)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
-  --shadow-5: 0 20px 24px -8px var(--overlay, rgba(0, 0, 0, 0.45)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
-  --shadow-6: 0 24px 48px -12px var(--overlay, rgba(0, 0, 0, 0.5)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
-  --shadow-7: 0 32px 64px -12px var(--overlay, rgba(0, 0, 0, 0.5)), 0 0 1px 0 var(--overlay, rgba(0, 0, 0, 0.5));
-  --shadow-focus: 0 0 0 3px rgba(var(--accent-rgb), 0.25);
-
-  /* antd 组件暗色：V2.22.1 P1 起由 v4 darkAlgorithm（ConfigProvider theme）接管，
-     V2.13.2 的手写 .ant-* 逐组件覆盖已移除 */
-}
+/* 设计令牌已迁至 src/design/tokens.css（Phase 0 单源化，main.js 引入）；本文件只保留壳层样式 */
 /* V2.13.2 暗色 parity 根修复：html/body 此前无 color，UA 默认黑色兜底到所有未钉色容器 */
 html, body {
   color: var(--text-800);

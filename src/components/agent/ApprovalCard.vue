@@ -38,7 +38,7 @@ defineProps({
 defineEmits(['approve', 'reject'])
 
 const authStore = useAuthStore()
-const isAdmin = computed(() => authStore.isAdmin)
+const isAdmin = computed(() => authStore.hasPermission('agent:approval:manage'))
 </script>
 
 <style lang="scss" scoped>

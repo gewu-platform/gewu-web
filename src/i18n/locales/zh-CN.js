@@ -10,9 +10,27 @@ export default {
     "prompt": "模板",
     "monitor": "监控",
     "agent": "Agent",
-    "settings": "设置"
+    "settings": "设置",
+    "console": "控制台"
   },
-  "common": {
+
+  "admin": {
+    "console": "管理控制台",
+    "overview": "控制台概览",
+    "overviewDesc": "身份摘要与已开通模块入口（权限点 × 租户模块开通自动推导）",
+    "whoami": "当前身份",
+    "roles": "权限概览",
+    "permissionCount": "项权限点",
+    "platformAdmin": "平台管理员（全量）",
+    "tenantScope": "租户内授权",
+    "modulesTitle": "可用模块",
+    "models": "模型配置",
+    "schedules": "定时调度",
+    "schedulesDesc": "调度列表与启停（schedules:manage）；创建走 POST /api/schedules",
+    "schedulesHint": "启停同步 next_run_at 重算；删除接口存量问题待查（列表仅支持启停）",
+    "schedulesEmpty": "暂无调度",
+    "schName": "名称", "schCron": "周期", "schEnabled": "状态", "schNext": "下次触发", "schLast": "上次触发"
+  },  "common": {
     "confirm": "确认",
     "cancel": "取消",
     "save": "保存",
@@ -685,6 +703,8 @@ export default {
       "memory": "记忆管理",
       "audit": "审计日志",
       "enterprise": "企业化管理",
+      "members": "成员管理",
+      "roles": "角色权限",
       "grant": "Agent 授权"
     },
     "account": {
@@ -938,9 +958,48 @@ export default {
       "rechargeInvalid": "请输入有效金额",
       "statusChanged": "状态已更新",
       "quotaSaved": "配额已保存",
+      "moduleTitle": "菜单模块开通（R4.6）",
+      "moduleTenantPh": "租户 ID（平台管理员）",
+      "moduleHint": "关闭模块后菜单消失且对应管理 API 拦截；平台专属模块仅平台管理员可开",
+      "colModule": "模块", "colScope": "归属", "platformOnly": "平台专属", "tenantScope": "租户可开",
+      "moduleChanged": "模块开通已更新",
       "loadFailed": "企业化管理加载失败："
     },
-    "grant": {
+
+    "members": {
+      "title": "成员管理",
+      "desc": "本租户成员的创建/停用/重置密码/角色分配（R4.5）",
+      "usernamePh": "用户名", "nicknamePh": "昵称（可选）", "passwordPh": "初始密码（≥6位）",
+      "rolesPh": "选择角色",
+      "createBtn": "建成员", "refresh": "刷新",
+      "colUsername": "用户名", "colNickname": "昵称", "colRoles": "角色", "colStatus": "状态",
+      "enabled": "启用", "disabled": "停用",
+      "assignBtn": "分配角色", "resetPwdBtn": "重置密码", "enableBtn": "启用", "disableBtn": "停用",
+      "assignTitle": "分配角色",
+      "resetPwdTitle": "重置密码",
+      "pwdMin": "密码至少 6 位",
+      "pwdReset": "密码已重置",
+      "assigned": "角色已更新",
+      "statusChanged": "状态已更新",
+      "created": "成员已创建",
+      "saveBtn": "保存",
+      "loadFailed": "成员管理加载失败："
+    },
+    "roles": {
+      "title": "角色权限",
+      "desc": "自定义角色与权限点配置（菜单/功能可见性随权限点生效；内置角色只读）",
+      "codePh": "角色 code（如 ops-editor）", "namePh": "角色名称",
+      "createBtn": "建角色", "refresh": "刷新",
+      "colName": "名称", "colType": "类型", "colPerms": "权限点数",
+      "builtin": "内置", "custom": "自定义",
+      "editBtn": "配权限", "deleteBtn": "删除",
+      "permTitle": "权限点配置",
+      "created": "角色已创建", "saved": "权限已保存", "deleted": "角色已删除",
+      "deleteTitle": "删除角色",
+      "deleteHint": "删除后不可恢复；有用户绑定时将拒绝",
+      "saveBtn": "保存",
+      "loadFailed": "角色管理加载失败："
+    },    "grant": {
       "title": "Agent 授权管理",
       "desc": "受限 Agent 的申请/审批/回收（R9）",
       "pendingTitle": "待审批",

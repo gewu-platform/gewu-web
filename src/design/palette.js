@@ -50,6 +50,7 @@ export const MODULE_COLORS = {
   settingAudit: COLORS.brandDeep,
   // V3.0.0 企业化分区（enterprise 分支）
   settingEnterprise: COLORS.brand,
+  settingMembers: COLORS.teal,
   settingGrant: COLORS.violet
 };
 

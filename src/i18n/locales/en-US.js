@@ -10,9 +10,27 @@ export default {
     "prompt": "Templates",
     "monitor": "Monitor",
     "agent": "Agent",
-    "settings": "Settings"
+    "settings": "Settings",
+    "console": "Console"
   },
-  "common": {
+
+  "admin": {
+    "console": "Admin Console",
+    "overview": "Console Overview",
+    "overviewDesc": "Identity summary and enabled module entries (permissions × tenant module entitlement)",
+    "whoami": "Signed in as",
+    "roles": "Permissions",
+    "permissionCount": "permissions",
+    "platformAdmin": "Platform admin (all)",
+    "tenantScope": "Tenant-scoped",
+    "modulesTitle": "Available modules",
+    "models": "Model Config",
+    "schedules": "Schedules",
+    "schedulesDesc": "Schedule list and enable/disable (schedules:manage)",
+    "schedulesHint": "Toggle re-computes next_run_at; delete endpoint issue pending",
+    "schedulesEmpty": "No schedules",
+    "schName": "Name", "schCron": "Interval", "schEnabled": "Status", "schNext": "Next run", "schLast": "Last run"
+  },  "common": {
     "confirm": "Confirm",
     "cancel": "Cancel",
     "save": "Save",
@@ -685,6 +703,8 @@ export default {
       "memory": "Memory",
       "audit": "Audit Logs",
       "enterprise": "Enterprise",
+      "members": "Members",
+      "roles": "Roles",
       "grant": "Agent Grants"
     },
     "account": {
@@ -937,9 +957,48 @@ export default {
       "rechargeInvalid": "Please enter a valid amount",
       "statusChanged": "Status updated",
       "quotaSaved": "Quota saved",
+      "moduleTitle": "Menu Modules (R4.6)",
+      "moduleTenantPh": "Tenant ID (platform admin)",
+      "moduleHint": "Disabling hides menus and blocks related admin APIs; platform-only modules are platform-admin only",
+      "colModule": "Module", "colScope": "Scope", "platformOnly": "Platform only", "tenantScope": "Tenant-enabled",
+      "moduleChanged": "Module entitlement updated",
       "loadFailed": "Failed to load enterprise admin: "
     },
-    "grant": {
+
+    "members": {
+      "title": "Member Management",
+      "desc": "Create / disable / reset password / assign roles for tenant members (R4.5)",
+      "usernamePh": "Username", "nicknamePh": "Nickname (optional)", "passwordPh": "Initial password (≥6 chars)",
+      "rolesPh": "Select roles",
+      "createBtn": "Create", "refresh": "Refresh",
+      "colUsername": "Username", "colNickname": "Nickname", "colRoles": "Roles", "colStatus": "Status",
+      "enabled": "Enabled", "disabled": "Disabled",
+      "assignBtn": "Assign roles", "resetPwdBtn": "Reset password", "enableBtn": "Enable", "disableBtn": "Disable",
+      "assignTitle": "Assign roles",
+      "resetPwdTitle": "Reset password",
+      "pwdMin": "Password must be at least 6 characters",
+      "pwdReset": "Password reset",
+      "assigned": "Roles updated",
+      "statusChanged": "Status updated",
+      "created": "Member created",
+      "saveBtn": "Save",
+      "loadFailed": "Failed to load members: "
+    },
+    "roles": {
+      "title": "Roles & Permissions",
+      "desc": "Custom roles and permission points (menu visibility follows permissions; built-in roles read-only)",
+      "codePh": "Role code (e.g. ops-editor)", "namePh": "Role name",
+      "createBtn": "Create", "refresh": "Refresh",
+      "colName": "Name", "colType": "Type", "colPerms": "Permissions",
+      "builtin": "Built-in", "custom": "Custom",
+      "editBtn": "Permissions", "deleteBtn": "Delete",
+      "permTitle": "Permission points",
+      "created": "Role created", "saved": "Permissions saved", "deleted": "Role deleted",
+      "deleteTitle": "Delete role",
+      "deleteHint": "Cannot be undone; rejected when users are bound",
+      "saveBtn": "Save",
+      "loadFailed": "Failed to load roles: "
+    },    "grant": {
       "title": "Agent Grants",
       "desc": "Request / approve / revoke restricted agents (R9)",
       "pendingTitle": "Pending Requests",

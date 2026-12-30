@@ -45,3 +45,18 @@ export const listGrantsByAgent = (agentId) => api.get(`/agent/grants/agent/${age
 export const approveGrant = (id) => api.post(`/agent/grants/${id}/approve`, {})
 export const rejectGrant = (id, reason) => api.post(`/agent/grants/${id}/reject`, { reason })
 export const revokeGrant = (id) => api.post(`/agent/grants/${id}/revoke`, {})
+
+// ===== 治理面（R4.5）：成员管理 / 角色与权限配置 =====
+export const listMembers = (tenantId) => api.get('/user/members', { params: tenantId ? { tenantId } : {} })
+export const createMember = (payload) => api.post('/user/members', payload)
+export const setMemberStatus = (id, action) => api.post(`/user/members/${id}/${action}`)
+export const resetMemberPassword = (id, password) => api.post(`/user/members/${id}/reset-password`, { password })
+export const assignMemberRoles = (id, roleIds) => api.put(`/user/members/${id}/roles`, { roleIds })
+export const listRoles = () => api.get('/roles')
+export const listPermissionPoints = () => api.get('/roles/permissions')
+export const createRole = (payload) => api.post('/roles', payload)
+export const updateRole = (id, payload) => api.put(`/roles/${id}`, payload)
+export const deleteRole = (id) => api.delete(`/roles/${id}`)
+// ===== 租户模块开通（R4.6）=====
+export const listTenantModules = (tenantId) => api.get('/tenant-modules', { params: tenantId ? { tenantId } : {} })
+export const toggleTenantModule = (code, action, tenantId) => api.post(`/tenant-modules/${code}/${action}`, null, { params: tenantId ? { tenantId } : {} })

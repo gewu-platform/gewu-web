@@ -96,9 +96,6 @@
             <SectionPlugin v-else-if="activeCategory === 'section-plugin'" />
             <SectionSkill v-else-if="activeCategory === 'section-skill'" />
             <SectionMemory v-else-if="activeCategory === 'section-memory'" />
-            <SectionAudit v-else-if="activeCategory === 'section-audit'" />
-            <SectionEnterprise v-else-if="isAdminManaged && activeCategory === 'section-enterprise'" />
-            <SectionGrant v-else-if="isAdminManaged && activeCategory === 'section-grant'" />
           </div>
         </div>
 
@@ -132,15 +129,10 @@ import SectionData from '@/components/settings/SectionData.vue'
 import SectionPlugin from '@/components/settings/SectionPlugin.vue'
 import SectionSkill from '@/components/settings/SectionSkill.vue'
 import SectionMemory from '@/components/settings/SectionMemory.vue'
-import SectionAudit from '@/components/settings/SectionAudit.vue'
-import SectionEnterprise from '@/components/settings/SectionEnterprise.vue'
-import SectionGrant from '@/components/settings/SectionGrant.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
 const authStore = useAuthStore()
-const isAdminManaged = computed(() => authStore.hasPermission('settings:manage'))
-
 const contentRef = ref(null)
 const activeCategory = ref('section-account')
 
@@ -152,12 +144,7 @@ const categories = computed(() => [
   { id: 'section-plugin', label: t('settings.tabs.plugin'), color: MODULE_COLORS.settingPlugin },
   { id: 'section-skill', label: t('settings.tabs.skill'), color: MODULE_COLORS.settingSkill },
   { id: 'section-memory', label: t('settings.tabs.memory'), color: MODULE_COLORS.settingMemory },
-  { id: 'section-audit', label: t('settings.tabs.audit'), color: MODULE_COLORS.settingAudit },
-  // V3.0.0 企业化分区：仅 settings:manage 可见（enterprise 分支）
-  ...(isAdminManaged.value ? [
-    { id: 'section-enterprise', label: t('settings.tabs.enterprise'), color: MODULE_COLORS.settingEnterprise },
-    { id: 'section-grant', label: t('settings.tabs.grant'), color: MODULE_COLORS.settingGrant }
-  ] : [])
+  // V3.0.0 RBAC：企业化双分区——计费视图对 tenant:billing:manage（租户管理员）开放，授权审批对 agent:grants:manage 开放
 ])
 
 // 走查修复⑤：各模块配置页独立——左侧导航切换单一分区，不再右侧长滚动

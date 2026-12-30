@@ -28,10 +28,18 @@ export const useAuthStore = defineStore('auth', () => {
     accessCodes.value.length > 0 ||
     !!(user.value && (user.value.admin === true || user.value.username === 'admin'))
   )
+  // V3.0.0 R4.6：本租户已开通菜单模块 code 集（/me 透出；空集=未启用模块治理，全放行兼容）
+  const tenantModules = computed(() => (user.value && Array.isArray(user.value.tenantModules)) ? user.value.tenantModules : [])
+
   /** TC2 单点权限判断：后端权限点 key（如 agent:definitions:manage / settings:manage） */
   function hasPermission(code) {
     return accessCodes.value.includes(code)
   }
+  /** R4.6：模块开通判断——空集（未启用治理）或包含即通过 */
+  function hasModule(code) {
+    return tenantModules.value.length === 0 || tenantModules.value.includes(code)
+  }
+
 
   // Actions
   async function login(credentials) {
@@ -210,6 +218,8 @@ export const useAuthStore = defineStore('auth', () => {
     hasError,
     isAdmin,
     accessCodes,
+    hasModule,
+    tenantModules,
     hasPermission,
 
     // Actions
