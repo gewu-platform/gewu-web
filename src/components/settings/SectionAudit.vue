@@ -19,6 +19,7 @@
         <a-input v-model:value="auditFilter.actor" :placeholder="$t('settings.audit.actorPh')" style="width: 220px" allow-clear />
         <a-input v-model:value="auditFilter.action" :placeholder="$t('settings.audit.actionPh')" style="width: 220px" allow-clear />
         <a-input v-model:value="auditFilter.targetType" :placeholder="$t('settings.audit.targetPh')" style="width: 220px" allow-clear />
+        <a-input-number v-model:value="auditFilter.tenantId" :min="1" :placeholder="$t('settings.audit.tenantPh')" style="width: 130px" />
         <GButton variant="primary" size="md" @click="loadAuditLogs">{{ $t('settings.audit.refresh') }}</GButton>
       </div>
 
@@ -65,7 +66,7 @@ const { t } = useI18n()
 
 const auditLogs = ref([])
 const auditLoading = ref(false)
-const auditFilter = reactive({ actor: '', action: '', targetType: '' })
+const auditFilter = reactive({ actor: '', action: '', targetType: '', tenantId: undefined })
 
 async function loadAuditLogs() {
   auditLoading.value = true
@@ -74,6 +75,7 @@ async function loadAuditLogs() {
     if (auditFilter.actor) params.actor = auditFilter.actor
     if (auditFilter.action) params.action = auditFilter.action
     if (auditFilter.targetType) params.targetType = auditFilter.targetType
+if (auditFilter.tenantId) params.tenantId = auditFilter.tenantId
     const r = await listAuditLogs(params)
     let d = r && (r.data !== undefined ? r.data : r)
     if (d && d.data !== undefined) d = d.data

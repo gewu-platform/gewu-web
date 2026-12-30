@@ -66,6 +66,16 @@
                 <rect x="8" y="2" width="8" height="4" rx="1"/>
                 <path d="M9 12h6"/><path d="M9 16h6"/>
               </svg>
+              <!-- V3.0.0 企业化：租户/计费（briefcase）与授权（lock） -->
+              <svg v-if="cat.id === 'section-enterprise'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="7" width="18" height="13" rx="2"/>
+                <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <line x1="3" y1="13" x2="21" y2="13"/>
+              </svg>
+              <svg v-if="cat.id === 'section-grant'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
             </div>
             <span class="settings-nav-item-label">{{ cat.label }}</span>
             <svg class="settings-nav-item-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -87,6 +97,8 @@
             <SectionSkill v-else-if="activeCategory === 'section-skill'" />
             <SectionMemory v-else-if="activeCategory === 'section-memory'" />
             <SectionAudit v-else-if="activeCategory === 'section-audit'" />
+            <SectionEnterprise v-else-if="isAdminManaged && activeCategory === 'section-enterprise'" />
+            <SectionGrant v-else-if="isAdminManaged && activeCategory === 'section-grant'" />
           </div>
         </div>
 
@@ -121,8 +133,13 @@ import SectionPlugin from '@/components/settings/SectionPlugin.vue'
 import SectionSkill from '@/components/settings/SectionSkill.vue'
 import SectionMemory from '@/components/settings/SectionMemory.vue'
 import SectionAudit from '@/components/settings/SectionAudit.vue'
+import SectionEnterprise from '@/components/settings/SectionEnterprise.vue'
+import SectionGrant from '@/components/settings/SectionGrant.vue'
+import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
+const authStore = useAuthStore()
+const isAdminManaged = computed(() => authStore.hasPermission('settings:manage'))
 
 const contentRef = ref(null)
 const activeCategory = ref('section-account')
@@ -135,7 +152,12 @@ const categories = computed(() => [
   { id: 'section-plugin', label: t('settings.tabs.plugin'), color: MODULE_COLORS.settingPlugin },
   { id: 'section-skill', label: t('settings.tabs.skill'), color: MODULE_COLORS.settingSkill },
   { id: 'section-memory', label: t('settings.tabs.memory'), color: MODULE_COLORS.settingMemory },
-  { id: 'section-audit', label: t('settings.tabs.audit'), color: MODULE_COLORS.settingAudit }
+  { id: 'section-audit', label: t('settings.tabs.audit'), color: MODULE_COLORS.settingAudit },
+  // V3.0.0 企业化分区：仅 settings:manage 可见（enterprise 分支）
+  ...(isAdminManaged.value ? [
+    { id: 'section-enterprise', label: t('settings.tabs.enterprise'), color: MODULE_COLORS.settingEnterprise },
+    { id: 'section-grant', label: t('settings.tabs.grant'), color: MODULE_COLORS.settingGrant }
+  ] : [])
 ])
 
 // 走查修复⑤：各模块配置页独立——左侧导航切换单一分区，不再右侧长滚动

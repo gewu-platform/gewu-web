@@ -47,7 +47,10 @@ export const MODULE_COLORS = {
   settingPlugin: COLORS.teal,
   settingSkill: COLORS.green,
   settingMemory: COLORS.pink,
-  settingAudit: COLORS.brandDeep
+  settingAudit: COLORS.brandDeep,
+  // V3.0.0 企业化分区（enterprise 分支）
+  settingEnterprise: COLORS.brand,
+  settingGrant: COLORS.violet
 };
 
 /**
