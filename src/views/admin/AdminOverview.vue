@@ -53,7 +53,7 @@ const entries = computed(() =>
 <style scoped>
 .admin-overview__identity {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
@@ -63,6 +63,7 @@ const entries = computed(() =>
   font-weight: 600;
   color: var(--text-900);
 }
+.admin-shell-page { max-width: 1280px; }
 .admin-overview__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));

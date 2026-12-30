@@ -6,7 +6,7 @@
       <GButton variant="ghost" size="sm" @click="$emit('retry')">重试</GButton>
     </div>
     <div v-else-if="!rows.length" class="g-table__state">
-      <GEmpty :text="emptyText || '暂无数据'" />
+      <GEmpty :title="emptyText || '暂无数据'" />
     </div>
     <div v-else class="g-table__scroll">
       <table class="g-table__table">

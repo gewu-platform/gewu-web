@@ -205,6 +205,7 @@ import { ADMIN_MODULES, isEntryVisible } from '@/design/modules'
 
 const authStore = useAuthStore()
 // Phase 1：管理控制台入口——任一控制台模块可见即显示（权限点 × 模块开通）
+const { refreshProfile } = authStore
 const canConsole = computed(() =>
   ADMIN_MODULES.some(e => e.code !== 'overview' && isEntryVisible(e, authStore)))
 const { t: tFn } = useI18n()
@@ -304,7 +305,8 @@ if (typeof window !== 'undefined') {
 
 onMounted(async () => {
   await checkBackend()
-  setInterval(checkBackend, 30000)
+  refreshProfile()
+setInterval(checkBackend, 30000)
   document.addEventListener('click', handleClickOutside)
   window.addEventListener('keydown', handleKeydown)
 })

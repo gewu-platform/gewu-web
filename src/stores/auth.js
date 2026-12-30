@@ -37,6 +37,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
   /** R4.6：模块开通判断——空集（未启用治理）或包含即通过 */
   function hasModule(code) {
+    if (user.value && user.value.admin === true) return true // 平台管理员不受租户模块开通限制
     return tenantModules.value.length === 0 || tenantModules.value.includes(code)
   }
 
@@ -150,6 +151,25 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.removeItem('user')
   }
 
+  /**
+   * R4.6/R4.7：登录态挂载后从 /api/auth/me 刷新用户快照——
+   * localStorage 缓存的 accessCodes/tenantModules 是登录时刻的快照，
+   * 后端权限点/模块开通变更后需刷新（否则导航停留在旧权限）。静默失败不阻断。
+   */
+  async function refreshProfile() {
+    if (!token.value) return
+    try {
+      const res = await getCurrentUser()
+      const data = res && res.data ? res.data : null
+      if (data && data.username) {
+        user.value = data
+        localStorage.setItem('user', JSON.stringify(data))
+      }
+    } catch (e) {
+      // 401 由 auth-expired 事件统一处理；此处静默
+    }
+  }
+
   function checkAuthStatus() {
     const storedToken = localStorage.getItem('auth-token')
     const storedUser = localStorage.getItem('user')
@@ -228,6 +248,7 @@ export const useAuthStore = defineStore('auth', () => {
     logout,
     clearSession,
     checkAuthStatus,
+    refreshProfile,
     showLogin,
     showRegister,
     hideModal,

@@ -90,6 +90,8 @@ export function isEntryVisible(entry, authStore) {
   if (!permOk) return false
   // 模块开通：overview 随 admin 区；其余按模块 code（无对应模块开通行时 hasModule 返回 true，兼容空集）
   if (entry.code === 'overview') return true
+  // 平台管理员：全部控制台模块可见（不受租户开通限制）
+  if (authStore.user && authStore.user.admin === true) return true
   return authStore.hasModule ? authStore.hasModule(entry.code) : true
 }
 
