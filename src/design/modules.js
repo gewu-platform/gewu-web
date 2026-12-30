@@ -42,6 +42,11 @@ export const ADMIN_MODULES = [
     children: []
   },
   {
+    code: 'bot', nameKey: 'admin.bot', route: '/admin/bot', icon: 'bot',
+    permission: ['agent:definitions:manage', 'settings:manage'],
+    children: []
+  },
+  {
     code: 'enterprise', nameKey: 'settings.tabs.enterprise', route: '/admin/enterprise', icon: 'building',
     permission: 'tenant:billing:manage',
     children: []

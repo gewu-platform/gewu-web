@@ -14,71 +14,57 @@
     </div>
 
     <!-- 待审批队列 -->
-    <div class="memory-panel">
-      <div class="memory-toolbar">
-        <h3 class="panel-subtitle">{{ $t('settings.grant.pendingTitle') }}</h3>
+    <GFormSection :title="$t('settings.grant.pendingTitle')">
+      <template #extra>
         <GButton variant="primary" size="md" @click="loadPending">{{ $t('settings.grant.refresh') }}</GButton>
-      </div>
-      <table v-if="pending.length" class="memory-table">
-        <thead>
-          <tr>
-            <th>ID</th><th>{{ $t('settings.grant.colAgent') }}</th><th>{{ $t('settings.grant.colUser') }}</th>
-            <th>{{ $t('settings.grant.colNote') }}</th><th>{{ $t('settings.grant.colTime') }}</th><th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="g in pending" :key="g.id">
-            <td>{{ g.id }}</td>
-            <td><span class="memory-cat cat-fact">{{ g.agentId }}</span></td>
-            <td>{{ g.subjectId }}</td>
-            <td>{{ g.requestNote || '-' }}</td>
-            <td class="memory-td-time">{{ fmt(g.createTime) }}</td>
-            <td>
-              <GButton variant="primary" size="sm" @click="onApprove(g)">{{ $t('settings.grant.approveBtn') }}</GButton>
-              <GButton variant="ghost" size="sm" @click="onReject(g)">{{ $t('settings.grant.rejectBtn') }}</GButton>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p v-else class="section-desc">{{ $t('settings.grant.noPending') }}</p>
-    </div>
+      </template>
+      <GTable :columns="pendingColumns" :rows="pending" row-key="id" :loading="pendingLoading"
+              :empty-text="$t('settings.grant.noPending')">
+        <template #cell-agentId="{ row }"><GStatusTag tone="info" :text="row.agentId" /></template>
+        <template #cell-subjectId="{ row }">{{ row.subjectId }}</template>
+        <template #cell-createTime="{ row }">{{ fmt(row.createTime) }}</template>
+        <template #cell-actions="{ row }">
+          <GButton variant="primary" size="sm" @click="onApprove(row)">{{ $t('settings.grant.approveBtn') }}</GButton>
+          <GButton variant="ghost" size="sm" @click="onReject(row)">{{ $t('settings.grant.rejectBtn') }}</GButton>
+        </template>
+      </GTable>
+    </GFormSection>
 
     <!-- 按 Agent 查授权 -->
-    <div class="memory-panel">
-      <div class="memory-toolbar">
-        <h3 class="panel-subtitle">{{ $t('settings.grant.byAgentTitle') }}</h3>
+    <GFormSection :title="$t('settings.grant.byAgentTitle')">
+      <GFilterBar>
         <a-input v-model:value="queryAgentId" :placeholder="$t('settings.grant.agentPh')" style="width: 240px" />
-        <GButton variant="primary" size="md" :disabled="!queryAgentId" @click="loadByAgent">{{ $t('settings.grant.queryBtn') }}</GButton>
-      </div>
-      <table v-if="grants.length" class="memory-table">
-        <thead>
-          <tr>
-            <th>ID</th><th>{{ $t('settings.grant.colUser') }}</th><th>{{ $t('settings.grant.colSubjectType') }}</th>
-            <th>{{ $t('settings.grant.colStatus') }}</th><th>{{ $t('settings.grant.colTime') }}</th><th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="g in grants" :key="g.id">
-            <td>{{ g.id }}</td>
-            <td>{{ g.subjectId }}</td>
-            <td>{{ g.subjectType }}</td>
-            <td><span class="memory-cat" :class="grantTone(g.status)">{{ g.status }}</span></td>
-            <td class="memory-td-time">{{ fmt(g.updateTime || g.createTime) }}</td>
-            <td>
-              <GButton v-if="g.status === 'granted'" variant="ghost" size="sm" @click="onRevoke(g)">{{ $t('settings.grant.revokeBtn') }}</GButton>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+        <template #actions>
+          <GButton variant="primary" size="md" :disabled="!queryAgentId" @click="loadByAgent">
+            {{ $t('settings.grant.queryBtn') }}
+          </GButton>
+        </template>
+      </GFilterBar>
+      <GTable :columns="grantColumns" :rows="grants" row-key="id" :loading="grantsLoading">
+        <template #cell-status="{ row }">
+          <GStatusTag :tone="row.status === 'granted' ? 'success' : (row.status === 'pending' ? 'warning' : 'danger')"
+                      :text="row.status" />
+        </template>
+        <template #cell-time="{ row }">{{ fmt(row.updateTime || row.createTime) }}</template>
+        <template #cell-actions="{ row }">
+          <GButton v-if="row.status === 'granted'" variant="ghost" size="sm" @click="onRevoke(row)">
+            {{ $t('settings.grant.revokeBtn') }}
+          </GButton>
+        </template>
+      </GTable>
+    </GFormSection>
   </section>
 </template>
 
 <script setup>
-import { ref, onMounted, h } from 'vue'
+import { ref, computed, onMounted, h } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { message, Modal, Input } from 'ant-design-vue'
 import GButton from '@/components/ui/GButton.vue'
+import GTable from '@/components/ui/GTable.vue'
+import GFilterBar from '@/components/ui/GFilterBar.vue'
+import GFormSection from '@/components/ui/GFormSection.vue'
+import GStatusTag from '@/components/ui/GStatusTag.vue'
 import { listPendingGrants, listGrantsByAgent, approveGrant, rejectGrant, revokeGrant } from '@/api/enterprise'
 
 const { t } = useI18n()
@@ -86,30 +72,50 @@ const { t } = useI18n()
 const pending = ref([])
 const grants = ref([])
 const queryAgentId = ref('')
+const pendingLoading = ref(false)
+const grantsLoading = ref(false)
 
-function fmt(v) {
-  return v ? String(v).replace('T', ' ').slice(0, 19) : '-'
-}
+const pendingColumns = computed(() => [
+  { key: 'id', title: 'ID', width: '56px' },
+  { key: 'agentId', title: t('settings.grant.colAgent') },
+  { key: 'subjectId', title: t('settings.grant.colUser') },
+  { key: 'requestNote', title: t('settings.grant.colNote') },
+  { key: 'createTime', title: t('settings.grant.colTime'), width: '150px' },
+  { key: 'actions', title: '', width: '150px' }
+])
 
-function grantTone(status) {
-  return status === 'granted' ? 'cat-fact' : (status === 'pending' ? 'cat-tip' : 'cat-risk')
-}
+const grantColumns = computed(() => [
+  { key: 'id', title: 'ID', width: '56px' },
+  { key: 'subjectId', title: t('settings.grant.colUser') },
+  { key: 'subjectType', title: t('settings.grant.colSubjectType') },
+  { key: 'status', title: t('settings.grant.colStatus'), width: '100px' },
+  { key: 'time', title: t('settings.grant.colTime'), width: '150px' },
+  { key: 'actions', title: '', width: '90px' }
+])
+
+function fmt(v) { return v ? String(v).replace('T', ' ').slice(0, 19) : '-' }
 
 async function loadPending() {
+  pendingLoading.value = true
   try {
     const res = await listPendingGrants()
     pending.value = res.data || []
   } catch (e) {
     message.error(t('settings.grant.loadFailed') + (e.response?.data?.message || e.message))
+  } finally {
+    pendingLoading.value = false
   }
 }
 
 async function loadByAgent() {
+  grantsLoading.value = true
   try {
     const res = await listGrantsByAgent(queryAgentId.value.trim())
     grants.value = res.data || []
   } catch (e) {
     message.error(t('settings.grant.loadFailed') + (e.response?.data?.message || e.message))
+  } finally {
+    grantsLoading.value = false
   }
 }
 

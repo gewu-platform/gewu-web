@@ -29,7 +29,20 @@ export default {
     "schedulesDesc": "Schedule list and enable/disable (schedules:manage)",
     "schedulesHint": "Toggle re-computes next_run_at; delete endpoint issue pending",
     "schedulesEmpty": "No schedules",
-    "schName": "Name", "schCron": "Interval", "schEnabled": "Status", "schNext": "Next run", "schLast": "Last run"
+    "schName": "Name", "schCron": "Interval", "schEnabled": "Status", "schNext": "Next run", "schLast": "Last run",
+    "bot": "Autonomous Bots",
+    "botDesc": "Bot triggers (schedule/event/manual), manual invoke and inbox (R10)",
+    "botPick": "Select a bot (agent_definition role=bot)",
+    "botInvoke": "Invoke",
+    "botInvokePh": "Task text (empty = inbox only)",
+    "botInvoked": "Accepted",
+    "botTriggerAdd": "New trigger",
+    "botTriggers": "Triggers",
+    "botTriggersDesc": "schedule reuses scheduler; event attaches to event bus",
+    "botTriggerType": "Type", "botTriggerRule": "Rule", "botTriggerPrompt": "Prompt",
+    "botInbox": "Inbox",
+    "botInboxDesc": "Bot-to-bot / bot-to-session messages; injected and consumed on bot run",
+    "botInboxFrom": "From", "botInboxContent": "Content", "botInboxStatus": "Status"
   },  "common": {
     "confirm": "Confirm",
     "cancel": "Cancel",

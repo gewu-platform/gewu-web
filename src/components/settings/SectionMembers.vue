@@ -15,44 +15,37 @@
       </div>
     </div>
 
-    <div class="memory-panel">
-      <div class="memory-toolbar">
-        <a-input v-model:value="newMember.username" :placeholder="$t('settings.members.usernamePh')" style="width: 160px" />
-        <a-input v-model:value="newMember.nickname" :placeholder="$t('settings.members.nicknamePh')" style="width: 140px" />
+    <GFormSection>
+      <GFilterBar>
+        <a-input v-model:value="newMember.username" :placeholder="$t('settings.members.usernamePh')" style="width: 150px" />
+        <a-input v-model:value="newMember.nickname" :placeholder="$t('settings.members.nicknamePh')" style="width: 130px" />
         <a-input-password v-model:value="newMember.password" :placeholder="$t('settings.members.passwordPh')" style="width: 160px" />
-        <a-select v-model:value="newMember.roleIds" mode="multiple" :placeholder="$t('settings.members.rolesPh')" style="min-width: 180px" :options="roleOptions" />
-        <GButton variant="primary" size="md" :disabled="!newMember.username || !newMember.password" @click="onCreate">
-          {{ $t('settings.members.createBtn') }}
-        </GButton>
-        <GButton variant="primary" size="md" @click="loadAll">{{ $t('settings.members.refresh') }}</GButton>
-      </div>
+        <a-select v-model:value="newMember.roleIds" mode="multiple" :placeholder="$t('settings.members.rolesPh')"
+                  style="min-width: 170px" :options="roleOptions" />
+        <template #actions>
+          <GButton variant="primary" size="md" :disabled="!newMember.username || !newMember.password" @click="onCreate">
+            {{ $t('settings.members.createBtn') }}
+          </GButton>
+          <GButton variant="primary" size="md" @click="loadAll">{{ $t('settings.members.refresh') }}</GButton>
+        </template>
+      </GFilterBar>
 
-      <table v-if="members.length" class="memory-table">
-        <thead>
-          <tr>
-            <th>{{ $t('settings.members.colUsername') }}</th>
-            <th>{{ $t('settings.members.colNickname') }}</th>
-            <th>{{ $t('settings.members.colRoles') }}</th>
-            <th>{{ $t('settings.members.colStatus') }}</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="m in members" :key="m.id">
-            <td>{{ m.username }}</td>
-            <td>{{ m.nickname || '-' }}</td>
-            <td><span v-for="r in m.roles" :key="r" class="memory-cat cat-fact" style="margin-right:4px">{{ r }}</span></td>
-            <td><span class="memory-cat" :class="m.status === 1 ? 'cat-fact' : 'cat-risk'">{{ m.status === 1 ? $t('settings.members.enabled') : $t('settings.members.disabled') }}</span></td>
-            <td>
-              <GButton variant="ghost" size="sm" @click="onAssign(m)">{{ $t('settings.members.assignBtn') }}</GButton>
-              <GButton variant="ghost" size="sm" @click="onResetPwd(m)">{{ $t('settings.members.resetPwdBtn') }}</GButton>
-              <GButton v-if="m.status === 1" variant="ghost" size="sm" @click="onToggle(m, false)">{{ $t('settings.members.disableBtn') }}</GButton>
-              <GButton v-else variant="ghost" size="sm" @click="onToggle(m, true)">{{ $t('settings.members.enableBtn') }}</GButton>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      <GTable :columns="columns" :rows="members" row-key="id" :loading="loading" :error="error" @retry="loadAll">
+        <template #cell-roles="{ row }">
+          <GStatusTag v-for="r in row.roles" :key="r" tone="info" :text="r" style="margin-right: 4px" />
+        </template>
+        <template #cell-status="{ row }">
+          <GStatusTag :tone="row.status === 1 ? 'success' : 'danger'"
+                      :text="row.status === 1 ? $t('settings.members.enabled') : $t('settings.members.disabled')" />
+        </template>
+        <template #cell-actions="{ row }">
+          <GButton variant="ghost" size="sm" @click="onAssign(row)">{{ $t('settings.members.assignBtn') }}</GButton>
+          <GButton variant="ghost" size="sm" @click="onResetPwd(row)">{{ $t('settings.members.resetPwdBtn') }}</GButton>
+          <GButton v-if="row.status === 1" variant="ghost" size="sm" @click="onToggle(row, false)">{{ $t('settings.members.disableBtn') }}</GButton>
+          <GButton v-else variant="ghost" size="sm" @click="onToggle(row, true)">{{ $t('settings.members.enableBtn') }}</GButton>
+        </template>
+      </GTable>
+    </GFormSection>
   </section>
 </template>
 
@@ -61,23 +54,41 @@ import { ref, onMounted, computed, h } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { message, Modal, Input, Select } from 'ant-design-vue'
 import GButton from '@/components/ui/GButton.vue'
+import GTable from '@/components/ui/GTable.vue'
+import GFilterBar from '@/components/ui/GFilterBar.vue'
+import GFormSection from '@/components/ui/GFormSection.vue'
+import GStatusTag from '@/components/ui/GStatusTag.vue'
 import { listMembers, createMember, setMemberStatus, resetMemberPassword, assignMemberRoles, listRoles } from '@/api/enterprise'
 
 const { t } = useI18n()
 
 const members = ref([])
 const roles = ref([])
+const loading = ref(false)
+const error = ref('')
 const newMember = ref({ username: '', nickname: '', password: '', roleIds: [] })
+
+const columns = computed(() => [
+  { key: 'username', title: t('settings.members.colUsername') },
+  { key: 'nickname', title: t('settings.members.colNickname') },
+  { key: 'roles', title: t('settings.members.colRoles') },
+  { key: 'status', title: t('settings.members.colStatus'), width: '88px' },
+  { key: 'actions', title: '', width: '230px' }
+])
 
 const roleOptions = computed(() => roles.value.map(r => ({ label: `${r.name} (${r.code})`, value: r.id })))
 
 async function loadAll() {
+  loading.value = true
+  error.value = ''
   try {
     const [m, r] = await Promise.all([listMembers(), listRoles()])
     members.value = m.data || []
     roles.value = r.data || []
   } catch (e) {
-    message.error(t('settings.members.loadFailed') + (e.response?.data?.message || e.message))
+    error.value = e.response?.data?.message || e.message
+  } finally {
+    loading.value = false
   }
 }
 

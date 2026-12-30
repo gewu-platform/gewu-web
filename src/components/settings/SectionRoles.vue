@@ -12,63 +12,76 @@
       </div>
     </div>
 
-    <div class="memory-panel">
-      <div class="memory-toolbar">
-        <a-input v-model:value="newRole.code" :placeholder="$t('settings.roles.codePh')" style="width: 160px" />
-        <a-input v-model:value="newRole.name" :placeholder="$t('settings.roles.namePh')" style="width: 160px" />
-        <GButton variant="primary" size="md" :disabled="!newRole.code || !newRole.name" @click="onCreate">
-          {{ $t('settings.roles.createBtn') }}
-        </GButton>
-        <GButton variant="primary" size="md" @click="loadAll">{{ $t('settings.roles.refresh') }}</GButton>
-      </div>
+    <GFormSection>
+      <GFilterBar>
+        <a-input v-model:value="newRole.code" :placeholder="$t('settings.roles.codePh')" style="width: 170px" />
+        <a-input v-model:value="newRole.name" :placeholder="$t('settings.roles.namePh')" style="width: 150px" />
+        <template #actions>
+          <GButton variant="primary" size="md" :disabled="!newRole.code || !newRole.name" @click="onCreate">
+            {{ $t('settings.roles.createBtn') }}
+          </GButton>
+          <GButton variant="primary" size="md" @click="loadAll">{{ $t('settings.roles.refresh') }}</GButton>
+        </template>
+      </GFilterBar>
 
-      <table v-if="roles.length" class="memory-table">
-        <thead>
-          <tr>
-            <th>code</th>
-            <th>{{ $t('settings.roles.colName') }}</th>
-            <th>{{ $t('settings.roles.colType') }}</th>
-            <th>{{ $t('settings.roles.colPerms') }}</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="r in roles" :key="r.id">
-            <td><span class="memory-cat cat-fact">{{ r.code }}</span></td>
-            <td>{{ r.name }}</td>
-            <td><span class="memory-cat" :class="r.builtin ? 'cat-tip' : 'cat-fact'">{{ r.builtin ? $t('settings.roles.builtin') : $t('settings.roles.custom') }}</span></td>
-            <td>{{ (r.permissions || []).length }}</td>
-            <td>
-              <GButton v-if="!r.builtin" variant="ghost" size="sm" @click="onEdit(r)">{{ $t('settings.roles.editBtn') }}</GButton>
-              <GButton v-if="!r.builtin" variant="ghost" size="sm" @click="onDelete(r)">{{ $t('settings.roles.deleteBtn') }}</GButton>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      <GTable :columns="columns" :rows="roles" row-key="id" :loading="loading" :error="error" @retry="loadAll">
+        <template #cell-code="{ row }"><GStatusTag tone="info" :text="row.code" /></template>
+        <template #cell-type="{ row }">
+          <GStatusTag :tone="row.builtin ? 'warning' : 'success'"
+                      :text="row.builtin ? $t('settings.roles.builtin') : $t('settings.roles.custom')" />
+        </template>
+        <template #cell-perms="{ row }">
+          <span :title="(row.permissions || []).join(', ')">{{ (row.permissions || []).length }}</span>
+        </template>
+        <template #cell-actions="{ row }">
+          <template v-if="!row.builtin">
+            <GButton variant="ghost" size="sm" @click="onEdit(row)">{{ $t('settings.roles.editBtn') }}</GButton>
+            <GButton variant="ghost" size="sm" @click="onDelete(row)">{{ $t('settings.roles.deleteBtn') }}</GButton>
+          </template>
+        </template>
+      </GTable>
+    </GFormSection>
   </section>
 </template>
 
 <script setup>
-import { ref, onMounted, h } from 'vue'
+import { ref, computed, onMounted, h } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { message, Modal, Checkbox } from 'ant-design-vue'
 import GButton from '@/components/ui/GButton.vue'
+import GTable from '@/components/ui/GTable.vue'
+import GFilterBar from '@/components/ui/GFilterBar.vue'
+import GFormSection from '@/components/ui/GFormSection.vue'
+import GStatusTag from '@/components/ui/GStatusTag.vue'
 import { listRoles, listPermissionPoints, createRole, updateRole, deleteRole } from '@/api/enterprise'
 
 const { t } = useI18n()
 
 const roles = ref([])
 const permPoints = ref([])
+const loading = ref(false)
+const error = ref('')
 const newRole = ref({ code: '', name: '' })
 
+const columns = computed(() => [
+  { key: 'code', title: 'code', width: '170px' },
+  { key: 'name', title: t('settings.roles.colName') },
+  { key: 'type', title: t('settings.roles.colType'), width: '92px' },
+  { key: 'perms', title: t('settings.roles.colPerms'), width: '96px' },
+  { key: 'actions', title: '', width: '150px' }
+])
+
 async function loadAll() {
+  loading.value = true
+  error.value = ''
   try {
     const [r, p] = await Promise.all([listRoles(), listPermissionPoints()])
     roles.value = r.data || []
     permPoints.value = p.data || []
   } catch (e) {
-    message.error(t('settings.roles.loadFailed') + (e.response?.data?.message || e.message))
+    error.value = e.response?.data?.message || e.message
+  } finally {
+    loading.value = false
   }
 }
 

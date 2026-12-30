@@ -29,7 +29,20 @@ export default {
     "schedulesDesc": "调度列表与启停（schedules:manage）；创建走 POST /api/schedules",
     "schedulesHint": "启停同步 next_run_at 重算；删除接口存量问题待查（列表仅支持启停）",
     "schedulesEmpty": "暂无调度",
-    "schName": "名称", "schCron": "周期", "schEnabled": "状态", "schNext": "下次触发", "schLast": "上次触发"
+    "schName": "名称", "schCron": "周期", "schEnabled": "状态", "schNext": "下次触发", "schLast": "上次触发",
+    "bot": "自主 Bot",
+    "botDesc": "Bot 触发器（schedule/event/manual）、手动触发与收件箱（R10）",
+    "botPick": "选择 Bot（agent_definition role=bot）",
+    "botInvoke": "手动触发",
+    "botInvokePh": "任务文本（可空：仅消费收件箱）",
+    "botInvoked": "已受理",
+    "botTriggerAdd": "新建触发器",
+    "botTriggers": "触发器",
+    "botTriggersDesc": "schedule 型复用调度触发面（自动落调度行）；event 型挂事件总线（inbox.message/agent.turn_completed）",
+    "botTriggerType": "类型", "botTriggerRule": "规则", "botTriggerPrompt": "任务模板",
+    "botInbox": "收件箱",
+    "botInboxDesc": "Bot 间/Bot↔会话消息；Bot 触发时注入并标记 consumed",
+    "botInboxFrom": "来源", "botInboxContent": "内容", "botInboxStatus": "状态"
   },  "common": {
     "confirm": "确认",
     "cancel": "取消",

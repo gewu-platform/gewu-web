@@ -73,6 +73,12 @@ const routes = [
         meta: { title: '定时调度', permission: ['settings:manage', 'schedules:manage'], module: 'schedules' }
       },
       {
+        path: 'bot',
+        name: 'admin-bot',
+        component: () => import('@/views/admin/AdminBotView.vue'),
+        meta: { title: '自主 Bot', permission: ['agent:definitions:manage', 'settings:manage'], module: 'bot' }
+      },
+      {
         path: 'enterprise',
         name: 'admin-enterprise',
         component: () => import('@/views/admin/AdminSectionPage.vue'),
