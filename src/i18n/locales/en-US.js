@@ -644,6 +644,8 @@ export default {
       "role": "Role",
       "roleWorker": "Worker (cannot dispatch)",
       "roleMaster": "master (can dispatch sub-agents)",
+      "roleBot": "Bot (autonomous; managed in Console → Bots)",
+      
       "workers": "Allowed sub-agents (multi-select, non-master only)",
       "workersEmpty": "No selectable sub-agents (create a worker first)",
       "approval": "Approval policy",

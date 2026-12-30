@@ -644,6 +644,8 @@ export default {
       "role": "角色",
       "roleWorker": "普通 Agent（不可派发）",
       "roleMaster": "master（可派发子 Agent）",
+      "roleBot": "Bot（自主机器人，管理在 控制台→自主 Bot）",
+      
       "workers": "允许派发的子 Agent（多选，仅列非 master）",
       "workersEmpty": "暂无可选子 Agent（先创建普通 Agent）",
       "approval": "审批策略",

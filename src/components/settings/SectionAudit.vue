@@ -14,52 +14,45 @@
       </div>
     </div>
 
-    <div class="memory-panel">
-      <div class="memory-toolbar audit-toolbar">
-        <a-input v-model:value="auditFilter.actor" :placeholder="$t('settings.audit.actorPh')" style="width: 220px" allow-clear />
-        <a-input v-model:value="auditFilter.action" :placeholder="$t('settings.audit.actionPh')" style="width: 220px" allow-clear />
-        <a-input v-model:value="auditFilter.targetType" :placeholder="$t('settings.audit.targetPh')" style="width: 220px" allow-clear />
+    <GFormSection>
+      <GFilterBar>
+        <a-input v-model:value="auditFilter.actor" :placeholder="$t('settings.audit.actorPh')" style="width: 200px" allow-clear />
+        <a-input v-model:value="auditFilter.action" :placeholder="$t('settings.audit.actionPh')" style="width: 200px" allow-clear />
+        <a-input v-model:value="auditFilter.targetType" :placeholder="$t('settings.audit.targetPh')" style="width: 180px" allow-clear />
         <a-input-number v-model:value="auditFilter.tenantId" :min="1" :placeholder="$t('settings.audit.tenantPh')" style="width: 130px" />
-        <GButton variant="primary" size="md" @click="loadAuditLogs">{{ $t('settings.audit.refresh') }}</GButton>
-      </div>
+        <template #actions>
+          <GButton variant="primary" size="md" @click="loadAuditLogs">{{ $t('settings.audit.refresh') }}</GButton>
+        </template>
+      </GFilterBar>
 
-      <table v-if="auditLogs.length" class="memory-table">
-        <thead>
-          <tr>
-            <th>{{ $t('settings.audit.colTime') }}</th>
-            <th>{{ $t('settings.audit.colActor') }}</th>
-            <th>{{ $t('settings.audit.colAction') }}</th>
-            <th>{{ $t('settings.audit.colTarget') }}</th>
-            <th>{{ $t('settings.audit.colDetail') }}</th>
-            <th>{{ $t('settings.audit.colStatus') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in auditLogs" :key="row.id">
-            <td class="memory-td-time">{{ formatAuditTime(row.createTime) }}</td>
-            <td>{{ row.actor }}</td>
-            <td><span class="memory-cat cat-fact">{{ row.action }}</span></td>
-            <td>{{ row.targetType }}{{ row.targetId ? ':' + row.targetId : '' }}</td>
-            <td class="audit-detail-cell" :title="row.detail">{{ row.detail || '—' }}</td>
-            <td>
-              <span class="memory-cat" :class="row.success === 1 ? 'cat-fact' : 'cat-preference'">
-                {{ row.success === 1 ? $t('settings.audit.ok') : $t('settings.audit.fail') }}
-              </span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p v-else class="plugin-empty">{{ auditLoading ? $t('settings.memory.loading') : $t('settings.audit.empty') }}</p>
-    </div>
+      <GTable :columns="columns" :rows="auditLogs" row-key="id" :loading="auditLoading"
+              :empty-text="$t('settings.audit.empty')">
+        <template #cell-createTime="{ row }">{{ formatAuditTime(row.createTime) }}</template>
+        <template #cell-action="{ row }"><GStatusTag tone="info" :text="row.action" /></template>
+        <template #cell-target="{ row }">{{ row.targetType }}{{ row.targetId ? ':' + row.targetId : '' }}</template>
+        <template #cell-detail="{ row }">
+          <span class="audit-detail" :title="row.detail">{{ row.detail || '—' }}</span>
+        </template>
+        <template #cell-success="{ row }">
+          <GStatusTag :tone="row.success === 1 ? 'success' : 'danger'"
+                      :text="row.success === 1 ? $t('settings.audit.ok') : $t('settings.audit.fail')" />
+        </template>
+      </GTable>
+    </GFormSection>
   </section>
 </template>
 
 <script setup>
 // P2-b 拆分：审计日志查询（自 SettingsView 迁出；进入分区即加载）
-import { reactive, ref, onMounted } from 'vue'
+// Phase 2b：memory-* → GTable/GFormSection/GFilterBar/GStatusTag
+import { reactive, ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { message } from 'ant-design-vue'
 import GButton from '@/components/ui/GButton.vue'
+import GTable from '@/components/ui/GTable.vue'
+import GFilterBar from '@/components/ui/GFilterBar.vue'
+import GFormSection from '@/components/ui/GFormSection.vue'
+import GStatusTag from '@/components/ui/GStatusTag.vue'
 import { listAuditLogs } from '@/api/settings'
 
 const { t } = useI18n()
@@ -68,6 +61,15 @@ const auditLogs = ref([])
 const auditLoading = ref(false)
 const auditFilter = reactive({ actor: '', action: '', targetType: '', tenantId: undefined })
 
+const columns = computed(() => [
+  { key: 'createTime', title: t('settings.audit.colTime'), width: '150px' },
+  { key: 'actor', title: t('settings.audit.colActor'), width: '120px' },
+  { key: 'action', title: t('settings.audit.colAction') },
+  { key: 'target', title: t('settings.audit.colTarget'), width: '180px' },
+  { key: 'detail', title: t('settings.audit.colDetail') },
+  { key: 'success', title: t('settings.audit.colStatus'), width: '80px' }
+])
+
 async function loadAuditLogs() {
   auditLoading.value = true
   try {
@@ -75,7 +77,7 @@ async function loadAuditLogs() {
     if (auditFilter.actor) params.actor = auditFilter.actor
     if (auditFilter.action) params.action = auditFilter.action
     if (auditFilter.targetType) params.targetType = auditFilter.targetType
-if (auditFilter.tenantId) params.tenantId = auditFilter.tenantId
+    if (auditFilter.tenantId) params.tenantId = auditFilter.tenantId
     const r = await listAuditLogs(params)
     let d = r && (r.data !== undefined ? r.data : r)
     if (d && d.data !== undefined) d = d.data
@@ -95,3 +97,14 @@ function formatAuditTime(s) {
 
 onMounted(loadAuditLogs)
 </script>
+
+<style scoped>
+.audit-detail {
+  display: inline-block;
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+</style>

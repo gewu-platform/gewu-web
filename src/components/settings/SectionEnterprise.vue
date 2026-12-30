@@ -15,120 +15,87 @@
     </div>
 
     <!-- 租户管理（平台级：仅 settings:manage；租户管理员不见此面板） -->
-    <div v-if="platformAdmin" class="memory-panel">
-      <div class="memory-toolbar">
-        <h3 class="panel-subtitle">{{ $t('settings.enterprise.tenantsTitle') }}</h3>
+    <GFormSection v-if="platformAdmin" :title="$t('settings.enterprise.tenantsTitle')">
+      <template #extra>
         <GButton variant="primary" size="md" @click="loadAll">{{ $t('settings.enterprise.refresh') }}</GButton>
-      </div>
-      <div class="memory-toolbar">
+      </template>
+      <GFilterBar>
         <a-input v-model:value="newTenant.name" :placeholder="$t('settings.enterprise.newNamePh')" style="width: 220px" />
         <a-input-number v-model:value="newTenant.initialBalance" :min="0" :step="10" style="width: 160px" />
-        <GButton variant="primary" size="md" :disabled="!newTenant.name" @click="onCreateTenant">{{ $t('settings.enterprise.createBtn') }}</GButton>
-      </div>
-      <table v-if="tenants.length" class="memory-table">
-        <thead>
-          <tr>
-            <th>ID</th><th>{{ $t('settings.enterprise.colName') }}</th><th>{{ $t('settings.enterprise.colBalance') }}</th>
-            <th>{{ $t('settings.enterprise.colRecharged') }}</th><th>{{ $t('settings.enterprise.colStatus') }}</th><th></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in tenants" :key="row.id">
-            <td>{{ row.id }}</td>
-            <td>{{ row.name }}</td>
-            <td>{{ row.balance }}</td>
-            <td>{{ row.totalRecharged ?? '-' }}</td>
-            <td><span class="memory-cat" :class="row.disabled ? 'cat-risk' : 'cat-fact'">{{ row.disabled ? $t('settings.enterprise.disabled') : $t('settings.enterprise.enabled') }}</span></td>
-            <td>
-              <GButton variant="ghost" size="sm" @click="onRecharge(row)">{{ $t('settings.enterprise.rechargeBtn') }}</GButton>
-              <GButton variant="ghost" size="sm" @click="onToggle(row)">{{ row.disabled ? $t('settings.enterprise.enableBtn') : $t('settings.enterprise.disableBtn') }}</GButton>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+        <template #actions>
+          <GButton variant="primary" size="md" :disabled="!newTenant.name" @click="onCreateTenant">{{ $t('settings.enterprise.createBtn') }}</GButton>
+        </template>
+      </GFilterBar>
+      <GTable :columns="tenantColumns" :rows="tenants" row-key="id">
+        <template #cell-status="{ row }">
+          <GStatusTag :tone="row.disabled ? 'danger' : 'success'"
+                      :text="row.disabled ? $t('settings.enterprise.disabled') : $t('settings.enterprise.enabled')" />
+        </template>
+        <template #cell-actions="{ row }">
+          <GButton variant="ghost" size="sm" @click="onRecharge(row)">{{ $t('settings.enterprise.rechargeBtn') }}</GButton>
+          <GButton variant="ghost" size="sm" @click="onToggle(row)">{{ row.disabled ? $t('settings.enterprise.enableBtn') : $t('settings.enterprise.disableBtn') }}</GButton>
+        </template>
+      </GTable>
+    </GFormSection>
 
     <!-- 计费视图 -->
-    <div class="memory-panel">
-      <div class="memory-toolbar">
-        <h3 class="panel-subtitle">{{ $t('settings.enterprise.statsTitle') }}</h3>
-        <a-input-number v-model:value="statsDays" :min="1" :max="90" style="width: 120px" />
-        <GButton variant="primary" size="md" @click="loadStats">{{ $t('settings.enterprise.refresh') }}</GButton>
-      </div>
-      <table v-if="byModel.length" class="memory-table">
-        <thead><tr>
-          <th>{{ $t('settings.enterprise.colModel') }}</th><th>calls</th><th>tokens</th><th>{{ $t('settings.enterprise.colCost') }}</th>
-        </tr></thead>
-        <tbody>
-          <tr v-for="r in byModel" :key="r.m">
-            <td>{{ r.m }}</td><td>{{ r.calls }}</td><td>{{ r.tokens }}</td><td>{{ r.cost }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <table v-if="byDay.length" class="memory-table" style="margin-top: 12px">
-        <thead><tr>
-          <th>{{ $t('settings.enterprise.colDay') }}</th><th>calls</th><th>tokens</th><th>{{ $t('settings.enterprise.colCost') }}</th>
-        </tr></thead>
-        <tbody>
-          <tr v-for="r in byDay" :key="r.d">
-            <td>{{ r.d }}</td><td>{{ r.calls }}</td><td>{{ r.tokens }}</td><td>{{ r.cost }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <div v-if="alerts.length" class="memory-toolbar" style="margin-top: 12px">
-        <span class="memory-cat cat-risk">{{ $t('settings.enterprise.pricingAlerts') }}: {{ alerts.length }}</span>
+    <GFormSection :title="$t('settings.enterprise.statsTitle')">
+      <template #extra>
+        <div style="display:flex;gap:8px;align-items:center">
+          <a-input-number v-model:value="statsDays" :min="1" :max="90" style="width: 120px" />
+          <GButton variant="primary" size="md" @click="loadStats">{{ $t('settings.enterprise.refresh') }}</GButton>
+        </div>
+      </template>
+      <GTable :columns="modelColumns" :rows="byModel" row-key="m" />
+      <div style="height: 12px" />
+      <GTable :columns="dayColumns" :rows="byDay" row-key="d" />
+      <div v-if="alerts.length" class="ent-alerts">
+        <GStatusTag tone="danger" :text="$t('settings.enterprise.pricingAlerts') + ': ' + alerts.length" />
         <span v-for="a in alerts" :key="a">{{ a }}</span>
       </div>
-    </div>
+    </GFormSection>
 
     <!-- 工具配额（R5/T5.4） -->
-    <div class="memory-panel">
-      <div class="memory-toolbar">
-        <h3 class="panel-subtitle">{{ $t('settings.enterprise.quotaTitle') }}</h3>
+    <GFormSection :title="$t('settings.enterprise.quotaTitle')"
+                  :description="$t('settings.enterprise.quotaDefaults') + '：EXTERNAL 8/30/1000 · DANGEROUS 4/10/200（' + $t('settings.enterprise.quotaDims') + '）'">
+      <template #extra>
         <GButton variant="primary" size="md" @click="onAddQuota">{{ $t('settings.enterprise.quotaAddBtn') }}</GButton>
-      </div>
-      <p class="section-desc">{{ $t('settings.enterprise.quotaDefaults') }}：EXTERNAL 8/30/1000 · DANGEROUS 4/10/200（{{ $t('settings.enterprise.quotaDims') }}）</p>
-      <table v-if="quotas.length" class="memory-table">
-        <thead><tr>
-          <th>{{ $t('settings.enterprise.colRisk') }}</th><th>{{ $t('settings.enterprise.colConcurrent') }}</th>
-          <th>{{ $t('settings.enterprise.colPerMinute') }}</th><th>{{ $t('settings.enterprise.colDaily') }}</th>
-          <th>{{ $t('settings.enterprise.colEnabled') }}</th><th></th>
-        </tr></thead>
-        <tbody>
-          <tr v-for="q in quotas" :key="q.riskLevel">
-            <td><span class="memory-cat" :class="q.riskLevel === 'DANGEROUS' ? 'cat-risk' : 'cat-fact'">{{ q.riskLevel }}</span></td>
-            <td><a-input-number v-model:value="q.maxConcurrent" :min="1" style="width: 90px" /></td>
-            <td><a-input-number v-model:value="q.maxPerMinute" :min="1" style="width: 90px" /></td>
-            <td><a-input-number v-model:value="q.maxDaily" :min="1" style="width: 100px" /></td>
-            <td><a-switch v-model:checked="q.enabledBool" /></td>
-            <td><GButton variant="primary" size="sm" @click="onSaveQuota(q)">{{ $t('settings.enterprise.saveBtn') }}</GButton></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      </template>
+      <GTable :columns="quotaColumns" :rows="quotas" row-key="riskLevel">
+        <template #cell-riskLevel="{ row }">
+          <GStatusTag :tone="row.riskLevel === 'DANGEROUS' ? 'danger' : 'success'" :text="row.riskLevel" />
+        </template>
+        <template #cell-maxConcurrent="{ row }"><a-input-number v-model:value="row.maxConcurrent" :min="1" style="width: 90px" /></template>
+        <template #cell-maxPerMinute="{ row }"><a-input-number v-model:value="row.maxPerMinute" :min="1" style="width: 90px" /></template>
+        <template #cell-maxDaily="{ row }"><a-input-number v-model:value="row.maxDaily" :min="1" style="width: 100px" /></template>
+        <template #cell-enabled="{ row }"><a-switch v-model:checked="row.enabledBool" /></template>
+        <template #cell-actions="{ row }">
+          <GButton variant="primary" size="sm" @click="onSaveQuota(row)">{{ $t('settings.enterprise.saveBtn') }}</GButton>
+        </template>
+      </GTable>
+    </GFormSection>
+
     <!-- 菜单模块开通（R4.6）：租户管理员开本租户目录内模块；平台专属仅平台管理员可见可开 -->
-    <div class="memory-panel">
-      <div class="memory-toolbar">
-        <h3 class="panel-subtitle">{{ $t('settings.enterprise.moduleTitle') }}</h3>
-        <a-input-number v-if="platformAdmin" v-model:value="moduleTenantId" :min="1" :placeholder="$t('settings.enterprise.moduleTenantPh')" style="width: 140px" />
-        <GButton variant="primary" size="md" @click="loadModules">{{ $t('settings.enterprise.refresh') }}</GButton>
-      </div>
-      <p class="section-desc">{{ $t('settings.enterprise.moduleHint') }}</p>
-      <table v-if="modules.length" class="memory-table">
-        <thead><tr>
-          <th>{{ $t('settings.enterprise.colModule') }}</th>
-          <th>{{ $t('settings.enterprise.colScope') }}</th>
-          <th>{{ $t('settings.enterprise.colEnabled') }}</th>
-        </tr></thead>
-        <tbody>
-          <tr v-for="mod in modules.filter(m => platformAdmin || !m.platformOnly)" :key="mod.code">
-            <td>{{ mod.name }} <span class="memory-cat cat-tip">{{ mod.code }}</span></td>
-            <td><span class="memory-cat" :class="mod.platformOnly ? 'cat-risk' : 'cat-fact'">{{ mod.platformOnly ? $t('settings.enterprise.platformOnly') : $t('settings.enterprise.tenantScope') }}</span></td>
-            <td><a-switch :checked="mod.enabled" :disabled="mod.platformOnly && !platformAdmin" @change="v => onToggleModule(mod, v)" /></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <GFormSection :title="$t('settings.enterprise.moduleTitle')" :description="$t('settings.enterprise.moduleHint')">
+      <template #extra>
+        <div style="display:flex;gap:8px;align-items:center">
+          <a-input-number v-if="platformAdmin" v-model:value="moduleTenantId" :min="1" :placeholder="$t('settings.enterprise.moduleTenantPh')" style="width: 140px" />
+          <GButton variant="primary" size="md" @click="loadModules">{{ $t('settings.enterprise.refresh') }}</GButton>
+        </div>
+      </template>
+      <GTable :columns="moduleColumns" :rows="visibleModules" row-key="code">
+        <template #cell-name="{ row }">
+          {{ row.name }} <GStatusTag tone="info" :text="row.code" style="margin-left:4px" />
+        </template>
+        <template #cell-scope="{ row }">
+          <GStatusTag :tone="row.platformOnly ? 'danger' : 'success'"
+                      :text="row.platformOnly ? $t('settings.enterprise.platformOnly') : $t('settings.enterprise.tenantScope')" />
+        </template>
+        <template #cell-enabled="{ row }">
+          <a-switch :checked="row.enabled" :disabled="row.platformOnly && !platformAdmin" @change="v => onToggleModule(row, v)" />
+        </template>
+      </GTable>
+    </GFormSection>
   </section>
 </template>
 
@@ -137,6 +104,10 @@ import { ref, onMounted, h, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { message, Modal, InputNumber } from 'ant-design-vue'
 import GButton from '@/components/ui/GButton.vue'
+import GTable from '@/components/ui/GTable.vue'
+import GFilterBar from '@/components/ui/GFilterBar.vue'
+import GFormSection from '@/components/ui/GFormSection.vue'
+import GStatusTag from '@/components/ui/GStatusTag.vue'
 import { useAuthStore } from '@/stores/auth'
 import {
   listTenants, createTenant, setTenantStatus, rechargeTenant,
@@ -151,6 +122,7 @@ const platformAdmin = computed(() => authStore.hasPermission('settings:manage'))
 // R4.6：模块开通
 const modules = ref([])
 const moduleTenantId = ref(null)
+const visibleModules = computed(() => modules.value.filter(m => platformAdmin.value || !m.platformOnly))
 
 async function loadModules() {
   try {
@@ -179,6 +151,41 @@ const alerts = ref([])
 const quotas = ref([])
 const statsDays = ref(7)
 const newTenant = ref({ name: '', initialBalance: 100 })
+
+// Phase 2b：列定义（GTable）
+const tenantColumns = computed(() => [
+  { key: 'id', title: 'ID', width: '56px' },
+  { key: 'name', title: t('settings.enterprise.colName') },
+  { key: 'balance', title: t('settings.enterprise.colBalance') },
+  { key: 'totalRecharged', title: t('settings.enterprise.colRecharged') },
+  { key: 'status', title: t('settings.enterprise.colStatus'), width: '88px' },
+  { key: 'actions', title: '', width: '150px' }
+])
+const modelColumns = computed(() => [
+  { key: 'm', title: t('settings.enterprise.colModel') },
+  { key: 'calls', title: 'calls' },
+  { key: 'tokens', title: 'tokens' },
+  { key: 'cost', title: t('settings.enterprise.colCost') }
+])
+const dayColumns = computed(() => [
+  { key: 'd', title: t('settings.enterprise.colDay') },
+  { key: 'calls', title: 'calls' },
+  { key: 'tokens', title: 'tokens' },
+  { key: 'cost', title: t('settings.enterprise.colCost') }
+])
+const quotaColumns = computed(() => [
+  { key: 'riskLevel', title: t('settings.enterprise.colRisk'), width: '120px' },
+  { key: 'maxConcurrent', title: t('settings.enterprise.colConcurrent') },
+  { key: 'maxPerMinute', title: t('settings.enterprise.colPerMinute') },
+  { key: 'maxDaily', title: t('settings.enterprise.colDaily') },
+  { key: 'enabled', title: t('settings.enterprise.colEnabled'), width: '80px' },
+  { key: 'actions', title: '', width: '90px' }
+])
+const moduleColumns = computed(() => [
+  { key: 'name', title: t('settings.enterprise.colModule') },
+  { key: 'scope', title: t('settings.enterprise.colScope'), width: '120px' },
+  { key: 'enabled', title: t('settings.enterprise.colEnabled'), width: '80px' }
+])
 
 function normalizeQuota(q) {
   return { ...q, enabledBool: q.enabled === 1 }
@@ -281,3 +288,15 @@ async function onSaveQuota(q) {
 
 onMounted(() => { loadAll(); loadModules() })
 </script>
+
+<style scoped>
+.ent-alerts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--text-600, var(--text-500));
+}
+</style>

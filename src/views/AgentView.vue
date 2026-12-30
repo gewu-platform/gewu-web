@@ -32,6 +32,7 @@
             <tr v-for="agent in pagedDefinitions" :key="agent.id">
               <td class="td-name">{{ agent.name }}
                 <span v-if="agent.config?.role === 'master'" class="role-badge master" :title="$t('agent.table.masterTitle')">master</span>
+                <span v-if="agent.config?.role === 'bot'" class="role-badge master" :title="$t('agent.modal.roleBot')">bot</span>
               </td>
               <td class="td-desc">{{ agent.description || '—' }}</td>
               <td>
