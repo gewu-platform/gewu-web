@@ -389,6 +389,7 @@ export default {
       "tip": "{h}:00 — {n} 次"
     },
     "ranking": {
+"empty": "暂无模型调用数据",
       "title": "模型使用排行",
       "desc": "按调用次数排序",
       "colModel": "模型",

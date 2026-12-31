@@ -86,7 +86,7 @@
               <span class="token-col">{{ formatTokens(item.totalTokens) }}</span>
               <span class="cost-col">{{ item.totalCost?.toFixed(4) || '0.0000' }}</span>
             </div>
-            <div v-if="modelRanking.length === 0" class="empty-hint">{{ $t('common.none') }}</div>
+            <GEmpty v-if="modelRanking.length === 0" :title="$t('monitor.ranking.empty')" />
           </div>
         </section>
 
@@ -192,7 +192,7 @@
               <span class="log-col col-latency">{{ log.latency != null ? log.latency + 'ms' : '-' }}</span>
               <span class="log-col col-cost">{{ log.cost?.toFixed(4) || '-' }}</span>
             </div>
-            <div v-if="logs.length === 0" class="empty-hint">{{ $t('monitor.logs.empty') }}</div>
+            <GEmpty v-if="logs.length === 0" :title="$t('monitor.logs.empty')" />
           </div>
 
           <!-- 分页 -->
@@ -216,6 +216,7 @@ import { useI18n } from 'vue-i18n'
 import { MODULE_COLORS } from '@/design/palette'
 import DocIcon from '@/components/icons/DocIcon.vue'
 import GButton from '@/components/ui/GButton.vue'
+import GEmpty from '@/components/ui/GEmpty.vue'
 import { message } from 'ant-design-vue'
 import { getMonitorStats, getCallLogs, getUsageReport } from '@/api/monitor'
 import { useAuthStore } from '@/stores/auth'

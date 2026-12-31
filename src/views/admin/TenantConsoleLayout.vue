@@ -133,7 +133,7 @@ onMounted(() => {
   overflow: hidden;
 }
 .tc-shell__side {
-  background: var(--nav, #1E3A5F);
+  background: var(--admin-sidebar);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -142,27 +142,27 @@ onMounted(() => {
 }
 .tc-shell__brand {
   padding: var(--space-3) var(--space-4) var(--space-2);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid var(--admin-sidebar-border);
   display: flex;
   flex-direction: column;
   gap: 2px;
   flex-shrink: 0;
 }
-.tc-shell__brand-title { font-size: 13px; font-weight: 600; color: #FFFFFF; letter-spacing: 0.02em; }
-.tc-shell__brand-tenant { font-size: 12px; color: #FDE68A; }
+.tc-shell__brand-title { font-size: 13px; font-weight: 600; color: var(--admin-sidebar-text); letter-spacing: 0.02em; }
+.tc-shell__brand-tenant { font-size: 12px; color: var(--warning-strong); }
 .tc-shell__banner {
   margin: var(--space-2) 8px 0;
   padding: 8px 10px;
   border-radius: var(--radius-sm, 6px);
   background: rgba(253, 230, 138, 0.14);
-  color: #FDE68A;
+  color: var(--warning-strong);
   font-size: 11px;
   line-height: 16px;
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.tc-shell__banner-dot { width: 6px; height: 6px; border-radius: 999px; background: #FDE68A; flex-shrink: 0; }
+.tc-shell__banner-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--warning); flex-shrink: 0; }
 .tc-shell__nav { display: flex; flex-direction: column; gap: 2px; flex: 1; padding: 8px; }
 .tc-shell__item {
   display: flex;
@@ -172,18 +172,18 @@ onMounted(() => {
   border-radius: var(--radius-sm, 6px);
   font-size: var(--text-sm, 13px);
   line-height: 20px;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--admin-sidebar-text);
   text-decoration: none;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
-.tc-shell__item:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
-.tc-shell__item--active { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; font-weight: 500; }
+.tc-shell__item:hover { background: var(--admin-sidebar-hover); color: var(--admin-sidebar-text); }
+.tc-shell__item--active { background: var(--admin-sidebar-active); color: var(--admin-sidebar-text); font-weight: 500; }
 .tc-shell__item-icon { width: 15px; height: 15px; opacity: 0.85; flex-shrink: 0; }
 .tc-shell__item-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tc-shell__ext { opacity: 0.6; font-size: 12px; }
 .tc-shell__foot {
   flex-shrink: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid var(--admin-sidebar-border);
   padding: var(--space-2) 8px;
 }
 .tc-shell__exit {
@@ -195,11 +195,11 @@ onMounted(() => {
   border: 0;
   background: transparent;
   border-radius: var(--radius-sm, 6px);
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--admin-sidebar-text); opacity: 0.75;
   font-size: 12px;
   cursor: pointer;
 }
-.tc-shell__exit:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.tc-shell__exit:hover { background: var(--admin-sidebar-hover); color: var(--admin-sidebar-text); }
 .tc-shell__exit svg { width: 14px; height: 14px; }
 .tc-shell__main {
   min-width: 0;

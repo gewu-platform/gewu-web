@@ -33,7 +33,7 @@
           <span class="usage-card__label">{{ $t('admin.statBalance') }} <i class="dot" :class="balanceOk ? 'ok' : 'warn'" /></span>
           <span class="usage-card__value usage-card__value--big">{{ stats.balance }}</span>
           <span class="usage-card__hint">{{ $t('admin.statBalanceHint') }}</span>
-          <GButton variant="primary" size="md" block style="margin-top: 10px" @click="rechargeOpen = true">
+          <GButton variant="secondary" size="md" block style="margin-top: 10px" @click="rechargeOpen = true">
             {{ $t('settings.enterprise.rechargeBtn') }}
           </GButton>
         </div>

@@ -6,7 +6,7 @@
       </template>
     </GPageHeader>
 
-    <GFilterBar show-buttons @search="applyFilters" @reset="resetFilters">
+    <GFilterBar show-buttons secondary-search @search="applyFilters" @reset="resetFilters">
       <a-input-search
         v-model:value="filterDraft.keyword"
         :placeholder="$t('admin.searchTenant')"

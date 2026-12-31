@@ -11,7 +11,7 @@
       <slot name="actions" />
       <template v-if="showButtons">
         <GButton variant="ghost" size="md" @click="$emit('reset')">{{ t('common.reset') }}</GButton>
-        <GButton variant="primary" size="md" @click="$emit('search')">{{ t('common.search') }}</GButton>
+        <GButton :variant="secondarySearch ? 'secondary' : 'primary'" size="md" @click="$emit('search')">{{ t('common.search') }}</GButton>
       </template>
     </div>
   </div>
@@ -31,7 +31,9 @@ import GButton from './GButton.vue'
 
 defineProps({
   /** 内建 重置/搜索 按钮（emit 'reset'/'search'） */
-  showButtons: { type: Boolean, default: false }
+  showButtons: { type: Boolean, default: false },
+  /** T1b 一屏一 primary：页面已有创建类主按钮时，搜索降为 secondary */
+  secondarySearch: { type: Boolean, default: false }
 })
 defineEmits(['search', 'reset'])
 

@@ -24,9 +24,6 @@
         <a-input v-model:value="auditFilter.action" :placeholder="$t('settings.audit.actionPh')" style="width: 200px" allow-clear />
         <a-input v-model:value="auditFilter.targetType" :placeholder="$t('settings.audit.targetPh')" style="width: 180px" allow-clear />
         <a-input-number v-model:value="auditFilter.tenantId" :min="1" :placeholder="$t('settings.audit.tenantPh')" style="width: 130px" />
-        <template #actions>
-          <GButton variant="secondary" size="md" @click="loadAuditLogs">{{ $t('settings.audit.refresh') }}</GButton>
-        </template>
       </GFilterBar>
 
       <GTable :columns="columns" :rows="filteredAuditLogs" row-key="id" :loading="auditLoading"
@@ -52,7 +49,6 @@
 import { reactive, ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { message } from 'ant-design-vue'
-import GButton from '@/components/ui/GButton.vue'
 import GTable from '@/components/ui/GTable.vue'
 import GFilterBar from '@/components/ui/GFilterBar.vue'
 import GFormSection from '@/components/ui/GFormSection.vue'

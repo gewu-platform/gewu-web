@@ -52,6 +52,12 @@
   /* ---------- 导航（品牌性格保留） ---------- */
   --nav: #1E3A5F;
   --nav-hover: #16304F;
+  /* T0：管理域侧栏专用成对令牌（亮暗各自定义，不随 C 端顶栏翻转） */
+  --admin-sidebar: #1E3A5F;
+  --admin-sidebar-text: #FFFFFF;
+  --admin-sidebar-border: rgba(255, 255, 255, 0.12);
+  --admin-sidebar-hover: rgba(255, 255, 255, 0.08);
+  --admin-sidebar-active: rgba(255, 255, 255, 0.14);
 
   /* ---------- 背景与表面 ---------- */
   --bg-primary: #F6F8F9;
@@ -206,6 +212,12 @@
   --border-high: #3A4759;
 
   --nav: var(--border-strong, #E8EBF0);
+  /* T0：暗色下管理域侧栏保持深色可读（不随 C 端顶栏翻浅） */
+  --admin-sidebar: #0F1724;
+  --admin-sidebar-text: #E8EBF0;
+  --admin-sidebar-border: rgba(232, 235, 240, 0.14);
+  --admin-sidebar-hover: rgba(232, 235, 240, 0.08);
+  --admin-sidebar-active: rgba(148, 181, 255, 0.22);
   --accent-hover: var(--accent-400);
   --accent-soft: rgba(var(--accent-rgb), 0.16);
   --success-soft: rgba(var(--success-rgb), 0.14);

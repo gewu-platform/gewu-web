@@ -11,8 +11,8 @@
             </svg>
           </div>
           <div class="settings-nav-title-group">
-            <span class="settings-nav-title">{{ $t('settings.title') }}</span>
-            <span class="settings-nav-subtitle">{{ $t('settings.subtitle') }}</span>
+            <span class="settings-nav-title">{{ $t('settings.nav.title') }}</span>
+            <span class="settings-nav-subtitle">{{ $t('settings.nav.sub') }}</span>
           </div>
         </div>
 

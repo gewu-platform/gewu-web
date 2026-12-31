@@ -234,7 +234,7 @@ const canEnterTenantView = computed(() => {
 
 /* ---- 深色侧栏：全高贴底，不在底部留悬空 ---- */
 .admin-shell__side {
-  background: var(--nav, #1E3A5F);
+  background: var(--admin-sidebar);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -244,21 +244,21 @@ const canEnterTenantView = computed(() => {
 }
 .admin-shell__brand {
   padding: var(--space-3) var(--space-4) var(--space-2);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid var(--admin-sidebar-border);
   display: flex;
   flex-direction: column;
   gap: 2px;
   flex-shrink: 0;
 }
-.admin-shell__brand-title { font-size: 13px; font-weight: 600; color: #FFFFFF; letter-spacing: 0.02em; }
-.admin-shell__brand-tenant { font-size: 11px; color: rgba(255, 255, 255, 0.55); }
-.admin-shell__brand-mini { font-size: 16px; font-weight: 700; color: #FFFFFF; text-align: center; }
+.admin-shell__brand-title { font-size: 13px; font-weight: 600; color: var(--admin-sidebar-text); letter-spacing: 0.02em; }
+.admin-shell__brand-tenant { font-size: 11px; color: var(--admin-sidebar-text); opacity: 0.65; }
+.admin-shell__brand-mini { font-size: 16px; font-weight: 700; color: var(--admin-sidebar-text); text-align: center; }
 
 .admin-shell__nav { display: flex; flex-direction: column; gap: 2px; flex: 1; padding: 4px 8px 8px; }
 .admin-shell__group {
   font-size: 11px;
   line-height: 16px;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--admin-sidebar-text); opacity: 0.55;
   padding: var(--space-3) 8px var(--space-1);
 }
 .admin-shell__group-sm { height: 8px; }
@@ -274,18 +274,18 @@ const canEnterTenantView = computed(() => {
   border-radius: var(--radius-sm, 6px);
   font-size: var(--text-sm, 13px);
   line-height: 20px;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--admin-sidebar-text);
   text-decoration: none;
   cursor: pointer;
   text-align: left;
   transition: background-color 0.15s ease, color 0.15s ease;
   box-sizing: border-box;
 }
-.admin-shell__item:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
-.admin-shell__item:focus-visible { outline: 2px solid #94B5FF; outline-offset: 1px; }
+.admin-shell__item:hover { background: var(--admin-sidebar-hover); color: var(--admin-sidebar-text); }
+.admin-shell__item:focus-visible { outline: 2px solid var(--accent-300); outline-offset: 1px; }
 .admin-shell__item--active {
-  background: rgba(255, 255, 255, 0.14);
-  color: #FFFFFF;
+  background: var(--admin-sidebar-active);
+  color: var(--admin-sidebar-text);
   font-weight: 500;
 }
 .admin-shell__item-icon { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.85; }
@@ -300,7 +300,7 @@ const canEnterTenantView = computed(() => {
   gap: 1px;
   margin-left: 18px;
   padding-left: 8px;
-  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 1px solid var(--admin-sidebar-border);
 }
 .admin-shell__item--child { padding: 6px 10px; font-size: 13px; }
 
@@ -309,7 +309,7 @@ const canEnterTenantView = computed(() => {
 
 .admin-shell__foot {
   flex-shrink: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid var(--admin-sidebar-border);
   padding: var(--space-2) 8px var(--space-2);
   display: flex;
   flex-direction: column;
@@ -323,16 +323,16 @@ const canEnterTenantView = computed(() => {
   border: 0;
   background: transparent;
   border-radius: var(--radius-sm, 6px);
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--admin-sidebar-text); opacity: 0.75;
   font-size: 12px;
   cursor: pointer;
 }
-.admin-shell__collapse-btn:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.admin-shell__collapse-btn:hover { background: var(--admin-sidebar-hover); color: var(--admin-sidebar-text); }
 .admin-shell__collapse-btn svg { width: 14px; height: 14px; }
 .admin-shell--collapsed .admin-shell__collapse-btn { justify-content: center; }
 .admin-shell__foot-id { display: flex; flex-direction: column; gap: 1px; padding: 0 8px; }
-.admin-shell__foot-user { font-size: 12px; color: rgba(255, 255, 255, 0.85); }
-.admin-shell__foot-role { font-size: 11px; color: rgba(255, 255, 255, 0.5); }
+.admin-shell__foot-user { font-size: 12px; color: var(--admin-sidebar-text); opacity: 0.92; }
+.admin-shell__foot-role { font-size: 11px; color: var(--admin-sidebar-text); opacity: 0.6; }
 
 /* ---- 内容区：独立滚动 ---- */
 .admin-shell__main {
@@ -368,14 +368,14 @@ const canEnterTenantView = computed(() => {
   border-radius: var(--radius-sm, 6px);
   background: rgba(217, 119, 6, 0.1);
   border: 1px solid rgba(217, 119, 6, 0.35);
-  color: #B45309;
+  color: var(--warning-strong);
   font-size: 12px;
   margin-bottom: var(--space-2);
 }
 .admin-shell__override-exit {
   border: 0;
   background: transparent;
-  color: #B45309;
+  color: var(--warning-strong);
   font-size: 12px;
   cursor: pointer;
   text-decoration: underline;
@@ -385,11 +385,11 @@ const canEnterTenantView = computed(() => {
   padding: 6px 8px;
   border-radius: var(--radius-sm, 6px);
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--admin-sidebar-text); opacity: 0.85;
   text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--admin-sidebar-border);
   text-align: center;
   margin-bottom: var(--space-1);
 }
-.admin-shell__foot-enter:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.admin-shell__foot-enter:hover { background: var(--admin-sidebar-hover); color: var(--admin-sidebar-text); }
 </style>

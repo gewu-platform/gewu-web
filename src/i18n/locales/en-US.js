@@ -389,6 +389,7 @@ export default {
       "tip": "{h}:00 — {n} calls"
     },
     "ranking": {
+"empty": "No model usage yet",
       "title": "Model leaderboard",
       "desc": "Sorted by call count",
       "colModel": "Model",
