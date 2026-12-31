@@ -29,7 +29,7 @@
                           @change="e => onToggleRow(rowKey ? row[rowKey] : ri, e)" :aria-label="'选择行'" />
             </td>
             <td v-for="col in columns" :key="col.key" :style="{ textAlign: col.align || undefined }">
-              <slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]">{{ row[col.key] ?? '-' }}</slot>
+              <slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]">{{ formatCell(row[col.key]) }}</slot>
             </td>
           </tr>
         </tbody>
@@ -62,6 +62,13 @@ const props = defineProps({
   selected: { type: Array, default: () => [] }
 })
 const emit = defineEmits(['update:selected', 'retry'])
+
+/** Phase 2b 修正：数组不再渲染成 JSON 字符串（如 roles "[]"），空数组显示 '-' */
+function formatCell(v) {
+  if (v === null || v === undefined || v === '') return '-'
+  if (Array.isArray(v)) return v.length ? v.join('、') : '-'
+  return v
+}
 
 const allChecked = computed(() =>
   props.selectable && props.rows.length > 0

@@ -46,12 +46,20 @@
           <GButton variant="primary" size="md" @click="loadStats">{{ $t('settings.enterprise.refresh') }}</GButton>
         </div>
       </template>
-      <GTable :columns="modelColumns" :rows="byModel" row-key="m" />
+      <GTable :columns="modelColumns" :rows="byModel" row-key="m">
+        <template #cell-m="{ row }">{{ row.m || '未归属' }}</template>
+        <template #cell-tokens="{ row }">{{ row.tokens ?? 0 }}</template>
+      </GTable>
       <div style="height: 12px" />
-      <GTable :columns="dayColumns" :rows="byDay" row-key="d" />
+      <GTable :columns="dayColumns" :rows="byDay" row-key="d">
+        <template #cell-tokens="{ row }">{{ row.tokens ?? 0 }}</template>
+      </GTable>
       <div v-if="alerts.length" class="ent-alerts">
         <GStatusTag tone="danger" :text="$t('settings.enterprise.pricingAlerts') + ': ' + alerts.length" />
-        <span v-for="a in alerts" :key="a">{{ a }}</span>
+        <div v-for="a in alerts" :key="a.modelId || a.modelRef" class="ent-alert-item">
+          <GStatusTag tone="danger" :text="a.displayName || a.modelRef" />
+          <span>—— {{ $t('settings.enterprise.alertRemedy') }}</span>
+        </div>
       </div>
     </GFormSection>
 
@@ -292,11 +300,9 @@ onMounted(() => { loadAll(); loadModules() })
 <style scoped>
 .ent-alerts {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
   margin-top: 12px;
-  font-size: 12px;
-  color: var(--text-600, var(--text-500));
 }
+.ent-alert-item { font-size: 13px; color: var(--text-700); }
 </style>
