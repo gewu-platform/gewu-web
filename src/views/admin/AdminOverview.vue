@@ -95,7 +95,7 @@ onMounted(async () => {
   gap: 4px;
   padding: var(--space-4);
   background: var(--bg-primary);
-  border: 1px solid var(--border-default, var(--border));
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   text-decoration: none;
   transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;

@@ -27,7 +27,7 @@ defineProps({
 <style scoped>
 .g-form-section {
   background: var(--bg-primary);
-  border: 1px solid var(--border-default, var(--border));
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   padding: var(--space-4);
   margin-bottom: var(--space-3);

@@ -14,13 +14,9 @@
 
     <GFormSection>
       <GFilterBar>
-        <a-input v-model:value="newRole.code" :placeholder="$t('settings.roles.codePh')" style="width: 170px" />
-        <a-input v-model:value="newRole.name" :placeholder="$t('settings.roles.namePh')" style="width: 150px" />
         <template #actions>
-          <GButton variant="primary" size="md" :disabled="!newRole.code || !newRole.name" @click="onCreate">
-            {{ $t('settings.roles.createBtn') }}
-          </GButton>
-          <GButton variant="primary" size="md" @click="loadAll">{{ $t('settings.roles.refresh') }}</GButton>
+          <GButton variant="primary" size="md" @click="roleOpen = true">{{ $t('settings.roles.createBtn') }}</GButton>
+          <GButton variant="secondary" size="md" @click="loadAll">{{ $t('settings.roles.refresh') }}</GButton>
         </template>
       </GFilterBar>
 
@@ -41,6 +37,15 @@
         </template>
       </GTable>
     </GFormSection>
+
+    <GFormModal
+      v-model:open="roleOpen"
+      v-model:value="roleForm"
+      :title="$t('settings.roles.createBtn')"
+      :fields="roleFields"
+      :ok-text="$t('settings.roles.createBtn')"
+      @ok="onCreate"
+    />
   </section>
 </template>
 
@@ -61,7 +66,13 @@ const roles = ref([])
 const permPoints = ref([])
 const loading = ref(false)
 const error = ref('')
-const newRole = ref({ code: '', name: '' })
+const roleOpen = ref(false)
+const roleForm = ref({ code: '', name: '', description: '' })
+const roleFields = computed(() => [
+  { key: 'code', label: t('settings.roles.codePh'), required: true, placeholder: t('settings.roles.codePh') },
+  { key: 'name', label: t('settings.roles.colName'), required: true, placeholder: t('settings.roles.namePh') },
+  { key: 'description', label: t('settings.roles.colName') + '说明', type: 'textarea' }
+])
 
 const columns = computed(() => [
   { key: 'code', title: 'code', width: '170px' },
@@ -104,18 +115,18 @@ function permCheckList(selected) {
   )
 }
 
-async function onCreate() {
+function onCreate(form) {
   let selected = []
   Modal.confirm({
-    title: t('settings.roles.permTitle') + ` — ${newRole.value.code}`,
+    title: t('settings.roles.permTitle') + ` — ${form.code}`,
     icon: null,
     content: permCheckList(selected),
-    okText: t('settings.roles.createBtn'),
+    okText: t('settings.roles.saveBtn'),
     cancelText: t('common.cancel'),
     onOk: async () => {
-      await createRole({ code: newRole.value.code, name: newRole.value.name, permissionIds: selected })
+      await createRole({ code: form.code, name: form.name, description: form.description, permissionIds: selected })
       message.success(t('settings.roles.created'))
-      newRole.value = { code: '', name: '' }
+      roleOpen.value = false
       await loadAll()
     }
   })

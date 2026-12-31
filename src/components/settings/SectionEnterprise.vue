@@ -20,12 +20,12 @@
         <GButton variant="primary" size="md" @click="loadAll">{{ $t('settings.enterprise.refresh') }}</GButton>
       </template>
       <GFilterBar>
-        <a-input v-model:value="newTenant.name" :placeholder="$t('settings.enterprise.newNamePh')" style="width: 220px" />
-        <a-input-number v-model:value="newTenant.initialBalance" :min="0" :step="10" style="width: 160px" />
         <template #actions>
-          <GButton variant="primary" size="md" :disabled="!newTenant.name" @click="onCreateTenant">{{ $t('settings.enterprise.createBtn') }}</GButton>
+          <GButton variant="primary" size="md" @click="tenantOpen = true">{{ $t('settings.enterprise.createBtn') }}</GButton>
+          <GButton variant="secondary" size="md" @click="loadAll">{{ $t('settings.enterprise.refresh') }}</GButton>
         </template>
       </GFilterBar>
+
       <GTable :columns="tenantColumns" :rows="tenants" row-key="id">
         <template #cell-status="{ row }">
           <GStatusTag :tone="row.disabled ? 'danger' : 'success'"
@@ -36,6 +36,15 @@
           <GButton variant="ghost" size="sm" @click="onToggle(row)">{{ row.disabled ? $t('settings.enterprise.enableBtn') : $t('settings.enterprise.disableBtn') }}</GButton>
         </template>
       </GTable>
+
+      <GFormModal
+        v-model:open="tenantOpen"
+        v-model:value="tenantForm"
+        :title="$t('settings.enterprise.createBtn')"
+        :fields="tenantFields"
+        :ok-text="$t('settings.enterprise.createBtn')"
+        @ok="onCreateTenant"
+      />
     </GFormSection>
 
     <!-- 计费视图 -->
@@ -83,7 +92,7 @@
       </GTable>
     </GFormSection>
 
-    <!-- 菜单模块开通（R4.6）：租户管理员开本租户目录内模块；平台专属仅平台管理员可见可开 -->
+    <!-- 菜单模块开通：租户管理员开本租户目录内模块；平台专属仅平台管理员可见可开 -->
     <GFormSection :title="$t('settings.enterprise.moduleTitle')" :description="$t('settings.enterprise.moduleHint')">
       <template #extra>
         <div style="display:flex;gap:8px;align-items:center">
@@ -116,6 +125,7 @@ import GTable from '@/components/ui/GTable.vue'
 import GFilterBar from '@/components/ui/GFilterBar.vue'
 import GFormSection from '@/components/ui/GFormSection.vue'
 import GStatusTag from '@/components/ui/GStatusTag.vue'
+import GFormModal from '@/components/ui/GFormModal.vue'
 import { useAuthStore } from '@/stores/auth'
 import {
   listTenants, createTenant, setTenantStatus, rechargeTenant,
@@ -158,9 +168,16 @@ const byDay = ref([])
 const alerts = ref([])
 const quotas = ref([])
 const statsDays = ref(7)
-const newTenant = ref({ name: '', initialBalance: 100 })
 
-// Phase 2b：列定义（GTable）
+// Phase 2b 表单标准化：租户创建（GFormModal）
+const tenantOpen = ref(false)
+const tenantForm = ref({ name: '', initialBalance: 100 })
+const tenantFields = computed(() => [
+  { key: 'name', label: t('settings.enterprise.colName'), required: true, placeholder: t('settings.enterprise.newNamePh') },
+  { key: 'initialBalance', label: t('settings.enterprise.colBalance'), type: 'number', min: 0, defaultValue: 100 }
+])
+
+// 列定义（GTable）
 const tenantColumns = computed(() => [
   { key: 'id', title: 'ID', width: '56px' },
   { key: 'name', title: t('settings.enterprise.colName') },
@@ -221,11 +238,11 @@ async function loadStats() {
   }
 }
 
-async function onCreateTenant() {
+async function onCreateTenant(form) {
   try {
-    await createTenant({ name: newTenant.value.name, initialBalance: newTenant.value.initialBalance })
+    await createTenant({ name: form.name, initialBalance: form.initialBalance ?? 100 })
     message.success(t('settings.enterprise.created'))
-    newTenant.value = { name: '', initialBalance: 100 }
+    tenantOpen.value = false
     await loadAll()
   } catch (e) {
     message.error(e.response?.data?.message || e.message)

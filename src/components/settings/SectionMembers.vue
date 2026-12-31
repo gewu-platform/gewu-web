@@ -17,18 +17,20 @@
 
     <GFormSection>
       <GFilterBar>
-        <a-input v-model:value="newMember.username" :placeholder="$t('settings.members.usernamePh')" style="width: 150px" />
-        <a-input v-model:value="newMember.nickname" :placeholder="$t('settings.members.nicknamePh')" style="width: 130px" />
-        <a-input-password v-model:value="newMember.password" :placeholder="$t('settings.members.passwordPh')" style="width: 160px" />
-        <a-select v-model:value="newMember.roleIds" mode="multiple" :placeholder="$t('settings.members.rolesPh')"
-                  style="min-width: 170px" :options="roleOptions" />
         <template #actions>
-          <GButton variant="primary" size="md" :disabled="!newMember.username || !newMember.password" @click="onCreate">
-            {{ $t('settings.members.createBtn') }}
-          </GButton>
-          <GButton variant="primary" size="md" @click="loadAll">{{ $t('settings.members.refresh') }}</GButton>
+          <GButton variant="primary" size="md" @click="openCreate">{{ $t('settings.members.createBtn') }}</GButton>
+          <GButton variant="secondary" size="md" @click="loadAll">{{ $t('settings.members.refresh') }}</GButton>
         </template>
       </GFilterBar>
+
+      <GFormModal
+        v-model:open="createOpen"
+        v-model:value="createForm"
+        :title="$t('settings.members.createBtn')"
+        :fields="createFields"
+        :ok-text="$t('settings.members.createBtn')"
+        @ok="onCreate"
+      />
 
       <GTable :columns="columns" :rows="members" row-key="id" :loading="loading" :error="error" @retry="loadAll">
         <template #cell-roles="{ row }">
@@ -67,6 +69,15 @@ const roles = ref([])
 const loading = ref(false)
 const error = ref('')
 const newMember = ref({ username: '', nickname: '', password: '', roleIds: [] })
+const createOpen = ref(false)
+const createForm = ref({ username: '', nickname: '', email: '', password: '', roleIds: [] })
+const createFields = computed(() => [
+  { key: 'username', label: t('settings.members.colUsername'), required: true, placeholder: t('settings.members.usernamePh') },
+  { key: 'nickname', label: t('settings.members.colNickname'), placeholder: t('settings.members.nicknamePh') },
+  { key: 'email', label: '邮箱', placeholder: 'name@company.com（可选）' },
+  { key: 'password', label: t('settings.members.passwordPh'), type: 'password', required: true, placeholder: t('settings.members.passwordPh') },
+  { key: 'roleIds', label: t('settings.members.colRoles'), type: 'select', mode: 'multiple', options: roleOptions.value, placeholder: t('settings.members.rolesPh') }
+])
 
 const columns = computed(() => [
   { key: 'username', title: t('settings.members.colUsername') },
@@ -92,11 +103,11 @@ async function loadAll() {
   }
 }
 
-async function onCreate() {
+async function onCreate(form) {
   try {
-    await createMember({ ...newMember.value })
+    await createMember({ ...form })
     message.success(t('settings.members.created'))
-    newMember.value = { username: '', nickname: '', password: '', roleIds: [] }
+    createOpen.value = false
     await loadAll()
   } catch (e) {
     message.error(e.response?.data?.message || e.message)

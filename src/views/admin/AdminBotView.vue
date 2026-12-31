@@ -12,7 +12,7 @@
       <GButton variant="primary" size="md" :disabled="!selectedBotId" @click="openInvoke">
         {{ $t('admin.botInvoke') }}
       </GButton>
-      <GButton variant="primary" size="md" :disabled="!selectedBotId" @click="openTriggerForm">
+      <GButton variant="primary" size="md" :disabled="!selectedBotId" @click="triggerOpen = true">
         {{ $t('admin.botTriggerAdd') }}
       </GButton>
     </GFilterBar>
@@ -48,6 +48,14 @@
         <template #cell-createTime="{ row }">{{ fmt(row.createTime) }}</template>
       </GTable>
     </GFormSection>
+    <GFormModal
+      v-model:open="triggerOpen"
+      v-model:value="triggerForm"
+      :title="$t('admin.botTriggerAdd')"
+      :fields="triggerFields"
+      :ok-text="$t('settings.members.saveBtn')"
+      @ok="onCreateTrigger"
+    />
   </div>
 </template>
 
@@ -56,15 +64,16 @@
  * AdminBotView — 自主 Bot 管理页（Phase 2b / R10 前端补齐）：
  * Bot 列表（agent_definition role='bot'）→ 触发器管理（schedule/event/manual）+ 手动触发 + 收件箱。
  */
-import { ref, computed, onMounted, h } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { message, Modal, Input, Select, InputNumber } from 'ant-design-vue'
+import { message, Modal } from 'ant-design-vue'
 import GPageHeader from '@/components/ui/GPageHeader.vue'
 import GTable from '@/components/ui/GTable.vue'
 import GFilterBar from '@/components/ui/GFilterBar.vue'
 import GFormSection from '@/components/ui/GFormSection.vue'
 import GStatusTag from '@/components/ui/GStatusTag.vue'
 import GButton from '@/components/ui/GButton.vue'
+import GFormModal from '@/components/ui/GFormModal.vue'
 import {
   listAgentDefinitions, listBotTriggers, createBotTrigger, deleteBotTrigger, toggleBotTrigger,
   invokeBot, listBotInbox
@@ -78,6 +87,24 @@ const triggers = ref([])
 const inbox = ref([])
 const loading = ref(false)
 const inboxLoading = ref(false)
+const triggerOpen = ref(false)
+const triggerForm = ref({ triggerType: 'schedule', cron: '', intervalSeconds: 60, eventType: 'inbox.message', promptTemplate: '' })
+const triggerFields = computed(() => {
+  const f = [
+    { key: 'triggerType', label: t('admin.botTriggerType'), type: 'select', required: true,
+      options: [{ label: 'schedule（定时）', value: 'schedule' }, { label: 'event（事件）', value: 'event' }, { label: 'manual（手动）', value: 'manual' }] }
+  ]
+  if (triggerForm.value.triggerType === 'schedule') {
+    f.push({ key: 'cron', label: 'cron 表达式', placeholder: '如 0 0 9 * * *（与间隔二选一）' })
+    f.push({ key: 'intervalSeconds', label: '间隔（秒）', type: 'number', min: 10 })
+  }
+  if (triggerForm.value.triggerType === 'event') {
+    f.push({ key: 'eventType', label: '事件类型', type: 'select', required: true,
+      options: [{ label: '收到收件箱消息', value: 'inbox.message' }, { label: 'Agent 回合完成', value: 'agent.turn_completed' }] })
+  }
+  f.push({ key: 'promptTemplate', label: t('admin.botTriggerPrompt'), type: 'textarea', rows: 2 })
+  return f
+})
 
 const botOptions = computed(() =>
   bots.value.map(b => ({ label: b.name + ' (' + b.id.slice(0, 8) + '…)', value: b.id })))
@@ -153,42 +180,22 @@ function openInvoke() {
   })
 }
 
-function openTriggerForm() {
-  const draft = { triggerType: 'schedule', cron: '', intervalSeconds: 60, eventType: 'inbox.message', promptTemplate: '' }
-  Modal.confirm({
-    title: t('admin.botTriggerAdd'),
-    icon: null,
-    width: 520,
-    content: h('div', { style: 'display:flex;flex-direction:column;gap:10px;margin:12px 0' }, [
-      h(Select, {
-        value: draft.triggerType,
-        options: [
-          { label: 'schedule', value: 'schedule' },
-          { label: 'event', value: 'event' },
-          { label: 'manual', value: 'manual' }
-        ],
-        onChange: v => { draft.triggerType = v }
-      }),
-      h(Input, { placeholder: 'cron（6 位，如 0 0 9 * * *）', onChange: e => { draft.cron = e?.target?.value } }),
-      h(InputNumber, { placeholder: 'intervalSeconds', defaultValue: 60, min: 10, onChange: v => { draft.intervalSeconds = v } }),
-      h(Input, { placeholder: 'eventType（event 型：inbox.message / agent.turn_completed）', onChange: e => { draft.eventType = e?.target?.value } }),
-      h(Input.TextArea, { rows: 2, placeholder: t('admin.botTriggerPrompt'), onChange: e => { draft.promptTemplate = e?.target?.value } })
-    ]),
-    okText: t('settings.members.saveBtn'),
-    cancelText: t('common.cancel'),
-    onOk: async () => {
-      await createBotTrigger(selectedBotId.value, {
-        triggerType: draft.triggerType,
-        cron: draft.cron || null,
-        intervalSeconds: draft.triggerType === 'schedule' && !draft.cron ? draft.intervalSeconds : null,
-        eventType: draft.triggerType === 'event' ? draft.eventType : null,
-        promptTemplate: draft.promptTemplate || null,
-        enabled: 1
-      })
-      message.success(t('settings.members.created'))
-      await loadBotDetail()
-    }
-  })
+async function onCreateTrigger(form) {
+  try {
+    await createBotTrigger(selectedBotId.value, {
+      triggerType: form.triggerType,
+      cron: form.cron || null,
+      intervalSeconds: form.triggerType === 'schedule' && !form.cron ? form.intervalSeconds : null,
+      eventType: form.triggerType === 'event' ? form.eventType : null,
+      promptTemplate: form.promptTemplate || null,
+      enabled: 1
+    })
+    message.success(t('settings.members.created'))
+    triggerOpen.value = false
+    await loadBotDetail()
+  } catch (e) {
+    message.error(e.response?.data?.message || e.message)
+  }
 }
 
 async function onToggleTrigger(row) {

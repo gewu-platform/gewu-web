@@ -99,13 +99,13 @@ function onToggleRow(key, e) {
   font-weight: 500;
   color: var(--text-500);
   padding: 8px 12px;
-  border-bottom: 1px solid var(--border-default, var(--border));
+  border-bottom: 1px solid var(--border-color);
   white-space: nowrap;
   font-size: 12px;
 }
 .g-table__table td {
   padding: 8px 12px;
-  border-bottom: 1px solid var(--border-subtle, var(--border));
+  border-bottom: 1px solid var(--border-low);
   color: var(--text-800);
   vertical-align: middle;
 }

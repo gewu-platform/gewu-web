@@ -25,7 +25,7 @@ defineProps({
   gap: 2px;
   padding: var(--space-3) var(--space-4);
   background: var(--bg-primary);
-  border: 1px solid var(--border-default, var(--border));
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   min-width: 0;
 }

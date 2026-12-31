@@ -41,7 +41,7 @@ defineProps({
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-2) 0 var(--space-4);
-  border-bottom: 1px solid var(--border-default, var(--border));
+  border-bottom: 1px solid var(--border-color);
   margin-bottom: var(--space-4);
 }
 .g-page-header__main { min-width: 0; }

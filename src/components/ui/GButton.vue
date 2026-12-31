@@ -86,7 +86,7 @@ defineProps({
 
 /* ---- secondary：白底描边（默认） ---- */
 .g-btn--secondary {
-  background: var(--bg-secondary);
+  background: var(--bg-primary);
   border-color: var(--border-base);
   color: var(--text-700);
 }
