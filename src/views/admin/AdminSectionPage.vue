@@ -1,5 +1,5 @@
 <template>
-  <component :is="section" />
+  <component :is="section" :show-user-models="showUserModels" />
 </template>
 
 <script setup>
@@ -9,6 +9,7 @@
  * 挂入 /admin 骨架；后续 Phase 2 各分区按模块拆成独立页。
  */
 defineProps({
-  section: { type: Object, required: true }
+  section: { type: Object, required: true },
+  showUserModels: { type: Boolean, default: true }
 })
 </script>

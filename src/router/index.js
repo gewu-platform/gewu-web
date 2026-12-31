@@ -63,7 +63,7 @@ const routes = [
         path: 'models',
         name: 'admin-models',
         component: () => import('@/views/admin/AdminSectionPage.vue'),
-        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionModel.vue')) },
+        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionModel.vue')), showUserModels: false },
         meta: { title: '模型配置', permission: ['settings:manage', 'tenant:model:manage'], module: 'models' }
       },
       {

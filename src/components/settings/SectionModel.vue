@@ -1,6 +1,6 @@
 <template>
-  <!-- 模型卡片 + 模型服务（T3）：两个 section 同属"模型设置"导航 -->
-  <section class="settings-section" id="section-model">
+  <!-- 模型卡片（用户个人默认模型切换，仅个人设置页显示） + 模型服务（管理员/租户级） -->
+  <section v-if="showUserModels" class="settings-section" id="section-model">
     <div class="section-heading">
       <div class="section-icon tone-accent">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -186,6 +186,7 @@
 
 <script setup>
 // P2-b 拆分：模型卡片 + 模型服务配置（自 SettingsView 迁出）
+// showUserModels=false（管理控制台 /admin/models）：隐藏用户个人模型切换，仅保留租户模型服务配置
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { message, Modal } from 'ant-design-vue'
@@ -197,6 +198,10 @@ import { listProviders, createProvider, updateProvider, deleteProvider, activate
 
 const { t } = useI18n()
 const chatStore = useChatStore()
+
+defineProps({
+  showUserModels: { type: Boolean, default: true }
+})
 
 const models = ref([])
 const activeModel = ref('')

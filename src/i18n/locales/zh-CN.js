@@ -59,6 +59,7 @@ export default {
     "models": "模型配置",
     "schedules": "定时调度",
     "schedulesDesc": "查看和管理定时任务的执行计划",
+"schCreateTitle": "新建定时调度",
     "schedulesHint": "停用的任务不会触发；重新启用后按原周期继续执行",
     "schedulesEmpty": "暂无调度",
     "schName": "名称", "schCron": "周期", "schEnabled": "状态", "schNext": "下次触发", "schLast": "上次触发",

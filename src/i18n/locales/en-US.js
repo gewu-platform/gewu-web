@@ -59,6 +59,7 @@ export default {
     "models": "Model Config",
     "schedules": "Schedules",
     "schedulesDesc": "View and manage execution plans for scheduled jobs",
+"schCreateTitle": "New schedule",
     "schedulesHint": "Disabled jobs will not fire; re-enable to resume the original cycle",
     "schedulesEmpty": "No schedules",
     "schName": "Name", "schCron": "Interval", "schEnabled": "Status", "schNext": "Next run", "schLast": "Last run",
