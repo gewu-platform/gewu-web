@@ -64,11 +64,11 @@
             </tr>
           </tbody>
         </table>
-        <div class="pagination-bar">
-          <GButton variant="secondary" size="sm" :disabled="agentPage <= 1" @click="agentPage--">{{ $t('common.prev') }}</GButton>
-          <span class="page-info">{{ agentPage }} / {{ agentTotalPages }} · {{ definitions.length }}</span>
-          <GButton variant="secondary" size="sm" :disabled="agentPage >= agentTotalPages" @click="agentPage++">{{ $t('common.next') }}</GButton>
-        </div>
+        <GTablePager
+          :total="definitions.length"
+          v-model:page="agentPage"
+          v-model:page-size="pageSize"
+        />
       </div>
     </div>
 
@@ -330,6 +330,7 @@ import {
 } from '@/api/agent'
 import { getDocuments } from '@/api/knowledge'
 import GButton from '@/components/ui/GButton.vue'
+import GTablePager from '@/components/ui/GTablePager.vue'
 import { listSkills, listProviders } from '@/api/settings'
 
 // ========== 管理台状态 ==========
@@ -479,11 +480,11 @@ const healthText = computed(() =>
 )
 const enabledAgents = computed(() => definitions.filter(a => a.enabled))
 
-// P20 分页状态（客户端切片；页大小 8）
+// P20 分页状态（客户端切片；默认页大小 8，可调）
 const agentPage = ref(1)
-const PAGE_SIZE = 8
-const agentTotalPages = computed(() => Math.max(1, Math.ceil(definitions.length / PAGE_SIZE)))
-const pagedDefinitions = computed(() => definitions.slice((agentPage.value - 1) * PAGE_SIZE, agentPage.value * PAGE_SIZE))
+const pageSize = ref(8)
+const agentTotalPages = computed(() => Math.max(1, Math.ceil(definitions.length / pageSize.value)))
+const pagedDefinitions = computed(() => definitions.slice((agentPage.value - 1) * pageSize.value, agentPage.value * pageSize.value))
 
 // ========== 调试台状态 ==========
 const debugOpen = ref(false)
@@ -968,19 +969,6 @@ onUnmounted(() => {
 }
 
 
-/* P20 分页条（样式对齐监控页调用日志分页） */
-.pagination-bar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 14px;
-  margin-top: 14px;
-}
-.page-info {
-  font-size: var(--text-xs);
-  color: var(--text-400);
-  font-family: var(--font-mono);
-}
 /* .page-btn 已归一 → GButton（V2.22.1 P0-b） */
 .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .tools-table {

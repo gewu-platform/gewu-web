@@ -15,18 +15,22 @@
     </div>
 
     <GFormSection>
-      <GFilterBar>
+      <GFilterBar
+        show-buttons
+        @search="applyAuditFilters"
+        @reset="resetAuditFilters"
+      >
         <a-input v-model:value="auditFilter.actor" :placeholder="$t('settings.audit.actorPh')" style="width: 200px" allow-clear />
         <a-input v-model:value="auditFilter.action" :placeholder="$t('settings.audit.actionPh')" style="width: 200px" allow-clear />
         <a-input v-model:value="auditFilter.targetType" :placeholder="$t('settings.audit.targetPh')" style="width: 180px" allow-clear />
         <a-input-number v-model:value="auditFilter.tenantId" :min="1" :placeholder="$t('settings.audit.tenantPh')" style="width: 130px" />
         <template #actions>
-          <GButton variant="primary" size="md" @click="loadAuditLogs">{{ $t('settings.audit.refresh') }}</GButton>
+          <GButton variant="secondary" size="md" @click="loadAuditLogs">{{ $t('settings.audit.refresh') }}</GButton>
         </template>
       </GFilterBar>
 
-      <GTable :columns="columns" :rows="auditLogs" row-key="id" :loading="auditLoading"
-              :empty-text="$t('settings.audit.empty')">
+      <GTable :columns="columns" :rows="filteredAuditLogs" row-key="id" :loading="auditLoading"
+              :empty-text="$t('settings.audit.empty')" pageable>
         <template #cell-createTime="{ row }">{{ formatAuditTime(row.createTime) }}</template>
         <template #cell-action="{ row }"><GStatusTag tone="info" :text="row.action" /></template>
         <template #cell-target="{ row }">{{ row.targetType }}{{ row.targetId ? ':' + row.targetId : '' }}</template>
@@ -60,6 +64,25 @@ const { t } = useI18n()
 const auditLogs = ref([])
 const auditLoading = ref(false)
 const auditFilter = reactive({ actor: '', action: '', targetType: '', tenantId: undefined })
+const auditApplied = ref({ actor: '', action: '', targetType: '', tenantId: undefined })
+function applyAuditFilters() {
+  auditApplied.value = { ...auditFilter }
+}
+function resetAuditFilters() {
+  Object.assign(auditFilter, { actor: '', action: '', targetType: '', tenantId: undefined })
+  auditApplied.value = { actor: '', action: '', targetType: '', tenantId: undefined }
+}
+const filteredAuditLogs = computed(() => {
+  const f = auditApplied.value
+  const kw = s => String(s || '').toLowerCase()
+  return auditLogs.value.filter(r => {
+    if (f.actor && !kw(r.actor).includes(kw(f.actor))) return false
+    if (f.action && !kw(r.action).includes(kw(f.action))) return false
+    if (f.targetType && !kw(r.targetType).includes(kw(f.targetType))) return false
+    if (f.tenantId && Number(r.tenantId) !== Number(f.tenantId)) return false
+    return true
+  })
+})
 
 const columns = computed(() => [
   { key: 'createTime', title: t('settings.audit.colTime'), width: '150px' },

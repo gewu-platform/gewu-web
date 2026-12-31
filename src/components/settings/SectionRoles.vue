@@ -20,7 +20,7 @@
         </template>
       </GFilterBar>
 
-      <GTable :columns="columns" :rows="roles" row-key="id" :loading="loading" :error="error" @retry="loadAll">
+      <GTable :columns="columns" :rows="roles" row-key="id" :loading="loading" :error="error" pageable @retry="loadAll">
         <template #cell-code="{ row }"><GStatusTag tone="info" :text="row.code" /></template>
         <template #cell-type="{ row }">
           <GStatusTag :tone="row.builtin ? 'warning' : 'success'"

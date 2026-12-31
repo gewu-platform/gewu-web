@@ -8,33 +8,44 @@
     <div v-else-if="!rows.length" class="g-table__state">
       <GEmpty :title="emptyText || '暂无数据'" />
     </div>
-    <div v-else class="g-table__scroll">
-      <table class="g-table__table">
-        <thead>
-          <tr>
-            <th v-if="selectable" class="g-table__check">
-              <a-checkbox :checked="allChecked" @change="onToggleAll" aria-label="全选" />
-            </th>
-            <th v-for="col in columns" :key="col.key"
-                :style="{ width: col.width || undefined, textAlign: col.align || undefined }">
-              {{ col.title }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(row, ri) in rows" :key="rowKey ? row[rowKey] : ri"
-              :class="{ 'g-table__row--selected': selectable && selected.includes(rowKey ? row[rowKey] : ri) }">
-            <td v-if="selectable" class="g-table__check">
-              <a-checkbox :checked="selected.includes(rowKey ? row[rowKey] : ri)"
-                          @change="e => onToggleRow(rowKey ? row[rowKey] : ri, e)" :aria-label="'选择行'" />
-            </td>
-            <td v-for="col in columns" :key="col.key" :style="{ textAlign: col.align || undefined, whiteSpace: col.nowrap ? 'nowrap' : undefined }">
-              <slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]">{{ formatCell(row[col.key]) }}</slot>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <template v-else>
+      <div class="g-table__scroll">
+        <table class="g-table__table">
+          <thead>
+            <tr>
+              <th v-if="selectable" class="g-table__check">
+                <a-checkbox :checked="allChecked" @change="onToggleAll" aria-label="全选" />
+              </th>
+              <th v-for="col in columns" :key="col.key"
+                  :style="{ width: col.width || undefined, textAlign: col.align || undefined }">
+                {{ col.title }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(row, ri) in displayRows" :key="rowKey ? row[rowKey] : ri"
+                :class="{ 'g-table__row--selected': selectable && selected.includes(rowKey ? row[rowKey] : ri) }">
+              <td v-if="selectable" class="g-table__check">
+                <a-checkbox :checked="selected.includes(rowKey ? row[rowKey] : ri)"
+                            @change="e => onToggleRow(rowKey ? row[rowKey] : ri, e)" :aria-label="'选择行'" />
+              </td>
+              <td v-for="col in columns" :key="col.key" :style="{ textAlign: col.align || undefined, whiteSpace: col.nowrap ? 'nowrap' : undefined }">
+                <slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]">{{ formatCell(row[col.key]) }}</slot>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- 分页脚（New API 式：总计 + 每页行数 + 页码）；total 传值=服务端分页，pageable=客户端分页 -->
+      <GTablePager
+        v-if="showPager"
+        :total="pagerTotal"
+        :page="pagerPage"
+        :page-size="pagerSize"
+        @update:page="onPageChange"
+        @update:page-size="onSizeChange"
+      />
+    </template>
   </div>
 </template>
 
@@ -42,12 +53,17 @@
 /**
  * GTable — 列表标准件（Phase 0）：table-first 密度 + loading/empty/error 三态 + 可选批量选择。
  *
- * columns: [{ key, title, width?, align? }]；行内自定义用 #cell-<key> 插槽。
+ * columns: [{ key, title, width?, align?, nowrap? }]；行内自定义用 #cell-<key> 插槽。
+ * 分页（V3.0.0 UI 重构，New API 式页脚）：
+ *   - 服务端分页：传 total（+可选 page/pageSize 受控）→ 翻页 emit('update:page'/'update:pageSize')，行不切片
+ *   - 客户端分页：传 pageable → 组件内部切片，rows 传全量
+ *   - 两者都不传：不分页（维持旧行为）
  * 旧 memory-table 家族逐步迁到此组件（治理页优先）。
  */
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import GButton from './GButton.vue'
 import GEmpty from './GEmpty.vue'
+import GTablePager from './GTablePager.vue'
 
 const props = defineProps({
   columns: { type: Array, required: true },
@@ -59,9 +75,49 @@ const props = defineProps({
   emptyText: { type: String, default: '' },
   compact: { type: Boolean, default: true },
   selectable: { type: Boolean, default: false },
-  selected: { type: Array, default: () => [] }
+  selected: { type: Array, default: () => [] },
+  // 客户端分页
+  pageable: { type: Boolean, default: false },
+  defaultPageSize: { type: Number, default: 10 },
+  // 服务端分页（受控）
+  total: { type: Number, default: undefined },
+  page: { type: Number, default: undefined },
+  pageSize: { type: Number, default: undefined }
 })
-const emit = defineEmits(['update:selected', 'retry'])
+const emit = defineEmits(['update:selected', 'retry', 'update:page', 'update:pageSize'])
+
+const sizeOptions = [
+  { label: '10', value: 10 },
+  { label: '20', value: 20 },
+  { label: '50', value: 50 },
+  { label: '100', value: 100 }
+]
+
+// 客户端分页内部状态const localPage = ref(1)
+const localSize = ref(props.defaultPageSize)
+watch(() => props.rows, () => { localPage.value = 1 })
+
+const isServer = computed(() => props.total !== undefined)
+const showPager = computed(() => isServer.value || (props.pageable && props.rows.length > 0))
+const pagerTotal = computed(() => (isServer.value ? props.total : props.rows.length))
+const pagerPage = computed(() => (isServer.value ? (props.page ?? 1) : localPage.value))
+const pagerSize = computed(() => (isServer.value ? (props.pageSize ?? 10) : localSize.value))
+const pagerPages = computed(() => Math.max(1, Math.ceil(pagerTotal.value / Math.max(1, pagerSize.value))))
+
+const displayRows = computed(() => {
+  if (!props.pageable || isServer.value) return props.rows
+  const start = (localPage.value - 1) * localSize.value
+  return props.rows.slice(start, start + localSize.value)
+})
+
+function onPageChange(p) {
+  if (isServer.value) emit('update:page', p)
+  else localPage.value = p
+}
+function onSizeChange(s) {
+  if (isServer.value) emit('update:pageSize', s)
+  else { localSize.value = s; localPage.value = 1 }
+}
 
 /** Phase 2b 修正：数组不再渲染成 JSON 字符串（如 roles "[]"），空数组显示 '-' */
 function formatCell(v) {

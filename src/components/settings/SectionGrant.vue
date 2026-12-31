@@ -40,7 +40,7 @@
           </GButton>
         </template>
       </GFilterBar>
-      <GTable :columns="grantColumns" :rows="grants" row-key="id" :loading="grantsLoading">
+      <GTable :columns="grantColumns" :rows="grants" row-key="id" :loading="grantsLoading" pageable>
         <template #cell-status="{ row }">
           <GStatusTag :tone="row.status === 'granted' ? 'success' : (row.status === 'pending' ? 'warning' : 'danger')"
                       :text="row.status" />

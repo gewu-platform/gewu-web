@@ -92,6 +92,8 @@ export default {
     "edit": "Edit",
     "create": "New",
     "search": "Search",
+    "reset": "Reset",
+    "total": "Total",
     "loading": "Loading…",
     "retry": "Retry",
     "close": "Close",
@@ -1025,6 +1027,7 @@ export default {
     },
 
     "members": {
+  "searchPh": "Search username/nickname",
       "title": "Member Management",
       "desc": "Create, disable, reset passwords, and assign roles for tenant members",
       "usernamePh": "Username", "nicknamePh": "Nickname (optional)", "passwordPh": "Initial password (≥6 chars)",

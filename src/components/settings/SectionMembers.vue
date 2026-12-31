@@ -16,12 +16,35 @@
     </div>
 
     <GFormSection>
-      <GFilterBar>
+      <GFilterBar
+        show-buttons
+        @search="applyFilters"
+        @reset="resetFilters"
+      >
+        <a-input-search
+          v-model:value="filterDraft.keyword"
+          :placeholder="$t('settings.members.searchPh')"
+          style="max-width: 220px"
+          @press-enter="applyFilters"
+        />
+        <a-select
+          v-model:value="filterDraft.status"
+          :placeholder="$t('settings.members.colStatus')"
+          style="min-width: 120px"
+          :allow-clear="true"
+          :options="statusOptions"
+        />
         <template #actions>
           <GButton variant="primary" size="md" @click="openCreate">{{ $t('settings.members.createBtn') }}</GButton>
           <GButton variant="secondary" size="md" @click="loadAll">{{ $t('settings.members.refresh') }}</GButton>
         </template>
       </GFilterBar>
+
+      <div v-if="filterApplied" class="filter-summary">
+        <span class="summary-chip">{{ $t('common.total') }}: {{ filteredMembers.length }}</span>
+        <span class="summary-chip">{{ $t('settings.members.enabled') }}: {{ enabledCount }}</span>
+        <button type="button" class="summary-clear" @click="resetFilters">{{ $t('common.reset') }}</button>
+      </div>
 
       <GFormModal
         v-model:open="createOpen"
@@ -32,7 +55,7 @@
         @ok="onCreate"
       />
 
-      <GTable :columns="columns" :rows="members" row-key="id" :loading="loading" :error="error" @retry="loadAll">
+      <GTable :columns="columns" :rows="filteredMembers" row-key="id" :loading="loading" :error="error" pageable @retry="loadAll">
         <template #cell-roles="{ row }">
           <GStatusTag v-for="r in row.roles" :key="r" tone="info" :text="r" style="margin-right: 4px" />
         </template>
@@ -50,7 +73,6 @@
     </GFormSection>
   </section>
 </template>
-
 <script setup>
 import { ref, onMounted, computed, h } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -66,6 +88,31 @@ const { t } = useI18n()
 
 const members = ref([])
 const roles = ref([])
+
+// 客户端筛选（New API 式筛选条）
+const filterDraft = ref({ keyword: '', status: undefined })
+const filterApplied = ref({ keyword: '', status: undefined })
+const statusOptions = computed(() => [
+  { label: t('settings.members.enabled'), value: 1 },
+  { label: t('settings.members.disabled'), value: 0 }
+])
+const filteredMembers = computed(() => {
+  const kw = (filterApplied.value.keyword || '').trim().toLowerCase()
+  const st = filterApplied.value.status
+  return members.value.filter(m => {
+    if (kw && !(String(m.username || '').toLowerCase().includes(kw) || String(m.nickname || '').toLowerCase().includes(kw))) return false
+    if (st !== undefined && st !== null && st !== '' && m.status !== st) return false
+    return true
+  })
+})
+const enabledCount = computed(() => filteredMembers.value.filter(m => m.status === 1).length)
+function applyFilters() {
+  filterApplied.value = { ...filterDraft.value }
+}
+function resetFilters() {
+  filterDraft.value = { keyword: '', status: undefined }
+  filterApplied.value = { keyword: '', status: undefined }
+}
 const loading = ref(false)
 const error = ref('')
 const newMember = ref({ username: '', nickname: '', password: '', roleIds: [] })
@@ -167,3 +214,31 @@ async function onToggle(m, enable) {
 
 onMounted(loadAll)
 </script>
+
+<style scoped>
+.filter-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-2)) var(--space-1) var(--space-3);
+}
+.filter-summary .summary-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  font-size: 12px;
+  color: var(--text-600);
+}
+.filter-summary .summary-clear {
+  border: 0;
+  background: transparent;
+  font-size: 12px;
+  color: var(--accent-600);
+  cursor: pointer;
+  padding: 0 4px;
+}
+</style>

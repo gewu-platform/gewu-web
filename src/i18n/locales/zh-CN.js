@@ -92,6 +92,8 @@ export default {
     "edit": "编辑",
     "create": "新建",
     "search": "搜索",
+"reset": "重置",
+"total": "总计",
     "loading": "加载中…",
     "retry": "重试",
     "close": "关闭",
@@ -1026,6 +1028,7 @@ export default {
     },
 
     "members": {
+  "searchPh": "搜索用户名/昵称",
       "title": "成员管理",
       "desc": "本租户成员的创建、停用、重置密码与角色分配",
       "usernamePh": "用户名", "nicknamePh": "昵称（可选）", "passwordPh": "初始密码（≥6位）",

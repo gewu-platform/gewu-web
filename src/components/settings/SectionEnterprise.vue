@@ -23,7 +23,7 @@
         </template>
       </GFilterBar>
 
-      <GTable :columns="tenantColumns" :rows="tenants" row-key="id">
+      <GTable :columns="tenantColumns" :rows="tenants" row-key="id" pageable>
         <template #cell-status="{ row }">
           <GStatusTag :tone="row.disabled ? 'danger' : 'success'"
                       :text="row.disabled ? $t('settings.enterprise.disabled') : $t('settings.enterprise.enabled')" />
@@ -75,7 +75,7 @@
       <template #extra>
         <GButton variant="primary" size="md" @click="onAddQuota">{{ $t('settings.enterprise.quotaAddBtn') }}</GButton>
       </template>
-      <GTable :columns="quotaColumns" :rows="quotas" row-key="riskLevel">
+      <GTable :columns="quotaColumns" :rows="quotas" row-key="riskLevel" pageable>
         <template #cell-riskLevel="{ row }">
           <GStatusTag :tone="row.riskLevel === 'DANGEROUS' ? 'danger' : 'success'" :text="row.riskLevel" />
         </template>

@@ -22,11 +22,7 @@
           </tr>
         </tbody>
       </table>
-      <div class="pagination-bar">
-        <GButton variant="secondary" size="sm" :disabled="toolPage <= 1" @click="toolPage--">{{ $t('common.prev') }}</GButton>
-        <span class="page-info">{{ toolPage }} / {{ toolTotalPages }} · {{ tools.length }}</span>
-        <GButton variant="secondary" size="sm" :disabled="toolPage >= toolTotalPages" @click="toolPage++">{{ $t('common.next') }}</GButton>
-      </div>
+      <GTablePager :total="tools.length" v-model:page="toolPage" v-model:page-size="toolSize" />
     </div>
   </div>
 </template>
@@ -39,16 +35,15 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getAgentTools } from '@/api/agent'
-import GButton from '@/components/ui/GButton.vue'
+import GTablePager from '@/components/ui/GTablePager.vue'
 import GPageHeader from '@/components/ui/GPageHeader.vue'
 
 const { t } = useI18n()
 const tools = reactive([])
 const toolPage = ref(1)
-const PAGE_SIZE = 6
+const toolSize = ref(10)
 
-const toolTotalPages = computed(() => Math.max(1, Math.ceil(tools.length / PAGE_SIZE)))
-const pagedTools = computed(() => tools.slice((toolPage.value - 1) * PAGE_SIZE, toolPage.value * PAGE_SIZE))
+const pagedTools = computed(() => tools.slice((toolPage.value - 1) * toolSize.value, toolPage.value * toolSize.value))
 
 async function loadTools() {
   try {
@@ -91,9 +86,4 @@ onMounted(loadTools)
 }
 .approval-tag.required { background: rgba(var(--warning-rgb), 0.14); color: var(--warning); }
 .tt-desc { color: var(--text-600); line-height: 1.6; }
-.pagination-bar {
-  display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2);
-  padding-top: var(--space-3);
-}
-.page-info { font-size: 12px; color: var(--text-500); }
 </style>

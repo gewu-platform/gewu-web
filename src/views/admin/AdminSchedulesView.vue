@@ -14,6 +14,7 @@
       :loading="loading"
       :error="error"
       :empty-text="$t('admin.schedulesEmpty')"
+      pageable
       @retry="load"
     >
       <template #cell-payloadType="{ row }">
