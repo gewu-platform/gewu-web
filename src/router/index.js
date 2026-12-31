@@ -118,11 +118,10 @@ const routes = [
         meta: { title: '菜单模块', permission: ['settings:manage', 'tenant:module:manage', 'tenant:billing:manage'], module: 'enterprise' }
       },
       {
-        path: 'members',
-        name: 'admin-members',
-        component: () => import('@/views/admin/AdminSectionPage.vue'),
-        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionMembers.vue')) },
-        meta: { title: '成员管理', permission: ['settings:manage', 'tenant:members:manage'], module: 'enterprise' }
+        path: 'users',
+        name: 'admin-users',
+        component: () => import('@/views/admin/UserAccountsView.vue'),
+        meta: { title: '用户账号', permission: ['settings:manage', 'tenant:members:manage'], module: 'enterprise' }
       },
       {
         path: 'roles',

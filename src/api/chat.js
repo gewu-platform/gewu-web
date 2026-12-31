@@ -23,6 +23,11 @@ api.interceptors.request.use(
     if (tenantOverride && config.headers['X-Tenant-Id'] === undefined) {
       config.headers['X-Tenant-Id'] = tenantOverride
     }
+    // 租户视角只读（包含租户管理员进入自身租户）：非 GET/HEAD 请求前端直接拦下
+    const readonly = sessionStorage.getItem('tenant-console-readonly')
+    if (readonly && config.method && !['get', 'head', 'options'].includes(String(config.method).toLowerCase())) {
+      return Promise.reject(new Error('租户视角仅支持查询/导出，不可新增或编辑'))
+    }
     return config
   },
   error => {

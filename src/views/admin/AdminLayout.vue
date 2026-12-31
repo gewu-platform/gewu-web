@@ -65,6 +65,11 @@
           </svg>
           <span v-if="!collapsed">{{ $t('admin.collapse') }}</span>
         </button>
+        <div v-if="canEnterTenantView" class="admin-shell__foot-tenant">
+          <router-link :to="`/tenant-console/${authStore.user.tenantId}`" class="admin-shell__foot-enter">
+            {{ $t('admin.enterTenantView') }}
+          </router-link>
+        </div>
         <div v-if="!collapsed" class="admin-shell__foot-id">
           <span class="admin-shell__foot-user">{{ userName }}</span>
           <span class="admin-shell__foot-role">{{ roleLabel }}</span>
@@ -206,6 +211,12 @@ function exitTenantOverride() {
   sessionStorage.removeItem('admin-tenant-override')
   tenantOverride.value = ''
 }
+
+// 非超管（租户管理员等）进入自身租户只读视角的入口
+const canEnterTenantView = computed(() => {
+  const u = authStore.user || {}
+  return !u.admin && !!u.tenantId
+})
 </script>
 
 <style scoped>
@@ -369,4 +380,16 @@ function exitTenantOverride() {
   cursor: pointer;
   text-decoration: underline;
 }
+.admin-shell__foot-enter {
+  display: block;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  text-align: center;
+  margin-bottom: var(--space-1);
+}
+.admin-shell__foot-enter:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
 </style>

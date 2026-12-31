@@ -7,7 +7,7 @@
       </div>
       <div class="tc-shell__banner">
         <span class="tc-shell__banner-dot" aria-hidden="true" />
-        {{ $t('admin.tenantViewHint') }}
+        {{ $t('admin.tenantViewHintRo') }}
       </div>
       <nav class="tc-shell__nav" role="tree">
         <router-link :to="`/tenant-console/${tenantId}`" class="tc-shell__item" exact-active-class="tc-shell__item--active">
@@ -54,7 +54,12 @@ const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 
-const tenantId = computed(() => route.params.id)
+const tenantId = computed(() => {
+  // 非平台管理员：只能进入自己所属租户视角（后端 JWT 已限定租户；前端也对齐路由参数）
+  const auth = JSON.parse(localStorage.getItem('user') || '{}')
+  if (!auth.admin && auth.tenantId) return String(auth.tenantId)
+  return route.params.id
+})
 const tenantName = ref(decodeURIComponent(route.query.name || ''))
 const modules = ref([])
 
@@ -98,12 +103,16 @@ function goWorkspace(to) {
 
 function exitTenant() {
   sessionStorage.removeItem('admin-tenant-override')
-  router.push('/admin/enterprise')
+  sessionStorage.removeItem('tenant-console-readonly')
+  const u = JSON.parse(localStorage.getItem('user') || '{}')
+  router.push(u.admin ? '/admin/enterprise' : '/admin')
 }
 
 watch(tenantId, () => {
   if (tenantId.value) {
     sessionStorage.setItem('admin-tenant-override', String(tenantId.value))
+    // 租户视角只读：非 GET 请求前端也拦（后端对超管代访同样 403）
+    sessionStorage.setItem('tenant-console-readonly', '1')
     loadCatalog()
   }
 }, { immediate: true })

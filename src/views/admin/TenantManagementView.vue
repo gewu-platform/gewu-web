@@ -57,7 +57,7 @@
       v-model:value="rechargeForm"
       :title="$t('admin.rechargeTitle') + ' — ' + (rechargeTarget ? rechargeTarget.name : '')"
       :fields="rechargeFields"
-      :ok-text="$t('settings.enterprise.recharge')"
+      :ok-text="$t('settings.enterprise.rechargeBtn')"
       @ok="onRecharge"
     />
   </div>
@@ -69,7 +69,7 @@
  * 平台管理员登录企业化管理默认落在本页：搜索/筛选/分页的租户列表 +
  * 建租户 + 充值 + 停用/启用 + 「进入租户」（跳租户视角控制台，X-Tenant-Id 代访）。
  */
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, h } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { message, Modal } from 'ant-design-vue'
@@ -154,8 +154,22 @@ async function loadAll() {
 
 async function onCreate(form) {
   try {
-    await createTenant({ name: form.name })
-    message.success(t('settings.enterprise.created'))
+    const res = await createTenant({ name: form.name })
+    // V3.0.0：建租户自动创建主账号（租户默认「租户」角色）——初始口令仅此一次展示
+    const acct = (res && res.primaryAccount) || {}
+    if (acct.username) {
+      Modal.info({
+        title: t('admin.primaryAccountTitle'),
+        content: h('div', { style: 'margin-top:8px;line-height:1.9' }, [
+          h('div', t('admin.primaryAccountHint')),
+          h('div', [h('b', '用户名：'), acct.username]),
+          h('div', [h('b', '初始密码：'), acct.password])
+        ]),
+        okText: t('common.confirm')
+      })
+    } else {
+      message.success(t('settings.enterprise.created'))
+    }
     tenantOpen.value = false
     loadAll()
   } catch (e) {

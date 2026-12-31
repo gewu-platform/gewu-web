@@ -1,5 +1,5 @@
-// 鍐掔儫澶嶆牳锛歛dmin 鐩稿叧椤甸潰閫愭寜閽?鑿滃崟鑷姩瀹¤
-// 1) @click/@ok handler 鏄惁鍦ㄥ悓鏂囦欢瀹氫箟  2) $t('key') 鏄惁鍦?zh/en locale  3) router-link to 鏄惁鍦ㄨ矾鐢辫〃
+﻿// 閸愭帞鍎径宥嗙壋閿涙瓫dmin 閻╃鍙фい鐢告桨闁劖瀵滈柦?閼挎粌宕熼懛顏勫З鐎孤ゎ吀
+// 1) @click/@ok handler 閺勵垰鎯侀崷銊ユ倱閺傚洣娆㈢€规矮绠? 2) $t('key') 閺勵垰鎯侀崷?zh/en locale  3) router-link to 目标是否在路由表
 import fs from 'fs'
 import path from 'path'
 
@@ -7,6 +7,7 @@ const root = 'D:/projectMenu/gewu-web'
 const files = [
   'src/views/admin/AdminLayout.vue', 'src/views/admin/AdminOverview.vue', 'src/views/admin/AdminSectionPage.vue',
   'src/views/admin/AdminSchedulesView.vue', 'src/views/admin/AdminBotView.vue',
+  'src/views/admin/UserAccountsView.vue', 'src/views/admin/TenantManagementView.vue', 'src/views/admin/TenantConsoleLayout.vue',
   'src/views/admin/AgentToolsView.vue', 'src/views/admin/AgentApprovalsView.vue',
   'src/components/settings/SectionModel.vue', 'src/components/settings/SectionMembers.vue',
   'src/components/settings/SectionRoles.vue', 'src/components/settings/SectionGrant.vue',
@@ -29,7 +30,7 @@ for (const f of files) {
     !new RegExp(`function\\s+${h}\\b`).test(src) &&
     !new RegExp(`const\\s+${h}\\s*=`).test(src) &&
     !new RegExp(`\\b${h}\\s*=`).test(src))
-  if (missingFn.length) { console.log(`${f}: 鏈畾涔?handler -> ${missingFn.join(', ')}`); issues++ }
+  if (missingFn.length) { console.log(`${f}: 閺堫亜鐣炬稊?handler -> ${missingFn.join(', ')}`); issues++ }
   // i18n keys
   const keys = new Set()
   for (const m of src.matchAll(/\$t\('([^']+)'\)/g)) keys.add(m[1])
@@ -39,15 +40,15 @@ for (const f of files) {
     const leaf = k.split('.').pop()
     if (!zh.includes(`'${leaf}'`) && !zh.includes(`"${leaf}"`)) missing.push(k)
   }
-  if (missing.length) { console.log(`${f}: zh 鐤戜技缂哄け key -> ${missing.join(', ')}`); issues++ }
+  if (missing.length) { console.log(`${f}: zh 閻ゆ垳鎶€缂傚搫銇?key -> ${missing.join(', ')}`); issues++ }
   // router-link targets
   for (const m of src.matchAll(/to="([^"]+)"/g)) {
     const to = m[1]
     if (to.startsWith('/')) {
       const tail = to.replace('/admin/', '').replace('/admin', '')
       const hit = routes.some(r => r === tail || r === to)
-      if (!hit) { console.log(`${f}: router-link 鐩爣涓嶅湪璺敱琛?-> ${to}`); issues++ }
+      if (!hit) { console.log(`${f}: router-link 閻╊喗鐖ｆ稉宥呮躬鐠侯垳鏁辩悰?-> ${to}`); issues++ }
     }
   }
 }
-console.log(issues === 0 ? 'SMOKE OK: 鍏ㄩ儴閫氳繃' : `SMOKE ISSUES: ${issues}`)
+console.log(issues === 0 ? 'SMOKE OK: 閸忋劑鍎撮柅姘崇箖' : `SMOKE ISSUES: ${issues}`)

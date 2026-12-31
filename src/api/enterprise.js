@@ -15,6 +15,15 @@ api.interceptors.request.use(config => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }
+  // V3.0.0：租户视角代访头 + 只读拦截（同 api/chat.js）
+  const tenantOverride = sessionStorage.getItem('admin-tenant-override')
+  if (tenantOverride && config.headers['X-Tenant-Id'] === undefined) {
+    config.headers['X-Tenant-Id'] = tenantOverride
+  }
+  const readonly = sessionStorage.getItem('tenant-console-readonly')
+  if (readonly && config.method && !['get', 'head', 'options'].includes(String(config.method).toLowerCase())) {
+    return Promise.reject(new Error('租户视角仅支持查询/导出，不可新增或编辑'))
+  }
   return config
 })
 

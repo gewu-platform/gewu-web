@@ -34,6 +34,8 @@
             <GButton variant="ghost" size="sm" @click="onEdit(row)">{{ $t('settings.roles.editBtn') }}</GButton>
             <GButton variant="ghost" size="sm" @click="onDelete(row)">{{ $t('settings.roles.deleteBtn') }}</GButton>
           </template>
+          <!-- V3.0.0：超管可配置内置角色的菜单权限点（删除仍仅限自定义角色） -->
+          <GButton v-else-if="platformAdmin" variant="ghost" size="sm" @click="onEdit(row)">{{ $t('settings.roles.editBtn') }}</GButton>
         </template>
       </GTable>
     </GFormSection>
@@ -59,8 +61,11 @@ import GFilterBar from '@/components/ui/GFilterBar.vue'
 import GFormSection from '@/components/ui/GFormSection.vue'
 import GStatusTag from '@/components/ui/GStatusTag.vue'
 import { listRoles, listPermissionPoints, createRole, updateRole, deleteRole } from '@/api/enterprise'
+import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
+const authStore = useAuthStore()
+const platformAdmin = computed(() => authStore.hasPermission('settings:manage'))
 
 const roles = ref([])
 const permPoints = ref([])
