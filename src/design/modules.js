@@ -1,15 +1,13 @@
 /**
- * 模块注册表 — 全站信息架构唯一真相源（V3.0.0 UI 重构 Phase 1，2026-12-30）
+ * 模块注册表 — 全站信息架构唯一真相源（V3.0.0 UI 重构 Phase 1/2b，2026-12-31）
  *
  * 「所有页面/表单菜单模块化」的落地：
- *   - 每个菜单模块定义：code（对齐后端 sys_module.code）、名称、所属区（工作台/控制台）、
- *     路由、图标、模块级权限点（可选）、子导航（控制台二级菜单）
+ *   - 每个菜单模块定义：code（对齐后端 sys_module.code）、名称、路由、图标、模块级权限点
+ *   - 支持多级：children 为子模块（AdminLayout 渲染为可展开树节点）
  *   - 导航渲染（App.vue 顶栏 / AdminLayout 侧栏）、路由守卫、面包屑全部由本表生成
  *   - 可见性 = 租户模块开通（tenantModules，来自 /me）× 权限点（accessCodes）
  *
- * 新增页面清单：
- *   1. 在 modules 里找归属模块的 children 加条目（或新建模块——同时要在后端 V 迁移 sys_module 登记）
- *   2. router/index.js 由 resolveAdminRoutes/resolveWorkspaceRoutes 自动生成，不手写
+ * 治理树：企业化管理为父节点（计费统计为默认页），成员/角色权限/Agent 授权/审计日志为其子模块。
  */
 
 /** 工作台区（全员业务） */
@@ -20,7 +18,7 @@ export const WORKSPACE_MODULES = [
   { code: 'monitor', nameKey: 'nav.monitor', route: '/monitor', icon: 'monitor' }
 ]
 
-/** 管理控制台区（/admin，二级 sidebar）——permission 为进入该页所需权限点（任一） */
+/** 管理控制台区（/admin，树状侧栏）——permission 为进入该页所需权限点（任一） */
 export const ADMIN_MODULES = [
   {
     code: 'overview', nameKey: 'admin.overview', route: '/admin', icon: 'grid',
@@ -29,6 +27,11 @@ export const ADMIN_MODULES = [
   {
     code: 'agent', nameKey: 'nav.agent', route: '/admin/agent', icon: 'agent',
     permission: 'agent:definitions:manage',
+    children: []
+  },
+  {
+    code: 'bot', nameKey: 'admin.bot', route: '/admin/bot', icon: 'bot',
+    permission: ['agent:definitions:manage', 'settings:manage'],
     children: []
   },
   {
@@ -42,34 +45,15 @@ export const ADMIN_MODULES = [
     children: []
   },
   {
-    code: 'bot', nameKey: 'admin.bot', route: '/admin/bot', icon: 'bot',
-    permission: ['agent:definitions:manage', 'settings:manage'],
-    children: []
-  },
-  {
     code: 'enterprise', nameKey: 'settings.tabs.enterprise', route: '/admin/enterprise', icon: 'building',
     permission: 'tenant:billing:manage',
-    children: []
-  },
-  {
-    code: 'members', nameKey: 'settings.tabs.members', route: '/admin/members', icon: 'users',
-    permission: 'tenant:members:manage',
-    children: []
-  },
-  {
-    code: 'roles', nameKey: 'settings.tabs.roles', route: '/admin/roles', icon: 'shield',
-    permission: 'tenant:role:manage',
-    children: []
-  },
-  {
-    code: 'grants', nameKey: 'settings.tabs.grant', route: '/admin/grants', icon: 'lock',
-    permission: 'agent:grants:manage',
-    children: []
-  },
-  {
-    code: 'audit', nameKey: 'settings.tabs.audit', route: '/admin/audit', icon: 'audit',
-    permission: 'tenant:audit:view',
-    children: []
+    children: [
+      { code: 'enterprise', nameKey: 'admin.entBilling', route: '/admin/enterprise', permission: 'tenant:billing:manage' },
+      { code: 'members', nameKey: 'settings.tabs.members', route: '/admin/members', permission: 'tenant:members:manage' },
+      { code: 'roles', nameKey: 'settings.tabs.roles', route: '/admin/roles', permission: 'tenant:role:manage' },
+      { code: 'grants', nameKey: 'settings.tabs.grant', route: '/admin/grants', permission: 'agent:grants:manage' },
+      { code: 'audit', nameKey: 'settings.tabs.audit', route: '/admin/audit', permission: 'tenant:audit:view' }
+    ]
   }
 ]
 
@@ -81,27 +65,33 @@ export function requiredPermissions(meta) {
   return Array.isArray(p) ? p : [p]
 }
 
-/** 当前用户是否可见某模块条目（模块开通 × 权限点，任一权限点满足即可） */
+/** 当前用户是否可见某模块条目（模块开通 × 权限点，任一权限点满足即可；平台管理员旁路） */
 export function isEntryVisible(entry, authStore) {
   const perms = entry.permission
     ? (Array.isArray(entry.permission) ? entry.permission : [entry.permission])
     : []
   const permOk = perms.length === 0 || perms.some(p => authStore.hasPermission(p))
   if (!permOk) return false
-  // 模块开通：overview 随 admin 区；其余按模块 code（无对应模块开通行时 hasModule 返回 true，兼容空集）
   if (entry.code === 'overview') return true
-  // 平台管理员：全部控制台模块可见（不受租户开通限制）
   if (authStore.user && authStore.user.admin === true) return true
   return authStore.hasModule ? authStore.hasModule(entry.code) : true
 }
 
-/** 面包屑：给定路由路径，返回 [{label, to?}]（由注册表推导） */
+/** 面包屑：给定路由路径，返回 [{label, to?}]（由注册表推导，含树状父节点） */
 export function breadcrumbsFor(path, t) {
-  const admin = ADMIN_MODULES.find(m => m.route === path)
-  if (admin) {
-    const crumbs = [{ label: t('admin.console'), to: '/admin' }]
-    if (admin.code !== 'overview') crumbs.push({ label: t(admin.nameKey) })
-    return crumbs
+  const crumbs = [{ label: t('admin.console'), to: '/admin' }]
+  for (const m of ADMIN_MODULES) {
+    if (m.route === path) {
+      if (m.code !== 'overview') crumbs.push({ label: t(m.nameKey) })
+      return crumbs
+    }
+    for (const child of m.children || []) {
+      if (child.route === path) {
+        crumbs.push({ label: t(m.nameKey), to: m.route })
+        crumbs.push({ label: t(child.nameKey) })
+        return crumbs
+      }
+    }
   }
-  return []
+  return crumbs
 }

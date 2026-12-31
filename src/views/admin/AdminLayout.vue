@@ -1,35 +1,78 @@
 <template>
-  <div class="admin-shell">
-    <!-- 深色侧栏（企业级惯例：藏青，对齐顶栏 --nav） -->
+  <div class="admin-shell" :class="{ 'admin-shell--collapsed': collapsed }">
+    <!-- 深色侧栏：全高贴底 + 可收缩 + 多级树 -->
     <aside class="admin-shell__side">
       <div class="admin-shell__brand">
-        <span class="admin-shell__brand-title">{{ $t('admin.console') }}</span>
-        <span v-if="tenantName" class="admin-shell__brand-tenant">{{ tenantName }}</span>
+        <span v-if="!collapsed" class="admin-shell__brand-title">{{ $t('admin.console') }}</span>
+        <span v-if="!collapsed && tenantName" class="admin-shell__brand-tenant">{{ tenantName }}</span>
+        <span v-if="collapsed" class="admin-shell__brand-mini">格</span>
       </div>
-      <nav class="admin-shell__nav">
+      <nav class="admin-shell__nav" role="tree">
         <template v-for="group in groupedEntries" :key="group.label">
-          <div class="admin-shell__group">{{ group.label }}</div>
-          <router-link
-            v-for="entry in group.entries"
-            :key="entry.code"
-            :to="entry.route"
-            class="admin-shell__item"
-            active-class="admin-shell__item--active"
-            :exact-active-class="entry.code === 'overview' ? 'admin-shell__item--active' : ''"
-          >
-            <svg aria-hidden="true" class="admin-shell__item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path :d="ICON_PATHS[entry.code] || ICON_PATHS.overview" />
-            </svg>
-            <span class="admin-shell__item-label">{{ $t(entry.nameKey) }}</span>
-          </router-link>
+          <div v-if="!collapsed" class="admin-shell__group">{{ group.label }}</div>
+          <div v-else class="admin-shell__group-sm" aria-hidden="true" />
+          <template v-for="entry in group.entries" :key="entry.code">
+            <!-- 叶子节点 -->
+            <router-link
+              v-if="!entry.children || !entry.children.length || collapsed"
+              :to="entry.route"
+              class="admin-shell__item"
+              active-class="admin-shell__item--active"
+              :exact-active-class="entry.code === 'overview' ? 'admin-shell__item--active' : ''"
+              :title="collapsed ? $t(entry.nameKey) : undefined"
+            >
+              <svg aria-hidden="true" class="admin-shell__item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path :d="ICON_PATHS[entry.code] || ICON_PATHS.overview" />
+              </svg>
+              <span v-if="!collapsed" class="admin-shell__item-label">{{ $t(entry.nameKey) }}</span>
+            </router-link>
+            <!-- 父节点（可展开树） -->
+            <template v-else>
+              <button
+                type="button"
+                class="admin-shell__item admin-shell__item--parent"
+                :class="{ 'admin-shell__item--active': isParentActive(entry) }"
+                :aria-expanded="isExpanded(entry.code)"
+                @click="toggleExpand(entry.code)"
+              >
+                <svg aria-hidden="true" class="admin-shell__item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path :d="ICON_PATHS[entry.code] || ICON_PATHS.overview" />
+                </svg>
+                <span class="admin-shell__item-label">{{ $t(entry.nameKey) }}</span>
+                <svg class="admin-shell__chevron" :class="{ 'admin-shell__chevron--open': isExpanded(entry.code) }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <div v-show="isExpanded(entry.code)" class="admin-shell__children" role="group">
+                <router-link
+                  v-for="child in visibleChildren(entry)"
+                  :key="child.code + child.route"
+                  :to="child.route"
+                  class="admin-shell__item admin-shell__item--child"
+                  active-class="admin-shell__item--active"
+                >
+                  <span class="admin-shell__item-label">{{ $t(child.nameKey) }}</span>
+                </router-link>
+              </div>
+            </template>
+          </template>
         </template>
       </nav>
       <div class="admin-shell__foot">
-        <span class="admin-shell__foot-user">{{ userName }}</span>
-        <span class="admin-shell__foot-role">{{ roleLabel }}</span>
+        <button type="button" class="admin-shell__collapse-btn" :title="collapsed ? $t('admin.expand') : $t('admin.collapse')" @click="toggleCollapse">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline :points="collapsed ? '9 18 15 12 9 6' : '15 18 9 12 15 6'" />
+          </svg>
+          <span v-if="!collapsed">{{ $t('admin.collapse') }}</span>
+        </button>
+        <div v-if="!collapsed" class="admin-shell__foot-id">
+          <span class="admin-shell__foot-user">{{ userName }}</span>
+          <span class="admin-shell__foot-role">{{ roleLabel }}</span>
+        </div>
       </div>
     </aside>
 
+    <!-- 内容区：独立滚动 -->
     <div class="admin-shell__main">
       <nav v-if="crumbs.length > 1" class="admin-shell__crumbs" aria-label="Breadcrumb">
         <template v-for="(c, i) in crumbs" :key="i">
@@ -46,27 +89,40 @@
 <script setup>
 /**
  * AdminLayout — 管理控制台骨架（Phase 3 企业级重构）：
- * grid 布局（224px 侧栏 + 自适应内容，修复 flex 收缩窄列）+ 深色分组侧栏（含图标）。
- * 导航分组由模块注册表推导；可见性 = 权限点 × 租户模块开通（平台管理员旁路）。
+ * - 全高双列 grid：侧栏独立滚动、内容区独立滚动（修复内容截断/无滚动）
+ * - 侧栏贴底不悬空 + 可收缩（60px 图标模式，localStorage 记忆）
+ * - 多级树：children 子模块可展开（当前路由所在分组自动展开）
  */
-import { computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ADMIN_MODULES, isEntryVisible } from '@/design/modules'
+import { ADMIN_MODULES, isEntryVisible, breadcrumbsFor } from '@/design/modules'
 import { useAuthStore } from '@/stores/auth'
 
 const authStore = useAuthStore()
 const route = useRoute()
 const { t } = useI18n()
 
-const visibleEntries = computed(() => ADMIN_MODULES.filter(e => isEntryVisible(e, authStore)))
+const visibleEntries = computed(() => {
+  return ADMIN_MODULES.filter(e => {
+    if (e.children && e.children.length) {
+      // 父节点至少有一个可见子项才显示（或自身有权限）
+      const anyChild = e.children.some(c => isEntryVisible(c, authStore))
+      return anyChild || isEntryVisible(e, authStore)
+    }
+    return isEntryVisible(e, authStore)
+  })
+})
 
-/** 分组：概览 / 资产与编排 / 运营 / 治理 */
+function visibleChildren(entry) {
+  return (entry.children || []).filter(c => isEntryVisible(c, authStore))
+}
+
 const GROUPS = [
   { label: 'admin.group.overview', codes: ['overview'] },
   { label: 'admin.group.assets', codes: ['agent', 'bot', 'models'] },
-  { label: 'admin.group.ops', codes: ['schedules', 'enterprise'] },
-  { label: 'admin.group.governance', codes: ['members', 'roles', 'grants', 'audit'] }
+  { label: 'admin.group.ops', codes: ['schedules'] },
+  { label: 'admin.group.governance', codes: ['enterprise'] }
 ]
 
 const ICON_PATHS = {
@@ -95,6 +151,34 @@ const groupedEntries = computed(() => {
   return groups
 })
 
+// ---- 收缩（localStorage 记忆） ----
+const collapsed = ref(localStorage.getItem('admin-sidebar-collapsed') === '1')
+function toggleCollapse() {
+  collapsed.value = !collapsed.value
+  localStorage.setItem('admin-sidebar-collapsed', collapsed.value ? '1' : '0')
+}
+
+// ---- 树展开状态（当前路由所在父节点自动展开） ----
+const expanded = ref(new Set())
+function isExpanded(code) { return expanded.value.has(code) }
+function toggleExpand(code) {
+  const next = new Set(expanded.value)
+  if (next.has(code)) next.delete(code)
+  else next.add(code)
+  expanded.value = next
+}
+function isParentActive(entry) {
+  return entry.route === route.path || (entry.children || []).some(c => c.route === route.path)
+}
+watch(() => route.path, path => {
+  const parent = ADMIN_MODULES.find(m => (m.children || []).some(c => c.route === path))
+  if (parent && !expanded.value.has(parent.code)) {
+    const next = new Set(expanded.value)
+    next.add(parent.code)
+    expanded.value = next
+  }
+}, { immediate: true })
+
 const userName = computed(() => (authStore.user || {}).username || '-')
 const tenantName = computed(() => {
   const id = (authStore.user || {}).tenantId
@@ -107,71 +191,70 @@ const roleLabel = computed(() => {
   return `${codes.length} ${t('admin.permissionCount')}`
 })
 
-const crumbs = computed(() => {
-  const admin = ADMIN_MODULES.find(m => m.route === route.path)
-  const crumbs = [{ label: t('admin.console'), to: '/admin' }]
-  if (admin && admin.code !== 'overview') crumbs.push({ label: t(admin.nameKey) })
-  return crumbs
-})
+const crumbs = computed(() => breadcrumbsFor(route.path, t))
 </script>
 
 <style scoped>
-/* grid 而非 flex：两列宽度确定，不随内容收缩（修复窄列根因） */
+/* 全高双列 grid：侧栏 + 内容区各自独立滚动（修复内容被 overflow:hidden 截断） */
 .admin-shell {
+  flex: 1;
   display: grid;
   grid-template-columns: 224px minmax(0, 1fr);
-  gap: var(--space-4);
   width: 100%;
-  min-height: calc(100vh - 64px);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
+.admin-shell--collapsed { grid-template-columns: 60px minmax(0, 1fr); }
 
-/* ---- 深色侧栏 ---- */
+/* ---- 深色侧栏：全高贴底，不在底部留悬空 ---- */
 .admin-shell__side {
   background: var(--nav, #1E3A5F);
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-2) var(--space-2);
   display: flex;
   flex-direction: column;
+  height: 100%;
   min-height: 0;
-  position: sticky;
-  top: var(--space-3);
-  max-height: calc(100vh - 88px);
   overflow-y: auto;
+  overflow-x: hidden;
 }
 .admin-shell__brand {
-  padding: var(--space-2) var(--space-3) var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-2);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  margin-bottom: var(--space-2);
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex-shrink: 0;
 }
-.admin-shell__brand-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: #FFFFFF;
-  letter-spacing: 0.02em;
-}
+.admin-shell__brand-title { font-size: 13px; font-weight: 600; color: #FFFFFF; letter-spacing: 0.02em; }
 .admin-shell__brand-tenant { font-size: 11px; color: rgba(255, 255, 255, 0.55); }
-.admin-shell__nav { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.admin-shell__brand-mini { font-size: 16px; font-weight: 700; color: #FFFFFF; text-align: center; }
+
+.admin-shell__nav { display: flex; flex-direction: column; gap: 2px; flex: 1; padding: 4px 8px 8px; }
 .admin-shell__group {
   font-size: 11px;
   line-height: 16px;
   color: rgba(255, 255, 255, 0.45);
-  padding: var(--space-3) var(--space-3) var(--space-1);
+  padding: var(--space-3) 8px var(--space-1);
 }
+.admin-shell__group-sm { height: 8px; }
+
 .admin-shell__item {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: 12px;
-  padding: 7px 12px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  background: transparent;
   border-radius: var(--radius-sm, 6px);
   font-size: var(--text-sm, 13px);
   line-height: 20px;
   color: rgba(255, 255, 255, 0.78);
   text-decoration: none;
+  cursor: pointer;
+  text-align: left;
   transition: background-color 0.15s ease, color 0.15s ease;
+  box-sizing: border-box;
 }
 .admin-shell__item:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
 .admin-shell__item:focus-visible { outline: 2px solid #94B5FF; outline-offset: 1px; }
@@ -181,24 +264,63 @@ const crumbs = computed(() => {
   font-weight: 500;
 }
 .admin-shell__item-icon { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.85; }
-.admin-shell__item-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.admin-shell__foot {
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  padding: var(--space-2) var(--space-3) var(--space-1);
+.admin-shell__item-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-shell__item--parent .admin-shell__item-label { flex: 1; }
+.admin-shell__chevron { width: 13px; height: 13px; opacity: 0.6; transition: transform 0.15s ease; flex-shrink: 0; }
+.admin-shell__chevron--open { transform: rotate(180deg); }
+
+.admin-shell__children {
   display: flex;
   flex-direction: column;
   gap: 1px;
+  margin-left: 18px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
 }
+.admin-shell__item--child { padding: 6px 10px; font-size: 13px; }
+
+.admin-shell--collapsed .admin-shell__item { justify-content: center; padding: 8px 0; }
+.admin-shell--collapsed .admin-shell__brand { padding: var(--space-3) var(--space-2); }
+
+.admin-shell__foot {
+  flex-shrink: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: var(--space-2) 8px var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.admin-shell__collapse-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-sm, 6px);
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+  cursor: pointer;
+}
+.admin-shell__collapse-btn:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+.admin-shell__collapse-btn svg { width: 14px; height: 14px; }
+.admin-shell--collapsed .admin-shell__collapse-btn { justify-content: center; }
+.admin-shell__foot-id { display: flex; flex-direction: column; gap: 1px; padding: 0 8px; }
 .admin-shell__foot-user { font-size: 12px; color: rgba(255, 255, 255, 0.85); }
 .admin-shell__foot-role { font-size: 11px; color: rgba(255, 255, 255, 0.5); }
 
-/* ---- 内容区（顶部不贴边） ---- */
+/* ---- 内容区：独立滚动 ---- */
 .admin-shell__main {
   min-width: 0;
-  max-width: 1200px;
-  width: 100%;
-  padding: var(--space-3) var(--space-1) var(--space-2) 0;
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4) var(--space-5, 20px);
 }
+.admin-shell__main > * { max-width: 1200px; }
+/* 子页面自带滚动容器的统一收编：滚动权交给 admin-shell__main，避免双滚动条 */
+.admin-shell__main :deep(.agent-view) { height: auto; overflow-y: visible; }
+.admin-shell__main :deep(.settings-section) { margin-bottom: 24px; }
+
 .admin-shell__crumbs {
   display: flex;
   align-items: center;
