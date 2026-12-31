@@ -1,6 +1,6 @@
 <template>
   <section class="settings-section" id="section-enterprise">
-    <div class="section-heading">
+    <div v-if="only === 'all' || only === 'billing'" class="section-heading">
       <div class="section-icon tone-accent">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="7" width="18" height="13" rx="2"/>
@@ -15,10 +15,7 @@
     </div>
 
     <!-- 租户管理（平台级：仅 settings:manage；租户管理员不见此面板） -->
-    <GFormSection v-if="platformAdmin" :title="$t('settings.enterprise.tenantsTitle')">
-      <template #extra>
-        <GButton variant="primary" size="md" @click="loadAll">{{ $t('settings.enterprise.refresh') }}</GButton>
-      </template>
+    <GFormSection v-if="platformAdmin && (only === 'all' || only === 'billing')" :title="$t('settings.enterprise.tenantsTitle')">
       <GFilterBar>
         <template #actions>
           <GButton variant="primary" size="md" @click="tenantOpen = true">{{ $t('settings.enterprise.createBtn') }}</GButton>
@@ -48,7 +45,7 @@
     </GFormSection>
 
     <!-- 计费视图 -->
-    <GFormSection :title="$t('settings.enterprise.statsTitle')">
+    <GFormSection v-if="only === 'all' || only === 'billing'" :title="$t('settings.enterprise.statsTitle')">
       <template #extra>
         <div style="display:flex;gap:8px;align-items:center">
           <a-input-number v-model:value="statsDays" :min="1" :max="90" style="width: 120px" />
@@ -73,7 +70,7 @@
     </GFormSection>
 
     <!-- 工具配额（R5/T5.4） -->
-    <GFormSection :title="$t('settings.enterprise.quotaTitle')"
+    <GFormSection v-if="only === 'all' || only === 'quota'" :title="$t('settings.enterprise.quotaTitle')"
                   :description="$t('settings.enterprise.quotaDefaults') + '：EXTERNAL 8/30/1000 · DANGEROUS 4/10/200（' + $t('settings.enterprise.quotaDims') + '）'">
       <template #extra>
         <GButton variant="primary" size="md" @click="onAddQuota">{{ $t('settings.enterprise.quotaAddBtn') }}</GButton>
@@ -93,7 +90,7 @@
     </GFormSection>
 
     <!-- 菜单模块开通：租户管理员开本租户目录内模块；平台专属仅平台管理员可见可开 -->
-    <GFormSection :title="$t('settings.enterprise.moduleTitle')" :description="$t('settings.enterprise.moduleHint')">
+    <GFormSection v-if="only === 'all' || only === 'module'" :title="$t('settings.enterprise.moduleTitle')" :description="$t('settings.enterprise.moduleHint')">
       <template #extra>
         <div style="display:flex;gap:8px;align-items:center">
           <a-input-number v-if="platformAdmin" v-model:value="moduleTenantId" :min="1" :placeholder="$t('settings.enterprise.moduleTenantPh')" style="width: 140px" />
@@ -134,6 +131,10 @@ import {
 } from '@/api/enterprise'
 
 const { t } = useI18n()
+// 子页拆分（V3.0.0）：only = 'billing'（默认页：租户管理+计费统计）/ 'quota'（工具配额）/ 'module'（菜单模块）/ 'all'
+const props = defineProps({
+  only: { type: String, default: 'all' }
+})
 const authStore = useAuthStore()
 const platformAdmin = computed(() => authStore.hasPermission('settings:manage'))
 

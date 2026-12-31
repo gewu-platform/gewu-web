@@ -12,12 +12,20 @@
       <GButton variant="primary" size="md" :disabled="!selectedBotId" @click="openInvoke">
         {{ $t('admin.botInvoke') }}
       </GButton>
-      <GButton variant="primary" size="md" :disabled="!selectedBotId" @click="triggerOpen = true">
-        {{ $t('admin.botTriggerAdd') }}
+      <GButton variant="secondary" size="md" :disabled="!selectedBotId" @click="triggersOpen = true">
+        {{ $t('admin.botTriggers') }}
+      </GButton>
+      <GButton variant="secondary" size="md" :disabled="!selectedBotId" @click="inboxOpen = true">
+        {{ $t('admin.botInbox') }}
       </GButton>
     </GFilterBar>
 
-    <GFormSection :title="$t('admin.botTriggers')" :description="$t('admin.botTriggersDesc')">
+    <!-- 触发器：按钮弹窗（V3.0.0 重构：从页面堆叠区迁为弹窗） -->
+    <a-modal v-model:open="triggersOpen" :title="$t('admin.botTriggers')" :footer="null" width="840px">
+      <p class="modal-desc">{{ $t('admin.botTriggersDesc') }}</p>
+      <div class="modal-toolbar">
+        <GButton variant="primary" size="sm" @click="triggerOpen = true">{{ $t('admin.botTriggerAdd') }}</GButton>
+      </div>
       <GTable :columns="triggerColumns" :rows="triggers" row-key="id" :loading="loading">
         <template #cell-triggerType="{ row }">
           <GStatusTag tone="info" :text="row.triggerType" />
@@ -37,9 +45,11 @@
           <GButton variant="ghost" size="sm" @click="onDeleteTrigger(row)">{{ $t('settings.roles.deleteBtn') }}</GButton>
         </template>
       </GTable>
-    </GFormSection>
+    </a-modal>
 
-    <GFormSection :title="$t('admin.botInbox')" :description="$t('admin.botInboxDesc')">
+    <!-- 收件箱：按钮弹窗 -->
+    <a-modal v-model:open="inboxOpen" :title="$t('admin.botInbox')" :footer="null" width="840px">
+      <p class="modal-desc">{{ $t('admin.botInboxDesc') }}</p>
       <GTable :columns="inboxColumns" :rows="inbox" row-key="id" :loading="inboxLoading">
         <template #cell-fromSource="{ row }"><GStatusTag tone="neutral" :text="row.fromSource" /></template>
         <template #cell-status="{ row }">
@@ -47,7 +57,7 @@
         </template>
         <template #cell-createTime="{ row }">{{ fmt(row.createTime) }}</template>
       </GTable>
-    </GFormSection>
+    </a-modal>
     <GFormModal
       v-model:open="triggerOpen"
       v-model:value="triggerForm"
@@ -70,7 +80,6 @@ import { message, Modal } from 'ant-design-vue'
 import GPageHeader from '@/components/ui/GPageHeader.vue'
 import GTable from '@/components/ui/GTable.vue'
 import GFilterBar from '@/components/ui/GFilterBar.vue'
-import GFormSection from '@/components/ui/GFormSection.vue'
 import GStatusTag from '@/components/ui/GStatusTag.vue'
 import GButton from '@/components/ui/GButton.vue'
 import GFormModal from '@/components/ui/GFormModal.vue'
@@ -88,6 +97,8 @@ const inbox = ref([])
 const loading = ref(false)
 const inboxLoading = ref(false)
 const triggerOpen = ref(false)
+const triggersOpen = ref(false)
+const inboxOpen = ref(false)
 const triggerForm = ref({ triggerType: 'schedule', cron: '', intervalSeconds: 60, eventType: 'inbox.message', promptTemplate: '' })
 const triggerFields = computed(() => {
   const f = [
@@ -224,3 +235,16 @@ function onDeleteTrigger(row) {
 
 onMounted(loadAll)
 </script>
+
+<style scoped>
+.modal-desc {
+  margin: 0 0 var(--space-2);
+  font-size: 12px;
+  color: var(--text-500);
+}
+.modal-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-2);
+}
+</style>

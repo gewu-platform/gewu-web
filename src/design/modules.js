@@ -27,7 +27,11 @@ export const ADMIN_MODULES = [
   {
     code: 'agent', nameKey: 'nav.agent', route: '/admin/agent', icon: 'agent',
     permission: 'agent:definitions:manage',
-    children: []
+    children: [
+      { code: 'agent', nameKey: 'admin.agentList', route: '/admin/agent', permission: 'agent:definitions:manage' },
+      { code: 'agentTools', nameKey: 'admin.agentTools', route: '/admin/agent/tools', permission: 'agent:definitions:manage' },
+      { code: 'agentApprovals', nameKey: 'admin.agentApprovals', route: '/admin/agent/approvals', permission: ['agent:approval:manage', 'agent:definitions:manage'] }
+    ]
   },
   {
     code: 'bot', nameKey: 'admin.bot', route: '/admin/bot', icon: 'bot',
@@ -49,6 +53,8 @@ export const ADMIN_MODULES = [
     permission: 'tenant:billing:manage',
     children: [
       { code: 'enterprise', nameKey: 'admin.entBilling', route: '/admin/enterprise', permission: 'tenant:billing:manage' },
+      { code: 'entQuota', nameKey: 'admin.entQuota', route: '/admin/enterprise/quotas', permission: ['tenant:billing:manage', 'tenant:module:manage'] },
+      { code: 'entModules', nameKey: 'admin.entModules', route: '/admin/enterprise/modules', permission: ['tenant:module:manage', 'tenant:billing:manage'] },
       { code: 'members', nameKey: 'settings.tabs.members', route: '/admin/members', permission: 'tenant:members:manage' },
       { code: 'roles', nameKey: 'settings.tabs.roles', route: '/admin/roles', permission: 'tenant:role:manage' },
       { code: 'grants', nameKey: 'settings.tabs.grant', route: '/admin/grants', permission: 'agent:grants:manage' },
@@ -80,17 +86,19 @@ export function isEntryVisible(entry, authStore) {
 /** 面包屑：给定路由路径，返回 [{label, to?}]（由注册表推导，含树状父节点） */
 export function breadcrumbsFor(path, t) {
   const crumbs = [{ label: t('admin.console'), to: '/admin' }]
+  // 先扫子级（父节点自身可能同时是默认子页，如 /admin/enterprise = 企业化管理/计费统计）
+  for (const m of ADMIN_MODULES) {
+    const child = (m.children || []).find(c => c.route === path)
+    if (child) {
+      crumbs.push({ label: t(m.nameKey), to: m.route })
+      if (child.route !== m.route) crumbs.push({ label: t(child.nameKey) })
+      return crumbs
+    }
+  }
   for (const m of ADMIN_MODULES) {
     if (m.route === path) {
       if (m.code !== 'overview') crumbs.push({ label: t(m.nameKey) })
       return crumbs
-    }
-    for (const child of m.children || []) {
-      if (child.route === path) {
-        crumbs.push({ label: t(m.nameKey), to: m.route })
-        crumbs.push({ label: t(child.nameKey) })
-        return crumbs
-      }
     }
   }
   return crumbs

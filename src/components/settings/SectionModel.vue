@@ -54,7 +54,7 @@
       </div>
       <div>
         <h2 class="section-title">{{ $t('settings.provider.title') }}</h2>
-        <p class="section-desc">{{ $t('settings.provider.desc') }}</p>
+        <p class="section-desc">{{ $t('settings.provider.sectionDesc') }}</p>
       </div>
     </div>
 

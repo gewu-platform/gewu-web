@@ -28,7 +28,7 @@
               <a-checkbox :checked="selected.includes(rowKey ? row[rowKey] : ri)"
                           @change="e => onToggleRow(rowKey ? row[rowKey] : ri, e)" :aria-label="'选择行'" />
             </td>
-            <td v-for="col in columns" :key="col.key" :style="{ textAlign: col.align || undefined }">
+            <td v-for="col in columns" :key="col.key" :style="{ textAlign: col.align || undefined, whiteSpace: col.nowrap ? 'nowrap' : undefined }">
               <slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]">{{ formatCell(row[col.key]) }}</slot>
             </td>
           </tr>

@@ -9,6 +9,7 @@
             <span class="health-dot"></span>
             <span>{{ healthText }}</span>
           </div>
+          <GButton variant="secondary" @click="debugOpen = true">{{ $t('admin.debugConsole') }}</GButton>
           <GButton variant="primary" @click="openCreateModal">{{ $t('agent.console.newAgent') }}</GButton>
         </div>
       </div>
@@ -69,61 +70,11 @@
           <GButton variant="secondary" size="sm" :disabled="agentPage >= agentTotalPages" @click="agentPage++">{{ $t('common.next') }}</GButton>
         </div>
       </div>
-
-      <!-- 工具清单 + 待审批 -->
-      <div class="console-grid">
-        <div class="console-card">
-          <h3><svg aria-hidden="true" class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>{{ $t('agent.tools.title', { n: tools.length }) }}</h3>
-          <table class="tools-table">
-            <thead>
-              <tr>
-                <th class="tt-name">{{ $t('agent.tools.colName') }}</th>
-                <th class="tt-approval">{{ $t('agent.table.approval') }}</th>
-                <th class="tt-desc">{{ $t('agent.tools.colDesc') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="t in pagedTools" :key="t.name" class="tools-row">
-                <td class="tt-name"><code class="tool-code">{{ t.name }}</code></td>
-                <td class="tt-approval">
-                  <span class="approval-tag" :class="{ required: t.requiresApproval }">
-                    {{ t.requiresApproval ? $t('agent.tools.needApproval') : $t('agent.tools.auto') }}
-                  </span>
-                </td>
-                <td class="tt-desc">{{ t.description }}</td>
-              </tr>
-            </tbody>
-          </table>
-        <div class="pagination-bar">
-          <GButton variant="secondary" size="sm" :disabled="toolPage <= 1" @click="toolPage--">{{ $t('common.prev') }}</GButton>
-          <span class="page-info">{{ toolPage }} / {{ toolTotalPages }} · {{ tools.length }}</span>
-          <GButton variant="secondary" size="sm" :disabled="toolPage >= toolTotalPages" @click="toolPage++">{{ $t('common.next') }}</GButton>
-        </div>
-        </div>
-
-        <div class="console-card">
-          <h3><svg aria-hidden="true" class="title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>{{ $t('agent.pending.title', { n: pendingCount }) }}</h3>
-          <div v-if="pendingCount === 0" class="empty-tip">{{ $t('agent.pending.empty') }}</div>
-          <div v-for="(req, id) in pendingRequests" :key="id" class="pending-item">
-            <div class="pending-tool">{{ req.toolName }}</div>
-            <div class="pending-args"><code>{{ JSON.stringify(req.params) }}</code></div>
-            <div class="pending-actions">
-              <GButton variant="success" size="sm" @click="approvePending(id)">{{ $t('agent.pending.approve') }}</GButton>
-              <GButton variant="danger" size="sm" @click="rejectPending(id)">{{ $t('agent.pending.reject') }}</GButton>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
 
-    <!-- ===== 调试台（保留的对话区，折叠）===== -->
-    <div class="debug-section">
-      <button class="debug-toggle" @click="debugOpen = !debugOpen">
-        <span class="toggle-arrow" :class="{ open: debugOpen }">▸</span>
-        {{ $t('agent.debug.banner') }}{{ currentDebugAgent ? $t('agent.debug.bannerWith', { name: currentDebugAgent }) : $t('agent.debug.bannerDefault') }}
-      </button>
-
-      <div v-show="debugOpen" class="debug-console">
+    <!-- 调试台：按钮弹窗（V3.0.0 重构：从页面堆叠区迁出，改为弹窗） -->
+    <a-modal v-model:open="debugOpen" :title="$t('agent.debug.banner')" :footer="null" width="1040px">
+      <div class="debug-console">
         <!-- 左侧：Agent 快速选择 + 执行历史 -->
         <aside class="agent-sidebar">
           <div class="panel-header">
@@ -240,7 +191,7 @@
           </div>
         </main>
       </div>
-    </div>
+    </a-modal>
 
     <!-- Agent 编辑弹窗 -->
     <div v-if="modalVisible" class="modal-mask" @click.self="modalVisible = false">
@@ -374,7 +325,6 @@ import { message as antdMessage } from 'ant-design-vue'
 import { renderMarkdown } from '@/utils/markdown'
 import {
   getEnabledAgents, getAgentTools, agentHealth,
-  getPendingApprovals, approveToolCall, rejectToolCall,
   agentChatStream, listDefinitions, createDefinition,
   updateDefinition, deleteDefinition, setDefinitionEnabled, reloadDefinitions
 } from '@/api/agent'
@@ -386,8 +336,6 @@ import { listSkills, listProviders } from '@/api/settings'
 const definitions = reactive([])
 const tools = reactive([])
 const healthStatus = ref('checking')
-const pendingRequests = ref({})
-const pendingCount = ref(0)
 const modalVisible = ref(false)
 const editingId = ref(null)
 const form = reactive({
@@ -525,7 +473,6 @@ async function loadSkills() {
   } catch (e) { console.error('[Gewu] Skill 列表加载失败:', e) }
 }
 let healthTimer = null
-let pendingTimer = null
 
 const healthText = computed(() =>
   healthStatus.value === 'UP' ? t('agent.health.up') : healthStatus.value === 'DOWN' ? t('agent.health.down') : t('agent.health.checking')
@@ -534,12 +481,9 @@ const enabledAgents = computed(() => definitions.filter(a => a.enabled))
 
 // P20 分页状态（客户端切片；页大小 8）
 const agentPage = ref(1)
-const toolPage = ref(1)
 const PAGE_SIZE = 8
 const agentTotalPages = computed(() => Math.max(1, Math.ceil(definitions.length / PAGE_SIZE)))
-const toolTotalPages = computed(() => Math.max(1, Math.ceil(tools.length / PAGE_SIZE)))
 const pagedDefinitions = computed(() => definitions.slice((agentPage.value - 1) * PAGE_SIZE, agentPage.value * PAGE_SIZE))
-const pagedTools = computed(() => tools.slice((toolPage.value - 1) * PAGE_SIZE, toolPage.value * PAGE_SIZE))
 
 // ========== 调试台状态 ==========
 const debugOpen = ref(false)
@@ -599,40 +543,6 @@ async function checkHealth() {
     const res = await agentHealth()
     healthStatus.value = (res.code === 200 && res.data && res.data.status) ? res.data.status : 'DOWN'
   } catch { healthStatus.value = 'DOWN' }
-}
-
-async function loadPending() {
-  try {
-    const res = await getPendingApprovals()
-    if (res.code === 200 && res.data) {
-      pendingRequests.value = res.data.requests || {}
-      pendingCount.value = res.data.count || 0
-    }
-  } catch (e) { /* 静默 */ }
-}
-
-async function approvePending(id) {
-  try {
-    const res = await approveToolCall(id)
-    if (res.code === 200) {
-      antdMessage.success(t('agent.msgs.approved'))
-      loadPending()
-    } else {
-      antdMessage.error(res.message || t('agent.msgs.approveFailed'))
-    }
-  } catch (e) { antdMessage.error(t('agent.msgs.exception') + e.message) }
-}
-
-async function rejectPending(id) {
-  try {
-    const res = await rejectToolCall(id, t('agent.msgs.rejectedBy'))
-    if (res.code === 200) {
-      antdMessage.info(t('agent.msgs.rejectedInfo'))
-      loadPending()
-    } else {
-      antdMessage.error(res.message || t('agent.msgs.opFailed'))
-    }
-  } catch (e) { antdMessage.error(t('common.exception') + e.message) }
 }
 
 function openCreateModal() {
@@ -882,13 +792,11 @@ onMounted(() => {
   checkHealth()
   loadDefinitions()
   loadTools()
-  loadPending()
-  healthTimer = setInterval(() => { checkHealth(); loadPending() }, 30000)
+  healthTimer = setInterval(() => { checkHealth() }, 30000)
 })
 
 onUnmounted(() => {
   if (healthTimer) clearInterval(healthTimer)
-  if (pendingTimer) clearInterval(pendingTimer)
 })
 </script>
 
@@ -1001,6 +909,7 @@ onUnmounted(() => {
   padding: 2px 10px;
   border-radius: 999px;
   font-size: var(--text-2xs);
+  white-space: nowrap;
 
   &.on { background: rgba(var(--success-rgb), 0.12); color: var(--success); }
   &.off { background: rgba(var(--text-400-rgb), 0.15); color: var(--text-tertiary); }
@@ -1014,6 +923,7 @@ onUnmounted(() => {
   padding: 2px 10px;
   border-radius: 999px;
   font-size: var(--text-2xs);
+  white-space: nowrap;
   background: rgba(var(--text-400-rgb), 0.15);
   color: var(--text-tertiary);
 

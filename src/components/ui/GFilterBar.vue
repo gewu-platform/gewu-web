@@ -1,6 +1,10 @@
 <template>
-  <div class="g-filter-bar" role="search">
-    <div class="g-filter-bar__fields">
+  <div
+    class="g-filter-bar"
+    :class="{ 'g-filter-bar--actions-only': !$slots.default }"
+    role="search"
+  >
+    <div v-if="$slots.default" class="g-filter-bar__fields">
       <slot />
     </div>
     <div v-if="$slots.actions" class="g-filter-bar__actions">
@@ -28,6 +32,14 @@
   border-radius: var(--radius-md);
   margin-bottom: var(--space-3);
 }
+.g-filter-bar--actions-only {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  margin-bottom: var(--space-3);
+  justify-content: flex-end;
+}
+.g-filter-bar--actions-only .g-filter-bar__actions { gap: var(--space-2); }
 .g-filter-bar__fields {
   display: flex;
   align-items: center;

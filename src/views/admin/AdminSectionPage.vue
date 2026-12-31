@@ -1,5 +1,5 @@
 <template>
-  <component :is="section" :show-user-models="showUserModels" />
+  <component :is="section" :show-user-models="showUserModels" :only="only" />
 </template>
 
 <script setup>
@@ -10,6 +10,7 @@
  */
 defineProps({
   section: { type: Object, required: true },
-  showUserModels: { type: Boolean, default: true }
+  showUserModels: { type: Boolean, default: true },
+  only: { type: String, default: 'all' }
 })
 </script>

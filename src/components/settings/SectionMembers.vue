@@ -84,7 +84,7 @@ const columns = computed(() => [
   { key: 'nickname', title: t('settings.members.colNickname') },
   { key: 'roles', title: t('settings.members.colRoles') },
   { key: 'status', title: t('settings.members.colStatus'), width: '88px' },
-  { key: 'actions', title: '', width: '230px' }
+  { key: 'actions', title: '', width: '300px', nowrap: true }
 ])
 
 const roleOptions = computed(() => roles.value.map(r => ({ label: `${r.name} (${r.code})`, value: r.id })))

@@ -1,0 +1,20 @@
+
+> gewu-web@1.0.0 dev
+> vite
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:17:20). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[31merror when starting dev server:
+  Plugin: [35mvite:command-lock[31m
+  Error: Found another Vite dev process for this project at http://localhost:3001/ (PID 28204).
+  Pass --bypass-lock to bypass this check.
+      at scanCommandLocks (file:///D:/projectMenu/gewu-web/node_modules/vite/dist/node/cli.js:751:9)
+      at async Object.publish (file:///D:/projectMenu/gewu-web/node_modules/vite/dist/node/cli.js:818:4)
+      at async BasicMinimalPluginContext.configureServer (file:///D:/projectMenu/gewu-web/node_modules/vite/dist/node/cli.js:862:3)
+      at async applyMiddlewares (file:///D:/projectMenu/gewu-web/node_modules/vite/dist/node/chunks/node.js:26117:84)
+      at async _createServer (file:///D:/projectMenu/gewu-web/node_modules/vite/dist/node/chunks/node.js:26029:3)
+      at async CAC.<anonymous> (file:///D:/projectMenu/gewu-web/node_modules/vite/dist/node/cli.js:975:18) {
+    plugin: 'vite:command-lock',
+    hook: 'configureServer'
+  }[39m

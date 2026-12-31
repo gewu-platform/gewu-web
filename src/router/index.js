@@ -60,6 +60,18 @@ const routes = [
         meta: { title: 'Agent 编排', permission: 'agent:definitions:manage', module: 'agent' }
       },
       {
+        path: 'agent/tools',
+        name: 'admin-agent-tools',
+        component: () => import('@/views/admin/AgentToolsView.vue'),
+        meta: { title: '工具清单', permission: 'agent:definitions:manage', module: 'agent' }
+      },
+      {
+        path: 'agent/approvals',
+        name: 'admin-agent-approvals',
+        component: () => import('@/views/admin/AgentApprovalsView.vue'),
+        meta: { title: '待审批', permission: ['agent:approval:manage', 'agent:definitions:manage'], module: 'agent' }
+      },
+      {
         path: 'models',
         name: 'admin-models',
         component: () => import('@/views/admin/AdminSectionPage.vue'),
@@ -82,8 +94,22 @@ const routes = [
         path: 'enterprise',
         name: 'admin-enterprise',
         component: () => import('@/views/admin/AdminSectionPage.vue'),
-        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionEnterprise.vue')) },
+        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionEnterprise.vue')), only: 'billing' },
         meta: { title: '企业化管理', permission: ['settings:manage', 'tenant:billing:manage'], module: 'enterprise' }
+      },
+      {
+        path: 'enterprise/quotas',
+        name: 'admin-enterprise-quotas',
+        component: () => import('@/views/admin/AdminSectionPage.vue'),
+        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionEnterprise.vue')), only: 'quota' },
+        meta: { title: '工具配额', permission: ['settings:manage', 'tenant:billing:manage', 'tenant:module:manage'], module: 'enterprise' }
+      },
+      {
+        path: 'enterprise/modules',
+        name: 'admin-enterprise-modules',
+        component: () => import('@/views/admin/AdminSectionPage.vue'),
+        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionEnterprise.vue')), only: 'module' },
+        meta: { title: '菜单模块', permission: ['settings:manage', 'tenant:module:manage', 'tenant:billing:manage'], module: 'enterprise' }
       },
       {
         path: 'members',

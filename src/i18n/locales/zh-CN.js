@@ -60,6 +60,14 @@ export default {
     "schedules": "定时调度",
     "schedulesDesc": "查看和管理定时任务的执行计划",
 "schCreateTitle": "新建定时调度",
+    "agentList": "Agent 列表",
+    "agentTools": "工具清单",
+    "agentToolsDesc": "平台内置工具及各工具的审批策略（只读）",
+    "agentApprovals": "待审批",
+    "agentApprovalsDesc": "等待人工确认的工具调用：通过后继续执行，驳回则终止",
+    "debugConsole": "调试台",
+    "entQuota": "工具配额",
+    "entModules": "菜单模块",
     "schedulesHint": "停用的任务不会触发；重新启用后按原周期继续执行",
     "schedulesEmpty": "暂无调度",
     "schName": "名称", "schCron": "周期", "schEnabled": "状态", "schNext": "下次触发", "schLast": "上次触发",
@@ -778,6 +786,7 @@ export default {
       "current": "当前"
     },
     "provider": {
+      "sectionDesc": "配置租户可用的模型服务：供应商、密钥、能力声明与回退链",
       "title": "模型服务",
       "desc": "描述",
       "newBtn": "+ 新增配置",

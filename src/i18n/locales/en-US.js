@@ -60,6 +60,14 @@ export default {
     "schedules": "Schedules",
     "schedulesDesc": "View and manage execution plans for scheduled jobs",
 "schCreateTitle": "New schedule",
+    "agentList": "Agent list",
+    "agentTools": "Tool catalog",
+    "agentToolsDesc": "Built-in tools and their approval policy (read-only)",
+    "agentApprovals": "Approvals",
+    "agentApprovalsDesc": "Tool calls waiting for human approval: approve to continue, reject to abort",
+    "debugConsole": "Debug console",
+    "entQuota": "Tool quotas",
+    "entModules": "Menu modules",
     "schedulesHint": "Disabled jobs will not fire; re-enable to resume the original cycle",
     "schedulesEmpty": "No schedules",
     "schName": "Name", "schCron": "Interval", "schEnabled": "Status", "schNext": "Next run", "schLast": "Last run",
@@ -778,6 +786,7 @@ export default {
       "current": "Current"
     },
     "provider": {
+      "sectionDesc": "Configure tenant model services: providers, keys, capabilities and fallback chains",
       "title": "Model Services",
       "desc": "Description",
       "newBtn": "+ New configuration",
