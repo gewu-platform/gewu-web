@@ -75,6 +75,9 @@
 
   /* ---------- 边框三级 ---------- */
   --border-low: #E8EBF0;
+  /* R4.6 别名：全站历史用法 --border-default/--border-subtle 对齐到现值（修复边框失效） */
+  --border-default: var(--border-base);
+  --border-subtle: var(--border-low);
   --border-base: #DFE2EA;
   --border-high: #C4CBD7;
   --border-color: var(--border-base);
@@ -197,6 +200,8 @@
   --text-200: #2A3444;
 
   --border-low: #232D3E;
+  --border-default: var(--border-high);
+  --border-subtle: var(--border-base);
   --border-base: #2C3850;
   --border-high: #3A4759;
 
