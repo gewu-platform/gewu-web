@@ -93,7 +93,8 @@ const sizeOptions = [
   { label: '100', value: 100 }
 ]
 
-// 客户端分页内部状态const localPage = ref(1)
+// 客户端分页内部状态
+const localPage = ref(1)
 const localSize = ref(props.defaultPageSize)
 watch(() => props.rows, () => { localPage.value = 1 })
 

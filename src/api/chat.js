@@ -18,6 +18,11 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
+    // V3.0.0：超管“进入租户”视角——全局代访头（后端仅 AdminAccounts 名单内生效）
+    const tenantOverride = sessionStorage.getItem('admin-tenant-override')
+    if (tenantOverride && config.headers['X-Tenant-Id'] === undefined) {
+      config.headers['X-Tenant-Id'] = tenantOverride
+    }
     return config
   },
   error => {

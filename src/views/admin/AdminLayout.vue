@@ -74,6 +74,10 @@
 
     <!-- 内容区：独立滚动 -->
     <div class="admin-shell__main">
+      <div v-if="tenantOverride" class="admin-shell__override">
+        <span class="admin-shell__override-text">{{ $t('admin.tenantViewHint') }}（X-Tenant-Id: {{ tenantOverride }}）</span>
+        <button type="button" class="admin-shell__override-exit" @click="exitTenantOverride">{{ $t('admin.exitTenantView') }}</button>
+      </div>
       <nav v-if="crumbs.length > 1" class="admin-shell__crumbs" aria-label="Breadcrumb">
         <template v-for="(c, i) in crumbs" :key="i">
           <router-link v-if="c.to && i < crumbs.length - 1" :to="c.to" class="admin-shell__crumb">{{ c.label }}</router-link>
@@ -192,6 +196,16 @@ const roleLabel = computed(() => {
 })
 
 const crumbs = computed(() => breadcrumbsFor(route.path, t))
+
+// 租户视角代访横幅（超管进入租户后误入 /admin 时的可见性提示）
+const tenantOverride = ref(sessionStorage.getItem('admin-tenant-override') || '')
+watch(() => route.path, () => {
+  tenantOverride.value = sessionStorage.getItem('admin-tenant-override') || ''
+})
+function exitTenantOverride() {
+  sessionStorage.removeItem('admin-tenant-override')
+  tenantOverride.value = ''
+}
 </script>
 
 <style scoped>
@@ -333,4 +347,26 @@ const crumbs = computed(() => breadcrumbsFor(route.path, t))
 .admin-shell__crumb:hover { color: var(--accent-600); }
 .admin-shell__crumb--current { color: var(--text-700); }
 .admin-shell__sep { color: var(--text-400, var(--text-500)); }
+
+.admin-shell__override {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm, 6px);
+  background: rgba(217, 119, 6, 0.1);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  color: #B45309;
+  font-size: 12px;
+  margin-bottom: var(--space-2);
+}
+.admin-shell__override-exit {
+  border: 0;
+  background: transparent;
+  color: #B45309;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+}
 </style>

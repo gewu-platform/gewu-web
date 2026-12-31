@@ -52,7 +52,8 @@ export const ADMIN_MODULES = [
     code: 'enterprise', nameKey: 'settings.tabs.enterprise', route: '/admin/enterprise', icon: 'building',
     permission: 'tenant:billing:manage',
     children: [
-      { code: 'enterprise', nameKey: 'admin.entBilling', route: '/admin/enterprise', permission: 'tenant:billing:manage' },
+      { code: 'entTenants', nameKey: 'admin.tenantMgmt', route: '/admin/enterprise', permission: 'tenant:billing:manage' },
+      { code: 'entBilling', nameKey: 'admin.entBilling', route: '/admin/enterprise/stats', permission: 'tenant:billing:manage' },
       { code: 'entQuota', nameKey: 'admin.entQuota', route: '/admin/enterprise/quotas', permission: ['tenant:billing:manage', 'tenant:module:manage'] },
       { code: 'entModules', nameKey: 'admin.entModules', route: '/admin/enterprise/modules', permission: ['tenant:module:manage', 'tenant:billing:manage'] },
       { code: 'members', nameKey: 'settings.tabs.members', route: '/admin/members', permission: 'tenant:members:manage' },

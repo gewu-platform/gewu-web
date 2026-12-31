@@ -93,9 +93,15 @@ const routes = [
       {
         path: 'enterprise',
         name: 'admin-enterprise',
+        component: () => import('@/views/admin/TenantManagementView.vue'),
+        meta: { title: '租户管理', permission: ['settings:manage', 'tenant:billing:manage'], module: 'enterprise' }
+      },
+      {
+        path: 'enterprise/stats',
+        name: 'admin-enterprise-stats',
         component: () => import('@/views/admin/AdminSectionPage.vue'),
-        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionEnterprise.vue')), only: 'billing' },
-        meta: { title: '企业化管理', permission: ['settings:manage', 'tenant:billing:manage'], module: 'enterprise' }
+        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionEnterprise.vue')), only: 'stats' },
+        meta: { title: '计费统计', permission: ['settings:manage', 'tenant:billing:manage'], module: 'enterprise' }
       },
       {
         path: 'enterprise/quotas',
@@ -157,6 +163,81 @@ const routes = [
     name: 'settings',
     component: () => import('@/views/SettingsView.vue'),
     meta: { title: '设置' }
+  },
+  {
+    path: '/tenant-console/:id',
+    component: () => import('@/views/admin/TenantConsoleLayout.vue'),
+    meta: { title: '租户控制台', requiresAuth: true },
+    children: [
+      {
+        path: '',
+        name: 'tenant-overview',
+        component: () => import('@/views/admin/TenantOverview.vue')
+      },
+      {
+        path: 'agent',
+        name: 'tenant-agent',
+        component: () => import('@/views/AgentView.vue')
+      },
+      {
+        path: 'models',
+        name: 'tenant-models',
+        component: () => import('@/views/admin/AdminSectionPage.vue'),
+        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionModel.vue')), showUserModels: false }
+      },
+      {
+        path: 'bot',
+        name: 'tenant-bot',
+        component: () => import('@/views/admin/AdminBotView.vue')
+      },
+      {
+        path: 'schedules',
+        name: 'tenant-schedules',
+        component: () => import('@/views/admin/AdminSchedulesView.vue')
+      },
+      {
+        path: 'billing',
+        name: 'tenant-billing',
+        component: () => import('@/views/admin/AdminSectionPage.vue'),
+        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionEnterprise.vue')), only: 'stats' }
+      },
+      {
+        path: 'quotas',
+        name: 'tenant-quotas',
+        component: () => import('@/views/admin/AdminSectionPage.vue'),
+        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionEnterprise.vue')), only: 'quota' }
+      },
+      {
+        path: 'modules',
+        name: 'tenant-modules',
+        component: () => import('@/views/admin/AdminSectionPage.vue'),
+        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionEnterprise.vue')), only: 'module' }
+      },
+      {
+        path: 'members',
+        name: 'tenant-members',
+        component: () => import('@/views/admin/AdminSectionPage.vue'),
+        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionMembers.vue')) }
+      },
+      {
+        path: 'roles',
+        name: 'tenant-roles',
+        component: () => import('@/views/admin/AdminSectionPage.vue'),
+        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionRoles.vue')) }
+      },
+      {
+        path: 'grants',
+        name: 'tenant-grants',
+        component: () => import('@/views/admin/AdminSectionPage.vue'),
+        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionGrant.vue')) }
+      },
+      {
+        path: 'audit',
+        name: 'tenant-audit',
+        component: () => import('@/views/admin/AdminSectionPage.vue'),
+        props: { section: defineAsyncComponent(() => import('@/components/settings/SectionAudit.vue')) }
+      }
+    ]
   },
   {
     path: '/login',
