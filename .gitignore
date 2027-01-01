@@ -8,3 +8,6 @@ design-demos/
 
 # 本地 dev server 日志（2027-01-01 部署验证）
 .vite-dev.log
+
+# 冒烟/评审截图产物（本地产物不入仓）
+evidence/

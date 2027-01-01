@@ -849,7 +849,7 @@ onUnmounted(() => {
 
   &.up {
     background: rgba(var(--success-rgb), 0.12);
-    color: var(--success);
+    color: var(--success-text);
   }
 
   .health-dot {
@@ -915,7 +915,7 @@ onUnmounted(() => {
   font-size: var(--text-2xs);
   white-space: nowrap;
 
-  &.on { background: rgba(var(--success-rgb), 0.12); color: var(--success); }
+  &.on { background: rgba(var(--success-rgb), 0.12); color: var(--success-text); }
   &.off { background: rgba(var(--text-400-rgb), 0.15); color: var(--text-tertiary); }
 }
 
@@ -931,8 +931,8 @@ onUnmounted(() => {
   background: rgba(var(--text-400-rgb), 0.15);
   color: var(--text-tertiary);
 
-  &.ba-strict { background: rgba(var(--warning-rgb), 0.14); color: var(--warning); }
-  &.ba-trust { background: rgba(var(--success-rgb), 0.12); color: var(--success); }
+  &.ba-strict { background: rgba(var(--warning-rgb), 0.14); color: var(--warning-text); }
+  &.ba-trust { background: rgba(var(--success-rgb), 0.12); color: var(--success-text); }
 }
 
 .approval-select {
@@ -1020,11 +1020,11 @@ onUnmounted(() => {
   padding: 1px 7px;
   border-radius: 999px;
   background: rgba(var(--success-rgb), 0.12);
-  color: var(--success);
+  color: var(--success-text);
 
   &.required {
     background: rgba(var(--warning-rgb), 0.12);
-    color: var(--warning);
+    color: var(--warning-text);
   }
 }
 
@@ -1035,7 +1035,7 @@ onUnmounted(() => {
   border: 1px solid rgba(var(--warning-rgb), 0.25);
   margin-bottom: 8px;
 
-  .pending-tool { font-size: var(--text-sm); font-weight: 600; color: var(--warning); }
+  .pending-tool { font-size: var(--text-sm); font-weight: 600; color: var(--warning-text); }
   .pending-args {
     font-size: var(--text-2xs);
     color: var(--text-secondary);
@@ -1332,7 +1332,7 @@ onUnmounted(() => {
   background: rgba(var(--warning-rgb), 0.08);
   border: 1px solid rgba(var(--warning-rgb), 0.35);
 
-  .approval-title { font-size: var(--text-sm); font-weight: 600; color: var(--warning); }
+  .approval-title { font-size: var(--text-sm); font-weight: 600; color: var(--warning-text); }
   .approval-detail {
     font-size: var(--text-xs);
     color: var(--text-primary);

@@ -27,9 +27,9 @@ defineProps({
   font-weight: 500;
   white-space: nowrap;
 }
-.g-status-tag--success { background: rgba(18, 183, 106, 0.12); color: var(--success-text, var(--success)); }
-.g-status-tag--warning { background: rgba(247, 144, 9, 0.14); color: var(--warning-text, var(--warning)); }
-.g-status-tag--danger  { background: rgba(217, 45, 32, 0.12); color: var(--danger-text, var(--danger)); }
+.g-status-tag--success { background: rgba(18, 183, 106, 0.12); color: var(--success-text); }
+.g-status-tag--warning { background: rgba(247, 144, 9, 0.14); color: var(--warning-text); }
+.g-status-tag--danger  { background: rgba(217, 45, 32, 0.12); color: var(--danger-text); }
 .g-status-tag--info    { background: var(--accent-a1); color: var(--accent-text, var(--accent-600)); }
 .g-status-tag--neutral { background: var(--bg-tertiary); color: var(--text-600, var(--text-500)); }
 </style>

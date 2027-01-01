@@ -204,7 +204,7 @@ async function copyAnswer() {
   align-items: center;
   gap: 6px;
   font-size: var(--text-xs);
-  color: var(--success);
+  color: var(--success-text);
   background: var(--success-soft);
   border-radius: 999px;
   padding: 2px 10px;

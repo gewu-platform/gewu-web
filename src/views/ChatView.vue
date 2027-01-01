@@ -1555,7 +1555,7 @@ async function initialize() {
   font-weight: 600;
   /* V2.13.2 暗色 parity：accent 文字按模式重推导（暗色 accent-300 8.65:1） */
   .user & { color: var(--accent-text); }
-  .assistant & { color: var(--success); }
+  .assistant & { color: var(--success-text); }
 }
 
 .model-tag {
@@ -1964,7 +1964,7 @@ async function initialize() {
   &.on {
     .toggle-track { background: var(--success); }
     .toggle-thumb { left: 18px; }
-    .toggle-text { color: var(--success); font-weight: 600; }
+    .toggle-text { color: var(--success-text); font-weight: 600; }
   }
 }
 
@@ -1993,12 +1993,12 @@ async function initialize() {
 
     .chev { transition: transform 0.15s; }
     &[aria-expanded='true'] .chev { transform: rotate(180deg); }
-    &:hover { border-color: var(--success); color: var(--text-primary); }
+    &:hover { border-color: var(--success-text); color: var(--text-primary); }
 
     .kb-summary-label { color: var(--text-secondary); }
     .kb-summary-count {
       color: var(--text-tertiary);
-      &.picked { color: var(--success); font-weight: 600; }
+      &.picked { color: var(--success-text); font-weight: 600; }
     }
   }
 
@@ -2022,7 +2022,7 @@ async function initialize() {
     color: var(--text-primary);
     outline: none;
 
-    &:focus { border-color: var(--success); }
+    &:focus { border-color: var(--success-text); }
   }
 
   .kb-doc-list {
@@ -2081,11 +2081,11 @@ async function initialize() {
     cursor: pointer;
     transition: color 0.15s, background-color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 
-    &:hover { border-color: var(--success); }
+    &:hover { border-color: var(--success-text); }
     &.picked {
-      border-color: var(--success);
+      border-color: var(--success-text);
       background: rgba(var(--success-rgb), 0.1);
-      color: var(--success);
+      color: var(--success-text);
       font-weight: 600;
     }
   }
@@ -2099,7 +2099,7 @@ async function initialize() {
   padding: 2px 10px;
   border-radius: 999px;
   background: rgba(var(--success-rgb), 0.1);
-  color: var(--success);
+  color: var(--success-text);
   margin-bottom: 6px;
 
   &.miss { background: rgba(var(--text-400-rgb), 0.12); color: var(--text-tertiary); }

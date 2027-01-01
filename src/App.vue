@@ -591,7 +591,7 @@ html { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparen
 
 .status-pill.online {
   background: rgba(var(--success-rgb), 0.08);
-  color: var(--success);
+  color: var(--success-text);
 }
 
 .pill-dot {

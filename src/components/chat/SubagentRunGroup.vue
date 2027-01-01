@@ -200,7 +200,7 @@ function detailText(run) {
 
   .dot { width: 6px; height: 6px; border-radius: 50%; }
 
-  &.completed { color: var(--success); background: var(--success-soft); .dot { background: var(--success); } }
+  &.completed { color: var(--success-text); background: var(--success-soft); .dot { background: var(--success); } }
   &.running { color: var(--accent-text); background: var(--accent-soft); .dot { background: var(--accent-600); animation: sa-pulse 1.2s infinite; } }
   &.failed { color: var(--danger-text); background: var(--danger-soft); .dot { background: var(--danger); } }
 }

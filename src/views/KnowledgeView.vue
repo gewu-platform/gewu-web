@@ -1177,8 +1177,8 @@ watch(activeTab, async (newTab) => {
   flex-shrink: 0;
 
   &.tone-accent { background: var(--accent-soft); color: var(--accent-text); }
-  &.tone-success { background: var(--success-soft); color: var(--success); }
-  &.tone-warning { background: var(--warning-soft); color: var(--warning); }
+  &.tone-success { background: var(--success-soft); color: var(--success-text); }
+  &.tone-warning { background: var(--warning-soft); color: var(--warning-text); }
 }
 
 .section-icon svg { width: 21px; height: 21px; }
@@ -1277,8 +1277,8 @@ watch(activeTab, async (newTab) => {
 }
 
 .status-0 { background: var(--bg-tertiary); color: var(--text-secondary); }
-.status-1 { background: rgba(var(--warning-rgb), 0.12); color: var(--warning); }
-.status-2 { background: rgba(var(--success-rgb), 0.12); color: var(--success); }
+.status-1 { background: rgba(var(--warning-rgb), 0.12); color: var(--warning-text); }
+.status-2 { background: rgba(var(--success-rgb), 0.12); color: var(--success-text); }
 .status-3 { background: rgba(var(--danger-rgb), 0.1); color: var(--danger-text); }
 
 .col-action {
@@ -1381,8 +1381,8 @@ watch(activeTab, async (newTab) => {
 .recent-success { border-left: 3px solid var(--success); }
 .recent-failed { border-left: 3px solid var(--danger); }
 
-.recent-icon { display: flex; color: var(--warning); }
-.recent-icon.status-2 { color: var(--success); }
+.recent-icon { display: flex; color: var(--warning-text); }
+.recent-icon.status-2 { color: var(--success-text); }
 .recent-icon.status-3 { color: var(--danger-text); }
 
 .recent-info {
@@ -1467,7 +1467,7 @@ watch(activeTab, async (newTab) => {
 .result-rank {
   font-size: var(--text-xs);
   font-weight: 700;
-  color: var(--warning);
+  color: var(--warning-text);
 }
 
 .result-doc-name {

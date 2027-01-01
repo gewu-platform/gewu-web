@@ -482,8 +482,8 @@ onMounted(async () => {
 
   svg { width: 19px; height: 19px; }
   &.tone-accent { background: var(--accent-soft); color: var(--accent-text); }
-  &.tone-success { background: var(--success-soft); color: var(--success); }
-  &.tone-warning { background: var(--warning-soft); color: var(--warning); }
+  &.tone-success { background: var(--success-soft); color: var(--success-text); }
+  &.tone-warning { background: var(--warning-soft); color: var(--warning-text); }
 }
 
 .section-title {
@@ -674,7 +674,7 @@ onMounted(async () => {
   font-size: var(--text-2xs);
   font-weight: 600;
 
-  &.success { background: rgba(var(--success-rgb), 0.12); color: var(--success); }
+  &.success { background: rgba(var(--success-rgb), 0.12); color: var(--success-text); }
   &.error { background: rgba(var(--danger-rgb), 0.12); color: var(--danger-text); }
   &.timeout { background: rgba(var(--warning-rgb), 0.14); color: var(--warning-strong, #B45309); }
 }

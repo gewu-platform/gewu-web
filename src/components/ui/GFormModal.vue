@@ -81,7 +81,7 @@ const props = defineProps({
   fields: { type: Array, required: true },
   value: { type: Object, default: () => ({}) },
   width: { type: [String, Number], default: 520 },
-  labelWidth: { type: String, default: '110px' },
+  labelWidth: { type: String, default: '128px' },
   okText: { type: String, default: '' },
   loading: { type: Boolean, default: false }
 })

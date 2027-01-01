@@ -85,6 +85,6 @@ onMounted(loadTools)
   white-space: nowrap;
   background: rgba(var(--text-400-rgb), 0.12); color: var(--text-tertiary);
 }
-.approval-tag.required { background: rgba(var(--warning-rgb), 0.14); color: var(--warning); }
+.approval-tag.required { background: rgba(var(--warning-rgb), 0.14); color: var(--warning-text); }
 .tt-desc { color: var(--text-600); line-height: 1.6; }
 </style>

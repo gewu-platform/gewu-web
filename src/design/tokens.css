@@ -41,7 +41,9 @@
      层级面区分内嵌/hover 语义——暗色下向上提亮，不再比面板更暗 */
   --accent-text: var(--accent-600);
   /* V2.13.2 暗色 parity：文字专用语义色（亮色=原值，暗色重推导） */
-  --danger-text: var(--danger);
+  --success-text: #067647;  /* 冒烟 P1：2.62→5.69:1（WCAG ≥4.5）*/
+  --warning-text: #B54708;  /* 2.35→5.43:1 */
+  --danger-text: #B42318;   /* 4.83→6.57:1（原 var(--danger) 直引）*/
   --module-indigo-text: var(--module-indigo);
   --logo-ear: var(--accent-600);
   --surface-hover: var(--bg-tertiary);
@@ -233,6 +235,8 @@
   --text-400: #8A95A7;
   --text-300: #667085;
   --text-500: #9AA6B8;
+  --success-text: #47D98C;
+  --warning-text: #FAB75A;
   --danger-text: #F87171;
   --danger-hover: #F87171;
   --module-indigo-text: #A5B4FC;

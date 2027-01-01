@@ -49,7 +49,7 @@ const isAdmin = computed(() => authStore.hasPermission('agent:approval:manage'))
   background: rgba(var(--warning-rgb), 0.08);
   border: 1px solid rgba(var(--warning-rgb), 0.35);
 
-  .approval-title { font-size: var(--text-sm); font-weight: 600; color: var(--warning); }
+  .approval-title { font-size: var(--text-sm); font-weight: 600; color: var(--warning-text); }
   .approval-detail {
     font-size: var(--text-xs);
     color: var(--text-primary);
@@ -75,7 +75,7 @@ const isAdmin = computed(() => authStore.hasPermission('agent:approval:manage'))
   .approval-readonly {
     margin-top: 8px;
     font-size: var(--text-xs);
-    color: var(--warning);
+    color: var(--warning-text);
   }
 }
 </style>

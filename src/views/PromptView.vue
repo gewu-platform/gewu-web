@@ -526,7 +526,7 @@ watch(extractedVars, (vars) => {
   font-weight: 600;
 }
 
-.template-status.active { background: rgba(var(--success-rgb), 0.1); color: var(--success); }
+.template-status.active { background: rgba(var(--success-rgb), 0.1); color: var(--success-text); }
 .template-status.inactive { background: rgba(var(--text-400-rgb), 0.15); color: var(--text-tertiary); }
 
 /* .empty-hint 已归一 → GEmpty（V2.22.1 P1） */
