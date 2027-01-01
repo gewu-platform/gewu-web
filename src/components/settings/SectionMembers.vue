@@ -55,7 +55,26 @@
         @ok="onCreate"
       />
 
-      <GTable :columns="columns" :rows="filteredMembers" row-key="id" :loading="loading" :error="error" pageable @retry="loadAll">
+      <!-- V3.0.1 B1.1：批量启停 -->
+      <GTableBatchBar
+        :selected-count="selectedKeys.length"
+        :actions="batchActions"
+        @action-click="onBatchAction"
+        @clear="selectedKeys = []"
+      />
+
+      <GTable
+        ref="tableRef"
+        :columns="columns"
+        :rows="filteredMembers"
+        row-key="id"
+        :loading="loading"
+        :error="error"
+        selectable
+        :row-selection="{ selectedRowKeys: selectedKeys, onChange: keys => (selectedKeys = keys) }"
+        pageable
+        @retry="loadAll"
+      >
         <template #cell-roles="{ row }">
           <GStatusTag v-for="r in row.roles" :key="r" tone="info" :text="r" style="margin-right: 4px" />
         </template>
@@ -87,6 +106,7 @@ import { message, Modal, Input, Select } from 'ant-design-vue'
 import GButton from '@/components/ui/GButton.vue'
 import GFormModal from '@/components/ui/GFormModal.vue';
 import GTable from '@/components/ui/GTable.vue'
+import GTableBatchBar from '@/components/ui/GTableBatchBar.vue'
 import GFilterBar from '@/components/ui/GFilterBar.vue'
 import GFormSection from '@/components/ui/GFormSection.vue'
 import GStatusTag from '@/components/ui/GStatusTag.vue'
@@ -133,11 +153,17 @@ const error = ref('')
 const newMember = ref({ username: '', nickname: '', password: '', roleIds: [] })
 const createOpen = ref(false)
 const createForm = ref({ username: '', nickname: '', email: '', password: '', roleIds: [] })
+// B1.2 修复：原模板绑定了 @click="openCreate" 但函数从未定义，建成员弹窗无法打开
+function openCreate() {
+  createForm.value = { username: '', nickname: '', email: '', password: '', roleIds: [] }
+  createOpen.value = true
+}
 const createFields = computed(() => [
   { key: 'username', label: t('settings.members.colUsername'), required: true, placeholder: t('settings.members.usernamePh') },
   { key: 'nickname', label: t('settings.members.colNickname'), placeholder: t('settings.members.nicknamePh') },
-  { key: 'email', label: '邮箱', placeholder: 'name@company.com（可选）' },
-  { key: 'password', label: t('settings.members.passwordPh'), type: 'password', required: true, placeholder: t('settings.members.passwordPh') },
+  { key: 'email', label: t('settings.members.colEmail'), placeholder: t('settings.members.emailPh') },
+  { key: 'password', label: t('settings.members.colPassword'), type: 'password', required: true, placeholder: t('settings.members.passwordPh'),
+    rules: [{ min: 6, message: t('settings.members.pwdMin') }] },
   { key: 'roleIds', label: t('settings.members.colRoles'), type: 'select', mode: 'multiple', options: roleOptions.value, placeholder: t('settings.members.rolesPh') }
 ])
 
@@ -150,6 +176,40 @@ const columns = computed(() => [
 ])
 
 const roleOptions = computed(() => roles.value.map(r => ({ label: `${r.name} (${r.code})`, value: r.id })))
+
+// ===== V3.0.1 B1.1：批量启停（逐个调既有 enable/disable 端点，部分失败不中断） =====
+const tableRef = ref(null)
+const selectedKeys = ref([])
+const batchActions = computed(() => [
+  { key: 'enable', label: t('settings.members.enableBtn') },
+  { key: 'disable', label: t('settings.members.disableBtn'), danger: true }
+])
+
+/** 逐条循环执行；返回 {ok, fail}，单条 4xx 不中断 */
+async function runBatch(ids, fn) {
+  let ok = 0
+  let fail = 0
+  for (const id of ids) {
+    try {
+      await fn(id)
+      ok++
+    } catch {
+      fail++
+    }
+  }
+  return { ok, fail }
+}
+
+async function onBatchAction(key) {
+  const ids = [...selectedKeys.value]
+  if (!ids.length) return
+  const { ok, fail } = await runBatch(ids, id => setMemberStatus(id, key))
+  if (fail === 0) message.success(t('settings.members.statusChanged'))
+  else message.warning(t('common.batchResult', { ok, fail }))
+  selectedKeys.value = []
+  tableRef.value?.clearSelection()
+  await loadAll()
+}
 
 async function loadAll() {
   loading.value = true

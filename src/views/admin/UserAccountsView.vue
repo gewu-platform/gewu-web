@@ -171,7 +171,8 @@ const createFields = computed(() => {
   f.push(
     { key: 'username', label: t('settings.members.usernamePh'), type: 'input', required: true },
     { key: 'nickname', label: t('settings.members.nicknamePh'), type: 'input' },
-    { key: 'password', label: t('settings.members.passwordPh'), type: 'password', required: true }
+    { key: 'password', label: t('settings.members.colPassword'), type: 'password', required: true, placeholder: t('settings.members.passwordPh'),
+      rules: [{ min: 6, message: t('settings.members.pwdMin') }] }
   )
   return f
 })

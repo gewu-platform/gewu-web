@@ -28,7 +28,24 @@
       <span class="summary-chip">{{ $t('admin.statsEnabled') }}: {{ enabledCount }}</span>
     </div>
 
-    <GTable :columns="columns" :rows="filteredTenants" row-key="id" :loading="loading" pageable>
+    <!-- V3.0.1 B1.1：批量停用 -->
+    <GTableBatchBar
+      :selected-count="selectedKeys.length"
+      :actions="batchActions"
+      @action-click="onBatchAction"
+      @clear="selectedKeys = []"
+    />
+
+    <GTable
+      ref="tableRef"
+      :columns="columns"
+      :rows="filteredTenants"
+      row-key="id"
+      :loading="loading"
+      selectable
+      :row-selection="{ selectedRowKeys: selectedKeys, onChange: keys => (selectedKeys = keys) }"
+      pageable
+    >
         <template #cell-status="{ row }">
           <GStatusTag :tone="row.disabled ? 'danger' : 'success'"
                       :text="row.disabled ? $t('settings.enterprise.disabled') : $t('settings.enterprise.enabled')" />
@@ -68,7 +85,7 @@
  * 建租户 + 充值 + 停用/启用 + 「进入租户」（跳租户视角控制台，X-Tenant-Id 代访）。
  */
 import { ref, reactive, computed, onMounted, h } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { message, Modal } from 'ant-design-vue'
 import { listTenants, createTenant, setTenantStatus, rechargeTenant } from '@/api/enterprise'
@@ -76,11 +93,14 @@ import GPageHeader from '@/components/ui/GPageHeader.vue'
 import GButton from '@/components/ui/GButton.vue'
 import GFilterBar from '@/components/ui/GFilterBar.vue'
 import GTable from '@/components/ui/GTable.vue'
+import GTableBatchBar from '@/components/ui/GTableBatchBar.vue'
 import GStatusTag from '@/components/ui/GStatusTag.vue'
 import GFormModal from '@/components/ui/GFormModal.vue'
 
 const { t } = useI18n()
 const router = useRouter()
+// V3.0.1 B2.2：命令面板「建租户」直达——?create=1 打开创建弹层（只触发打开状态，不落库）
+const route = useRoute()
 
 const tenants = ref([])
 const loading = ref(false)
@@ -106,6 +126,36 @@ function applyFilters() { filterApplied.value = { ...filterDraft.value } }
 function resetFilters() {
   filterDraft.value = { keyword: '', status: undefined }
   filterApplied.value = { keyword: '', status: undefined }
+}
+
+// ===== V3.0.1 B1.1：批量停用（仅对未停用租户生效，逐个调既有停用端点） =====
+const tableRef = ref(null)
+const selectedKeys = ref([])
+const batchActions = computed(() => [
+  { key: 'disable', label: t('settings.members.disableBtn'), danger: true }
+])
+
+async function onBatchAction(key) {
+  const rows = filteredTenants.value.filter(x => selectedKeys.value.includes(x.id) && !x.disabled)
+  if (!rows.length) {
+    message.warning(t('common.batchNoTargets'))
+    return
+  }
+  let ok = 0
+  let fail = 0
+  for (const row of rows) {
+    try {
+      await setTenantStatus(row.id, key)
+      ok++
+    } catch {
+      fail++
+    }
+  }
+  if (fail === 0) message.success(t('common.success'))
+  else message.warning(t('common.batchResult', { ok, fail }))
+  selectedKeys.value = []
+  tableRef.value?.clearSelection()
+  await loadAll()
 }
 
 const columns = computed(() => [
@@ -211,7 +261,13 @@ function enterTenant(row) {
   router.push(`/tenant-console/${row.id}?${q.toString()}`)
 }
 
-onMounted(loadAll)
+onMounted(() => {
+  loadAll()
+  if (route.query.create === '1') {
+    tenantOpen.value = true
+    router.replace({ query: { ...route.query, create: undefined } })
+  }
+})
 </script>
 
 <style scoped>

@@ -5,6 +5,24 @@
  *      + promptView/knowledge（3b）+ monitor（3c）
  */
 export default {
+  // V3.0.1 B2.2：全局 ⌘K 命令面板（双语，键结构与 en-US 对齐）
+  "cmdk": {
+    "title": "命令面板",
+    "placeholder": "搜索页面与操作…",
+    "empty": "无匹配结果",
+    "navigate": "选择",
+    "select": "确认",
+    "close": "关闭",
+    "groupNav": "导航",
+    "groupAdmin": "管理控制台",
+    "groupTenant": "租户控制台",
+    "groupActions": "快捷操作",
+    "actionNewSession": "新建会话",
+    "actionNewTenant": "新建租户",
+    "actionNewAgent": "新建 Agent",
+    "profile": "个人中心"
+  },
+
   "nav": {
     "chat": "对话",
     "knowledge": "知识库",
@@ -133,6 +151,15 @@ export default {
     "search": "搜索",
 "reset": "重置",
 "total": "总计",
+    // V3.0.1 B1 标准件三件套
+    "required": "{field}不能为空",
+    "selectRow": "选择行",
+    "batchSelected": "已选 {n} 项",
+    "clearSelection": "清空选择",
+    "batchConfirm": "确认执行「{action}」？",
+    "batchResult": "成功 {ok} 条，失败 {fail} 条",
+    "batchNoTargets": "选中项均已是目标状态",
+    "skeletonLoading": "加载中…",
     "loading": "加载中…",
     "retry": "重试",
     "close": "关闭",
@@ -1062,6 +1089,7 @@ export default {
       "refresh": "刷新",
       "newNamePh": "新租户名称",
       "createBtn": "建租户",
+      "createTitle": "新建租户",
       "colName": "名称", "colBalance": "余额", "colRecharged": "累计充值",
       "colStatus": "状态", "colModel": "模型", "colCost": "费用", "colDay": "日期",
       "colRisk": "风险级", "colConcurrent": "并发上限", "colPerMinute": "每分钟",
@@ -1099,6 +1127,7 @@ export default {
       "rolesPh": "选择角色",
       "createBtn": "建成员", "refresh": "刷新",
       "colUsername": "用户名", "colNickname": "昵称", "colRoles": "角色", "colStatus": "状态",
+      "colEmail": "邮箱", "colPassword": "初始密码", "emailPh": "name{'@'}company.com（可选）",
       "enabled": "启用", "disabled": "停用",
       "assignBtn": "分配角色", "resetPwdBtn": "重置密码", "enableBtn": "启用", "disableBtn": "停用",
       "assignTitle": "分配角色",

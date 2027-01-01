@@ -120,11 +120,24 @@
             </div>
           </div>
 
-          <div class="section-body">
+        <!-- V3.0.1 B1.1：批量删除 -->
+        <GTableBatchBar
+          v-if="activeTab === 'tab-docs'"
+          :selected-count="docSelectedKeys.length"
+          :actions="docBatchActions"
+          @action-click="onDocsBatchAction"
+          @clear="docSelectedKeys = []"
+        />
+
+        <div class="section-body">
             <a-spin :spinning="loading" :tip="$t('common.loading')">
               <!-- 文档表格 -->
               <div class="doc-table">
                 <div class="doc-table-header">
+                  <span class="col col-check">
+                    <a-checkbox :checked="docsAllChecked" :indeterminate="docsIndeterminate"
+                                @change="toggleAllDocs" aria-label="全选" />
+                  </span>
                   <span class="col col-name">{{ $t('knowledge.docs.colName') }}</span>
                   <span class="col col-type">{{ $t('knowledge.docs.colType') }}</span>
                   <span class="col col-size">{{ $t('knowledge.docs.colSize') }}</span>
@@ -138,7 +151,12 @@
                   v-for="doc in documents"
                   :key="doc.id"
                   class="doc-table-row"
+                  :class="{ 'doc-row--selected': docSelectedKeys.includes(doc.id) }"
                 >
+                  <span class="col col-check">
+                    <a-checkbox :checked="docSelectedKeys.includes(doc.id)"
+                                @change="e => toggleDocRow(doc.id, e)" aria-label="选择行" />
+                  </span>
                   <span class="col col-name">
                     <DocIcon class="doc-file-icon" />
                     <span class="doc-filename" :title="doc.fileName">{{ doc.fileName }}</span>
@@ -421,6 +439,7 @@ import { MODULE_COLORS } from '@/design/palette'
 import DocIcon from '@/components/icons/DocIcon.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import GButton from '@/components/ui/GButton.vue'
+import GTableBatchBar from '@/components/ui/GTableBatchBar.vue'
 import { Modal, message } from 'ant-design-vue'
 import { useAuthStore } from '@/stores/auth'
 import {
@@ -465,6 +484,7 @@ async function loadLibraries() {
 function selectLibrary(kbId) {
   if (activeKbId.value === kbId) return
   activeKbId.value = kbId
+  docSelectedKeys.value = []
   loadDocuments()
 }
 
@@ -717,6 +737,48 @@ function confirmDelete(doc) {
   })
 }
 
+// ===== V3.0.1 B1.1：批量删除（级联语义复用单删 deleteDocument，部分失败不中断） =====
+const docSelectedKeys = ref([])
+const docBatchActions = computed(() => [
+  { key: 'delete', label: t('knowledge.docs.delete'), danger: true }
+])
+const docsAllChecked = computed(() =>
+  documents.value.length > 0 && documents.value.every(d => docSelectedKeys.value.includes(d.id)))
+const docsIndeterminate = computed(() =>
+  docSelectedKeys.value.length > 0 && !docsAllChecked.value)
+
+function toggleAllDocs(e) {
+  docSelectedKeys.value = e.target.checked ? documents.value.map(d => d.id) : []
+}
+
+function toggleDocRow(id, e) {
+  const next = new Set(docSelectedKeys.value)
+  if (e.target.checked) next.add(id)
+  else next.delete(id)
+  docSelectedKeys.value = [...next]
+}
+
+async function onDocsBatchAction(key) {
+  if (key !== 'delete') return
+  const ids = [...docSelectedKeys.value]
+  if (!ids.length) return
+  let ok = 0
+  let fail = 0
+  for (const id of ids) {
+    try {
+      await deleteDocument(id)
+      ok++
+    } catch (err) {
+      if (err.isAuthError) return
+      fail++
+    }
+  }
+  if (fail === 0) message.success(t('knowledge.msgs.deleted'))
+  else message.warning(t('common.batchResult', { ok, fail }))
+  docSelectedKeys.value = []
+  await loadDocuments()
+}
+
 // ===== 上传 =====
 function triggerFileInput() {
   // T2 方案A：上传前登录拦截——未登录点击上传 → 弹登录框
@@ -826,6 +888,7 @@ onUnmounted(() => {
 // 切换到文档列表 Tab 时自动刷新
 watch(activeTab, async (newTab) => {
   if (newTab === 'tab-docs') {
+    docSelectedKeys.value = []
     await loadDocuments()
   }
 })
@@ -1211,7 +1274,7 @@ watch(activeTab, async (newTab) => {
 .doc-table-header,
 .doc-table-row {
   display: grid;
-  grid-template-columns: 2.2fr 0.7fr 0.9fr 0.8fr 1fr 1.4fr 0.9fr;
+  grid-template-columns: 32px 2.2fr 0.7fr 0.9fr 0.8fr 1fr 1.4fr 0.9fr;
   gap: 8px;
   align-items: center;
   padding: 10px 8px;
@@ -1230,7 +1293,9 @@ watch(activeTab, async (newTab) => {
 }
 
 .doc-table-row:hover { background: var(--bg-primary); }
+.doc-row--selected { background: var(--accent-a1); }
 .doc-table-row:last-of-type { border-bottom: none; }
+.col-check { display: flex; align-items: center; }
 
 .col { min-width: 0; }
 .col-name { display: flex; align-items: center; gap: 8px; }
@@ -1554,7 +1619,7 @@ watch(activeTab, async (newTab) => {
 @media (max-width: 800px) {
   .knowledge-nav { display: none; }
   .doc-table-header, .doc-table-row {
-    grid-template-columns: 2fr 0.7fr 1fr 0.9fr 1fr;
+    grid-template-columns: 32px 2fr 0.7fr 1fr 0.9fr 1fr;
   }
   .col-size, .col-time, .col-action { display: none; }
 }

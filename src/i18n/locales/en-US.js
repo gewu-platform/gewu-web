@@ -5,6 +5,24 @@
  *          + promptView/knowledge (3b) + monitor (3c)
  */
 export default {
+  // V3.0.1 B2.2: global Cmd+K command palette (mirrors zh-CN key structure)
+  "cmdk": {
+    "title": "Command Palette",
+    "placeholder": "Search pages and actions…",
+    "empty": "No matching results",
+    "navigate": "Navigate",
+    "select": "Select",
+    "close": "Close",
+    "groupNav": "Navigation",
+    "groupAdmin": "Admin Console",
+    "groupTenant": "Tenant Console",
+    "groupActions": "Quick Actions",
+    "actionNewSession": "New Session",
+    "actionNewTenant": "New Tenant",
+    "actionNewAgent": "New Agent",
+    "profile": "Profile"
+  },
+
   "nav": {
     "chat": "Chat",
     "knowledge": "Knowledge",
@@ -133,6 +151,15 @@ export default {
     "search": "Search",
     "reset": "Reset",
     "total": "Total",
+    // V3.0.1 B1 standard-kit trio
+    "required": "{field} is required",
+    "selectRow": "Select row",
+    "batchSelected": "{n} selected",
+    "clearSelection": "Clear selection",
+    "batchConfirm": "Apply \"{action}\"?",
+    "batchResult": "{ok} succeeded, {fail} failed",
+    "batchNoTargets": "All selected items are already in the target state",
+    "skeletonLoading": "Loading…",
     "loading": "Loading…",
     "retry": "Retry",
     "close": "Close",
@@ -1061,6 +1088,7 @@ export default {
       "refresh": "Refresh",
       "newNamePh": "New tenant name",
       "createBtn": "Create",
+      "createTitle": "New Tenant",
       "colName": "Name", "colBalance": "Balance", "colRecharged": "Total recharged",
       "colStatus": "Status", "colModel": "Model", "colCost": "Cost", "colDay": "Day",
       "colRisk": "Risk tier", "colConcurrent": "Max concurrent", "colPerMinute": "Per minute",
@@ -1098,6 +1126,7 @@ export default {
       "rolesPh": "Select roles",
       "createBtn": "Create", "refresh": "Refresh",
       "colUsername": "Username", "colNickname": "Nickname", "colRoles": "Roles", "colStatus": "Status",
+      "colEmail": "Email", "colPassword": "Initial password", "emailPh": "name{'@'}company.com (optional)",
       "enabled": "Enabled", "disabled": "Disabled",
       "assignBtn": "Assign roles", "resetPwdBtn": "Reset password", "enableBtn": "Enable", "disableBtn": "Disable",
       "assignTitle": "Assign roles",

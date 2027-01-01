@@ -14,11 +14,23 @@
         </div>
       </div>
 
+      <!-- V3.0.1 B1.1：批量启停 -->
+      <GTableBatchBar
+        :selected-count="selectedAgentKeys.length"
+        :actions="agentBatchActions"
+        @action-click="onAgentBatchAction"
+        @clear="selectedAgentKeys = []"
+      />
+
       <!-- Agent 定义表格 -->
       <div class="agents-table-wrap">
         <table class="agents-table">
           <thead>
             <tr>
+              <th class="td-check">
+                <a-checkbox :checked="agentAllChecked" :indeterminate="agentIndeterminate"
+                            @change="toggleAllAgents" aria-label="全选" />
+              </th>
               <th>{{ $t('agent.table.name') }}</th>
               <th>{{ $t('agent.table.desc') }}</th>
               <th>{{ $t('agent.table.tools') }}</th>
@@ -31,6 +43,10 @@
           </thead>
           <tbody>
             <tr v-for="agent in pagedDefinitions" :key="agent.id">
+              <td class="td-check">
+                <a-checkbox :checked="selectedAgentKeys.includes(agent.id)"
+                            @change="e => toggleAgentRow(agent.id, e)" aria-label="选择行" />
+              </td>
               <td class="td-name">{{ agent.name }}
                 <span v-if="agent.config?.role === 'master'" class="role-badge master" :title="$t('agent.table.masterTitle')">master</span>
                 <span v-if="agent.config?.role === 'bot'" class="role-badge master" :title="$t('agent.modal.roleBot')">bot</span>
@@ -60,7 +76,7 @@
               </td>
             </tr>
             <tr v-if="definitions.length === 0">
-              <td colspan="8">
+              <td colspan="9">
                 <EmptyState
                   icon="file-text"
                   :title="$t('empty.agent.title')"
@@ -326,6 +342,7 @@
 <script setup>
 import { ref, reactive, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import { message as antdMessage } from 'ant-design-vue'
 // P0/sec-02：统一走净化渲染（DOMPurify），视图不得直接 marked.parse + v-html
 import { renderMarkdown } from '@/utils/markdown'
@@ -336,6 +353,7 @@ import {
 } from '@/api/agent'
 import { getDocuments } from '@/api/knowledge'
 import GButton from '@/components/ui/GButton.vue'
+import GTableBatchBar from '@/components/ui/GTableBatchBar.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import GTablePager from '@/components/ui/GTablePager.vue'
 import { listSkills, listProviders } from '@/api/settings'
@@ -636,6 +654,56 @@ async function submitModal() {
   } catch (e) { antdMessage.error(t('common.exception') + e.message) }
 }
 
+// ===== V3.0.1 B1.1：Agent 批量启停（逐个调既有端点；模板行与已处目标态的行跳过） =====
+const selectedAgentKeys = ref([])
+const agentBatchActions = computed(() => [
+  { key: 'enable', label: t('agent.table.enable') },
+  { key: 'disable', label: t('agent.table.disable'), danger: true }
+])
+const selectableAgents = computed(() => definitions.filter(d => !(d.id || '').startsWith('template-')))
+const agentAllChecked = computed(() =>
+  selectableAgents.value.length > 0
+  && selectableAgents.value.every(d => selectedAgentKeys.value.includes(d.id)))
+const agentIndeterminate = computed(() =>
+  selectedAgentKeys.value.length > 0 && !agentAllChecked.value)
+
+function toggleAllAgents(e) {
+  selectedAgentKeys.value = e.target.checked ? selectableAgents.value.map(d => d.id) : []
+}
+
+function toggleAgentRow(id, e) {
+  const next = new Set(selectedAgentKeys.value)
+  if (e.target.checked) next.add(id)
+  else next.delete(id)
+  selectedAgentKeys.value = [...next]
+}
+
+async function onAgentBatchAction(key) {
+  const enable = key === 'enable'
+  const targets = selectableAgents.value
+    .filter(d => selectedAgentKeys.value.includes(d.id) && d.enabled !== enable)
+  if (!targets.length) {
+    antdMessage.warning(t('common.batchNoTargets'))
+    return
+  }
+  let ok = 0
+  let fail = 0
+  for (const d of targets) {
+    try {
+      const res = await setDefinitionEnabled(d.id, enable)
+      if (res.code === 200) ok++
+      else fail++
+    } catch {
+      fail++
+    }
+  }
+  if (fail === 0) antdMessage.success(enable ? t('agent.msgs.enabledMsg') : t('agent.msgs.disabledMsg'))
+  else antdMessage.warning(t('common.batchResult', { ok, fail }))
+  selectedAgentKeys.value = []
+  await reloadDefinitions().catch(() => {})
+  loadDefinitions()
+}
+
 async function toggleEnabled(agent) {
   try {
     const res = await setDefinitionEnabled(agent.id, !agent.enabled)
@@ -801,6 +869,12 @@ onMounted(() => {
   loadDefinitions()
   loadTools()
   healthTimer = setInterval(() => { checkHealth() }, 30000)
+  // V3.0.1 B2.2：命令面板「建 Agent」直达——?create=1 打开创建向导（只触发打开状态，不落库）
+  const route = useRoute()
+  if (route.query.create === '1') {
+    openCreateModal()
+    useRouter().replace({ query: { ...route.query, create: undefined } })
+  }
 })
 
 onUnmounted(() => {
@@ -891,7 +965,8 @@ onUnmounted(() => {
 
   tr:last-child td { border-bottom: none; }
 
-  .td-name { font-weight: 600; }
+  .td-check { width: 36px; }
+.td-name { font-weight: 600; }
   .td-desc {
     color: var(--text-secondary);
     max-width: 260px;

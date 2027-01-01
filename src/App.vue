@@ -183,6 +183,9 @@
       @login="handleLogin"
       @register="handleRegister"
     />
+
+    <!-- V3.0.1 B2.2：全局 ⌘K 命令面板（导航/跳转级，只读不落库） -->
+    <CommandPalette ref="commandPaletteRef" />
   </div>
   </a-config-provider>
 </template>
@@ -198,6 +201,7 @@ import { setLocale, currentLocale as getLocale } from '@/i18n'
 import zhCN from 'ant-design-vue/es/locale/zh_CN'
 import enUS from 'ant-design-vue/es/locale/en_US'
 import { computed } from 'vue'
+import CommandPalette from '@/components/CommandPalette.vue'
 import AuthModal from '@/components/AuthModal.vue'
 import { message, theme as antdTheme } from 'ant-design-vue'
 import { useTheme } from '@/composables/useTheme'
@@ -220,6 +224,16 @@ const router = useRouter()
 const { theme, applied: appliedTheme, cycle: cycleTheme } = useTheme()
 // V2.22.1 P1：antd v4 CSS-in-JS 主题化——令牌与 :root 设计令牌同源，
 // 暗色走官方 darkAlgorithm，替代 V2.13.2 的手写 .ant-* 暗色覆盖
+// V3.0.1 B2.1：暗色补弹层/边框 token——消除 AntD darkAlgorithm 默认值与自绘体系的
+// 三类离群色（bench3/bench3b 实证：rgb(31,31,31) 弹层底 / rgb(66,66,66) 默认边框 /
+// rgb(46,98,220) focus 波纹），弹层与面板色温一致（#1A2332/#121926 蓝黑同源）
+const DARK_TOKENS = {
+  colorBgContainer: '#1A2332',   // = 暗色 --bg-secondary（AntD 组件容器底）
+  colorBgElevated: '#121926',    // = 暗色 --bg-primary（modal/dropdown 等浮层底）
+  colorBorder: '#2C3850',        // = 暗色 --border-base
+  colorBorderSecondary: '#232D3E', // = 暗色 --border-low
+  colorPrimary: '#3370FF'        // = --accent-600（统一 focus 波纹色相）
+}
 const antdThemeConfig = computed(() => ({
   algorithm: appliedTheme.value === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
   token: {
@@ -229,7 +243,9 @@ const antdThemeConfig = computed(() => ({
     colorWarning: '#F79009',   // = --warning
     colorError: '#D92D20',     // = --danger
     borderRadius: 8,           // = --radius-md
-    fontFamily: 'inherit'      // 随 body 的 --font-sans
+    fontFamily: 'inherit',     // 随 body 的 --font-sans
+    // B2.1：暗色下注入自绘体系同源令牌（亮色保持 AntD 默认，与白底面板不冲突）
+    ...(appliedTheme.value === 'dark' ? DARK_TOKENS : {})
   }
 }))
 const backendHealth = ref(false)
@@ -247,7 +263,14 @@ const handleClickOutside = (event) => {
 }
 
 // P1 a11y：Esc 关闭下拉，焦点回到触发钮
+// V3.0.1 B2.2：Ctrl/Cmd+K 全局唤起命令面板（对齐 LobeChat 习惯）
+const commandPaletteRef = ref(null)
 const handleKeydown = (event) => {
+  if ((event.ctrlKey || event.metaKey) && (event.key === 'k' || event.key === 'K')) {
+    event.preventDefault()
+    commandPaletteRef.value?.open()
+    return
+  }
   if (event.key === 'Escape' && showDropdown.value) {
     showDropdown.value = false;
     document.querySelector('.user-trigger')?.focus();

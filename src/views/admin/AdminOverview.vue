@@ -54,7 +54,7 @@
     <h3 class="admin-overview__section-title" style="margin-top: var(--space-5, 20px)">
       {{ $t('admin.recentTitle') }}
     </h3>
-    <GTable :columns="recentColumns" :rows="recentAudit" row-key="id" compact>
+    <GTable :columns="recentColumns" :rows="recentAudit" row-key="id" :loading="recentLoading" compact>
       <template #cell-action="{ row }"><GStatusTag tone="info" :text="row.action" /></template>
       <template #cell-createTime="{ row }">{{ fmt(row.createTime) }}</template>
       <template #cell-success="{ row }">
@@ -103,6 +103,7 @@ const stats = reactive({
 })
 const byDayRows = ref([])
 const recentAudit = ref([])
+const recentLoading = ref(false)
 const rechargeOpen = ref(false)
 const rechargeForm = ref({ amount: 100 })
 
@@ -153,6 +154,7 @@ const entries = computed(() =>
   ADMIN_MODULES.filter(e => e.code !== 'overview' && isEntryVisible(e, authStore)))
 
 onMounted(async () => {
+  recentLoading.value = true
   const jobs = [
     listAgentDefinitions().then(r => { stats.agents = (r.data || []).length }).catch(() => {}),
     listMembers().then(r => { stats.members = (r.data || []).length }).catch(() => {}),
@@ -169,9 +171,9 @@ onMounted(async () => {
     listAuditLogs({}).then(r => {
       let d = r && (r.data !== undefined ? r.data : r)
       recentAudit.value = (Array.isArray(d) ? d : []).slice(0, 5)
-    }).catch(() => {})
-  ]
+    }).catch(() => {})  ]
   await Promise.all(jobs)
+  recentLoading.value = false
 })
 
 async function onRecharge(form) {

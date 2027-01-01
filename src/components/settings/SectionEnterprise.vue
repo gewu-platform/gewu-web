@@ -23,7 +23,7 @@
         </template>
       </GFilterBar>
 
-      <GTable :columns="tenantColumns" :rows="tenants" row-key="id" pageable>
+      <GTable :columns="tenantColumns" :rows="tenants" row-key="id" :loading="tenantsLoading" pageable>
         <template #cell-status="{ row }">
           <GStatusTag :tone="row.disabled ? 'danger' : 'success'"
                       :text="row.disabled ? $t('settings.enterprise.disabled') : $t('settings.enterprise.enabled')" />
@@ -52,12 +52,12 @@
           <GButton variant="secondary" size="md" @click="loadStats">{{ $t('settings.enterprise.refresh') }}</GButton>
         </div>
       </template>
-      <GTable :columns="modelColumns" :rows="byModel" row-key="m">
+      <GTable :columns="modelColumns" :rows="byModel" row-key="m" :loading="statsLoading">
         <template #cell-m="{ row }">{{ row.m || '未归属' }}</template>
         <template #cell-tokens="{ row }">{{ row.tokens ?? 0 }}</template>
       </GTable>
       <div style="height: 12px" />
-      <GTable :columns="dayColumns" :rows="byDay" row-key="d">
+      <GTable :columns="dayColumns" :rows="byDay" row-key="d" :loading="statsLoading">
         <template #cell-tokens="{ row }">{{ row.tokens ?? 0 }}</template>
       </GTable>
       <div v-if="alerts.length" class="ent-alerts">
@@ -75,7 +75,7 @@
       <template #extra>
         <GButton variant="primary" size="md" @click="onAddQuota">{{ $t('settings.enterprise.quotaAddBtn') }}</GButton>
       </template>
-      <GTable :columns="quotaColumns" :rows="quotas" row-key="riskLevel" pageable>
+      <GTable :columns="quotaColumns" :rows="quotas" row-key="riskLevel" :loading="quotaLoading" pageable>
         <template #cell-riskLevel="{ row }">
           <GStatusTag :tone="row.riskLevel === 'DANGEROUS' ? 'danger' : 'success'" :text="row.riskLevel" />
         </template>
@@ -97,7 +97,7 @@
           <GButton variant="secondary" size="md" @click="loadModules">{{ $t('settings.enterprise.refresh') }}</GButton>
         </div>
       </template>
-      <GTable :columns="moduleColumns" :rows="visibleModules" row-key="code">
+      <GTable :columns="moduleColumns" :rows="visibleModules" row-key="code" :loading="moduleLoading">
         <template #cell-name="{ row }">
           {{ row.name }} <GStatusTag tone="info" :text="row.code" style="margin-left:4px" />
         </template>
@@ -144,11 +144,14 @@ const moduleTenantId = ref(null)
 const visibleModules = computed(() => modules.value.filter(m => platformAdmin.value || !m.platformOnly))
 
 async function loadModules() {
+  moduleLoading.value = true
   try {
     const res = await listTenantModules(moduleTenantId.value || undefined)
     modules.value = res.data.modules || []
   } catch (e) {
     message.error(e.response?.data?.message || e.message)
+  } finally {
+    moduleLoading.value = false
   }
 }
 
@@ -169,6 +172,11 @@ const byDay = ref([])
 const alerts = ref([])
 const quotas = ref([])
 const statsDays = ref(7)
+// V3.0.1 B1.3：各表骨架屏 loading 态
+const tenantsLoading = ref(false)
+const statsLoading = ref(false)
+const quotaLoading = ref(false)
+const moduleLoading = ref(false)
 
 // Phase 2b 表单标准化：租户创建（GFormModal）
 const tenantOpen = ref(false)
@@ -218,6 +226,8 @@ function normalizeQuota(q) {
 }
 
 async function loadAll() {
+  tenantsLoading.value = true
+  quotaLoading.value = true
   try {
     const [tRes, qRes] = await Promise.all([listTenants(), listToolQuotas()])
     tenants.value = tRes.data || []
@@ -225,10 +235,14 @@ async function loadAll() {
     await loadStats()
   } catch (e) {
     message.error(t('settings.enterprise.loadFailed') + (e.message || ''))
+  } finally {
+    tenantsLoading.value = false
+    quotaLoading.value = false
   }
 }
 
 async function loadStats() {
+  statsLoading.value = true
   try {
     const [m, d, a] = await Promise.all([statsByModel(), statsByDay({ days: statsDays.value }), pricingAlerts()])
     byModel.value = m.data || []
@@ -236,6 +250,8 @@ async function loadStats() {
     alerts.value = a.data || []
   } catch (e) {
     message.error(t('settings.enterprise.loadFailed') + (e.message || ''))
+  } finally {
+    statsLoading.value = false
   }
 }
 
