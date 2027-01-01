@@ -45,7 +45,7 @@ const routes = [
   {
     path: '/admin',
     component: () => import('@/views/admin/AdminLayout.vue'),
-    meta: { title: '管理控制台', requiresAuth: true },
+    meta: { title: '管理控制台', requiresAuth: true, requiresAdmin: true },
     children: [
       {
         path: '',
@@ -263,6 +263,14 @@ router.beforeEach((to, from, next) => {
     if (!authStore.isLoggedIn) {
       authStore.showLogin()
       next(from.fullPath || '/')
+      return
+    }
+    // V3.0.0 冒烟 #18：管理控制台 URL 直航拦截——成员无 ADMIN 角色不可进 /admin 域
+    if (to.meta.requiresAdmin && !authStore.isAdmin) {
+      next('/')
+      setTimeout(() => {
+        import('ant-design-vue').then(({ message }) => message.warning('管理控制台仅平台管理员可用'))
+      }, 50)
       return
     }
     if (!perms.some(p => authStore.hasPermission(p))) {

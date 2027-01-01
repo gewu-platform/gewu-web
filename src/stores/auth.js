@@ -23,8 +23,9 @@ export const useAuthStore = defineStore('auth', () => {
   // V2.22.0 TC2：权限判断统一收敛到 accessCodes（TB3 透出，ADMIN = 全部权限点）；
   // 旧 admin 字段/用户名回退保留，兼容未升级的登录态缓存
   const accessCodes = computed(() => (user.value && Array.isArray(user.value.accessCodes)) ? user.value.accessCodes : [])
+  // V3.0.0 冒烟 #18：平台管理员精确判定——后端 /me 的 admin 字段（AdminAccounts 名单），
+  // 不再用 accessCodes 数量推断（租户管理员有权限点但非平台管理员，/admin 域 URL 守卫依赖此判定）
   const isAdmin = computed(() =>
-    accessCodes.value.length > 0 ||
     !!(user.value && (user.value.admin === true || user.value.username === 'admin'))
   )
   // V3.0.0 R4.6：本租户已开通菜单模块 code 集（/me 透出；空集=未启用模块治理，全放行兼容）

@@ -45,7 +45,7 @@
     </GFormSection>
 
     <!-- 计费视图 -->
-    <GFormSection v-if="only === 'all' || only === 'billing' || only === 'stats'" :title="$t('settings.enterprise.statsTitle')">
+    <GFormSection v-if="platformAdmin && (only === 'all' || only === 'billing' || only === 'stats')" :title="$t('settings.enterprise.statsTitle')">
       <template #extra>
         <div style="display:flex;gap:8px;align-items:center">
           <a-input-number v-model:value="statsDays" :min="1" :max="90" style="width: 120px" />
