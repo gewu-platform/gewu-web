@@ -256,8 +256,14 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   document.title = to.meta.title ? `${to.meta.title} · Gewu` : 'Gewu'
+  // V3.0.0 冒烟 AUTH-05 实证修复：requiresAuth/requiresAdmin 判定独立于 permission 检查——
+  // 原实现被 if (perms.length > 0) 包裹，/admin 父路由（仅 requiresAuth+requiresAdmin）
+  // perms 为空 → 判定死代码，匿名/成员直航渲染空壳。另用 to.matched 使父路由 meta 对子路由生效。
+  const metaChain = to.matched.map(r => r.meta || {})
+  const requiresAuth = metaChain.some(m => m.requiresAuth)
+  const requiresAdmin = metaChain.some(m => m.requiresAdmin)
   const perms = requiredPermissions(to.meta)
-  if (perms.length > 0) {
+  if (requiresAuth || requiresAdmin || perms.length > 0) {
     const authStore = useAuthStore()
     authStore.checkAuthStatus()
     if (!authStore.isLoggedIn) {
@@ -265,15 +271,24 @@ router.beforeEach((to, from, next) => {
       next(from.fullPath || '/')
       return
     }
-    // V3.0.0 冒烟 #18：管理控制台 URL 直航拦截——成员无 ADMIN 角色不可进 /admin 域
-    if (to.meta.requiresAdmin && !authStore.isAdmin) {
+    // V3.0.0 冒烟 AUTH-07：默认凭据强制改密引导（R2 T2.5）——mustChangePassword=true
+    // 时仅放行 /settings（账户页含改密表单）与 /profile，其余路由重定向
+    const mustChange = authStore.user && authStore.user.mustChangePassword === true
+    if (mustChange && to.path !== '/settings' && to.path !== '/profile') {
+      next('/settings')
+      setTimeout(() => {
+        import('ant-design-vue').then(({ message }) => message.warning('首次登录请先修改默认密码', 5))
+      }, 50)
+      return
+    }
+    if (requiresAdmin && !authStore.isAdmin) {
       next('/')
       setTimeout(() => {
         import('ant-design-vue').then(({ message }) => message.warning('管理控制台仅平台管理员可用'))
       }, 50)
       return
     }
-    if (!perms.some(p => authStore.hasPermission(p))) {
+    if (perms.length > 0 && !perms.some(p => authStore.hasPermission(p))) {
       next('/')
       setTimeout(() => {
         import('ant-design-vue').then(({ message }) => message.warning(t2(perms[0])))
