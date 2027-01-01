@@ -107,7 +107,7 @@
                 class="user-trigger"
                 aria-haspopup="menu"
                 :aria-expanded="showDropdown"
-                aria-label="用户菜单"
+                :aria-label="$t('header.userMenu')"
                 @click="toggleDropdown"
               >
                 <div class="user-avatar">
@@ -133,7 +133,7 @@
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                     <circle cx="12" cy="7" r="4"/>
                   </svg>
-                  <span>个人中心</span>
+                  <span>{{ $t('nav.profile') }}</span>
                 </a>
 
                 <a href="#" class="dropdown-item" role="menuitem" @click.prevent="goToSettings">
@@ -141,7 +141,7 @@
                     <circle cx="12" cy="12" r="3"/>
                     <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1m6 6l-3 3m3-3l3 3m-3-3l-3-3m3 3l3-3"/>
                   </svg>
-                  <span>设置</span>
+                  <span>{{ $t('nav.settings') }}</span>
                 </a>
 
                 <div class="dropdown-divider"></div>
@@ -152,7 +152,7 @@
                     <polyline points="10 17 15 12 10 7"/>
                     <line x1="21" y1="12" x2="9" y2="12"/>
                   </svg>
-                  <span>退出登录</span>
+                  <span>{{ $t('header.logout') }}</span>
                 </a>
               </div>
             </div>
@@ -165,7 +165,7 @@
               <polyline points="10 17 15 12 10 7"/>
               <line x1="15" y1="12" x2="3" y2="12"/>
             </svg>
-            <span>登录</span>
+            <span>{{ $t('header.signIn') }}</span>
           </button>
         </div>
       </div>
@@ -294,7 +294,7 @@ const handleRegister = async (credentials) => {
   const result = await authStore.register(credentials)
   if (result.success) {
     authStore.hideModal()
-    message.success('注册成功！欢迎使用 Gewu')
+    message.success(tFn('common.registerSuccess'))
   }
 }
 

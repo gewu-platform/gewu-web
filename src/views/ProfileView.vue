@@ -110,6 +110,8 @@ import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { getSelfUsage } from '@/api/monitor'
+// V3.0.1 B3.2：数字缩写单源（本页不再重复实现）
+import { formatTokens, formatCost } from '@/utils/format'
 
 const { t } = useI18n()
 const authStore = useAuthStore()
@@ -149,7 +151,7 @@ const statCards = computed(() => [
   { label: t('profile.usage.todayTokens'), color: 'var(--accent-text)', value: formatTokens(todayRow.value?.totalTokens) },
   { label: t('profile.usage.monthTokens'), color: 'var(--success)', value: formatTokens(monthRow.value.total) },
   { label: t('profile.usage.monthCalls'), color: 'var(--warning)', value: monthRow.value.calls.toLocaleString() },
-  { label: t('profile.usage.monthCost'), color: 'var(--danger-text)', value: '¥' + monthRow.value.cost.toFixed(4) }
+  { label: t('profile.usage.monthCost'), color: 'var(--danger-text)', value: '¥' + formatCost(monthRow.value.cost) }
 ])
 
 const quotaPercent = computed(() => {
@@ -163,12 +165,7 @@ const quotaLevel = computed(() => {
   return 'lvl-ok'
 })
 
-function formatTokens(n) {
-  if (n == null) return '-'
-  if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M'
-  if (n >= 1000) return (n / 1000).toFixed(1) + 'K'
-  return String(n)
-}
+// V3.0.1 B3.2：formatTokens 迁至 utils/format.js 单源（本页 import，缩写规则：≥1000→1.2k，≥1e6→1.2M）
 
 async function loadSelfUsage() {
   loading.value = true

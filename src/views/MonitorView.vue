@@ -173,8 +173,20 @@
               <option value="error">{{ $t('monitor.logs.failed') }}</option>
               <option value="timeout">{{ $t('monitor.logs.timeout') }}</option>
             </select>
-            <input type="date" v-model="query.startDate" class="filter-date" @change="loadLogs" />
-            <input type="date" v-model="query.endDate" class="filter-date" @change="loadLogs" />
+            <a-date-picker
+              v-model:value="query.startDate"
+              value-format="YYYY-MM-DD"
+              class="filter-date"
+              :placeholder="$t('monitor.logs.startDate')"
+              @change="loadLogs"
+            />
+            <a-date-picker
+              v-model:value="query.endDate"
+              value-format="YYYY-MM-DD"
+              class="filter-date"
+              :placeholder="$t('monitor.logs.endDate')"
+              @change="loadLogs"
+            />
           </div>
 
           <div class="log-table">
@@ -199,9 +211,9 @@
                   {{ statusLabel(log.status) }}
                 </span>
               </span>
-              <span class="log-col col-tokens">{{ log.totalTokens || '-' }}</span>
+              <span class="log-col col-tokens">{{ log.totalTokens ? formatTokens(log.totalTokens) : '-' }}</span>
               <span class="log-col col-latency">{{ log.latency != null ? log.latency + 'ms' : '-' }}</span>
-              <span class="log-col col-cost">{{ log.cost?.toFixed(4) || '-' }}</span>
+              <span class="log-col col-cost">{{ log.cost != null ? formatCost(log.cost) : '-' }}</span>
             </div>
             <GEmpty v-if="logs.length === 0" :title="$t('monitor.logs.empty')" />
           </div>
@@ -231,6 +243,9 @@ import EmptyState from '@/components/EmptyState.vue'
 import { message } from 'ant-design-vue'
 import { getMonitorStats, getCallLogs, getUsageReport } from '@/api/monitor'
 import { useAuthStore } from '@/stores/auth'
+// V3.0.1 B3.1/B3.2：时间双格式 + 数字缩写单源（本页不再手拼 substring/toFixed）
+import { formatTime } from '@/utils/datetime'
+import { formatTokens, formatCost } from '@/utils/format'
 
 const authStore = useAuthStore()
 
@@ -268,18 +283,13 @@ const modelNames = computed(() => {
   return [...names]
 })
 
-function formatTokens(n) {
-  if (!n) return '-'
-  if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M'
-  if (n >= 1000) return (n / 1000).toFixed(1) + 'K'
-  return n.toString()
-}
+// V3.0.1 B3.2：formatTokens/formatCost 迁至 utils/format.js 单源（本页 import）
 
 function getStatValue(card) {
   if (!stats.value) return '-'
   const raw = stats.value[card.key]
   if (raw == null) return '-'
-  if (card.key === 'todayCost') return '¥' + Number(raw).toFixed(4)
+  if (card.key === 'todayCost') return '¥' + formatCost(raw)
   if (card.key === 'avgLatency') return Math.round(raw) + 'ms'
   if (card.key === 'todayTokens') return formatTokens(raw)
   return raw
@@ -291,10 +301,7 @@ function barHeight(count) {
   return Math.max(4, Math.round((count / max) * 100)) + '%'
 }
 
-function formatTime(t) {
-  if (!t) return '-'
-  return String(t).replace('T', ' ').substring(0, 19)
-}
+// V3.0.1 B3.1：时间列迁至 utils/datetime.js 单源（原 T 截断手拼已删）
 
 function statusLabel(s) {
   return { success: t('monitor.logs.success'), error: t('monitor.logs.failed'), timeout: t('monitor.logs.timeout') }[s] || s
@@ -626,6 +633,14 @@ onMounted(async () => {
   transition: border-color 0.2s ease;
 
   &:focus { border-color: rgba(var(--accent-rgb), 0.5); }
+}
+
+/* V3.0.1 B3.4：a-date-picker 尺寸对齐手选条（宽 150px，与 32px 高度对齐） */
+.filter-bar .ant-picker {
+  width: 150px;
+  height: 32px;
+  border-radius: var(--radius-semilg);
+  background: var(--bg-secondary);
 }
 
 .log-table {

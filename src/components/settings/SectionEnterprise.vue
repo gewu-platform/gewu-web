@@ -25,7 +25,7 @@
 
       <GTable :columns="tenantColumns" :rows="tenants" row-key="id" :loading="tenantsLoading" pageable>
         <template #cell-status="{ row }">
-          <GStatusTag :tone="row.disabled ? 'danger' : 'success'"
+          <GStatusTag :tone="row.disabled ? 'neutral' : 'success'"
                       :text="row.disabled ? $t('settings.enterprise.disabled') : $t('settings.enterprise.enabled')" />
         </template>
         <template #cell-actions="{ row }">
@@ -53,7 +53,7 @@
         </div>
       </template>
       <GTable :columns="modelColumns" :rows="byModel" row-key="m" :loading="statsLoading">
-        <template #cell-m="{ row }">{{ row.m || '未归属' }}</template>
+        <template #cell-m="{ row }">{{ row.m || $t('settings.enterprise.unassigned') }}</template>
         <template #cell-tokens="{ row }">{{ row.tokens ?? 0 }}</template>
       </GTable>
       <div style="height: 12px" />

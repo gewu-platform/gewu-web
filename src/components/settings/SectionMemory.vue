@@ -81,6 +81,8 @@ import { useI18n } from 'vue-i18n'
 import { message, Modal } from 'ant-design-vue'
 import GButton from '@/components/ui/GButton.vue'
 import { listMemoryEntries, createMemoryEntry, deleteMemoryEntry } from '@/api/memory'
+// V3.0.1 B3.1：时间列单源（formatMemoryTime 保留为模板兼容别名，实现委托 datetime 工具）
+import { formatTime as formatMemoryTime } from '@/utils/datetime'
 
 const { t } = useI18n()
 
@@ -139,13 +141,7 @@ function removeMemoryEntry(m) {
 }
 
 /** createTime 为 ISO 字符串或 epoch，均可展示；缺省显示破折号（不造假） */
-function formatMemoryTime(v) {
-  if (v == null || v === '') return '—'
-  const d = new Date(v)
-  if (isNaN(d.getTime())) return String(v)
-  const p = (n) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
-}
+// formatMemoryTime 已由 utils/datetime.formatTime 以别名导入（原手拼 getFullYear 已删）
 
 onMounted(loadMemoryEntries)
 </script>

@@ -1,7 +1,7 @@
 <template>
   <div class="tenant-overview">
     <div class="tenant-overview__head">
-      <h2 class="tenant-overview__title">{{ tenantName || ('租户 #' + tenantId) }}</h2>
+      <h2 class="tenant-overview__title">{{ tenantName || $t('admin.tenantN', { n: tenantId }) }}</h2>
       <p class="tenant-overview__desc">{{ $t('admin.tenantOverviewDesc') }}</p>
     </div>
 

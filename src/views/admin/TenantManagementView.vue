@@ -47,7 +47,7 @@
       pageable
     >
         <template #cell-status="{ row }">
-          <GStatusTag :tone="row.disabled ? 'danger' : 'success'"
+          <GStatusTag :tone="row.disabled ? 'neutral' : 'success'"
                       :text="row.disabled ? $t('settings.enterprise.disabled') : $t('settings.enterprise.enabled')" />
         </template>
         <template #cell-actions="{ row }">
@@ -210,8 +210,8 @@ async function onCreate(form) {
         title: t('admin.primaryAccountTitle'),
         content: h('div', { style: 'margin-top:8px;line-height:1.9' }, [
           h('div', t('admin.primaryAccountHint')),
-          h('div', [h('b', '用户名：'), acct.username]),
-          h('div', [h('b', '初始密码：'), acct.password])
+          h('div', [h('b', t('admin.primaryAccountUsername')), acct.username]),
+          h('div', [h('b', t('admin.primaryAccountPassword')), acct.password])
         ]),
         okText: t('common.confirm')
       })

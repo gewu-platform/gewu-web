@@ -45,7 +45,7 @@
         <GStatusTag v-for="r in row.roles" :key="r" tone="info" :text="r" style="margin-right: 4px" />
       </template>
       <template #cell-status="{ row }">
-        <GStatusTag :tone="row.status === 1 ? 'success' : 'danger'"
+        <GStatusTag :tone="row.status === 1 ? 'success' : 'neutral'"
                     :text="row.status === 1 ? $t('settings.members.enabled') : $t('settings.members.disabled')" />
       </template>
       <template #cell-actions="{ row }">

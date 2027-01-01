@@ -30,7 +30,14 @@ export default {
     "monitor": "监控",
     "agent": "Agent",
     "settings": "设置",
-    "console": "控制台"
+    "console": "控制台",
+    // V3.0.1 B3.4：路由标题词典化（原 router meta.title 硬编码中文迁此）
+    "models": "模型管理",
+    "agentOrch": "Agent 编排",
+    "roles": "角色权限",
+    "grants": "Agent 授权",
+    "audit": "审计日志",
+    "profile": "个人中心"
   },
 
   // UI 重构 T4：统一空态（EmptyState 组件）新增文案，一律放本命名空间
@@ -125,6 +132,36 @@ export default {
     "colTenant": "所属租户",
     "primaryAccountTitle": "租户主账号已创建",
     "primaryAccountHint": "请妥善保存初始口令（仅展示一次）：",
+    "primaryAccountUsername": "用户名：",
+    "primaryAccountPassword": "初始密码：",
+    // V3.0.1 B3.4：占位名词典化（AdminLayout/TenantOverview「租户 #n」）
+    "tenantN": "租户 #{n}",
+    // V3.0.1 B3.4：自主 Bot 表单词典（原 AdminBotView 硬编码中文迁此）
+    "botForm": {
+      "perSeconds": "每 {n}s",
+      "optSchedule": "schedule（定时）",
+      "optEvent": "event（事件）",
+      "optManual": "manual（手动）",
+      "cron": "cron 表达式",
+      "cronPh": "如 0 0 9 * * *（与间隔二选一）",
+      "interval": "间隔（秒）",
+      "eventType": "事件类型",
+      "optInboxMessage": "收到收件箱消息",
+      "optTurnCompleted": "Agent 回合完成"
+    },
+    // V3.0.1 B3.4：定时调度表单词典（原 AdminSchedulesView 硬编码中文迁此）
+    "schForm": {
+      "type": "类型",
+      "perSeconds": "每 {n}s",
+      "optAgentMessage": "Agent 消息",
+      "optWorkflowRun": "工作流运行",
+      "payload": "载荷",
+      "payloadPh": "agent_message: {\"agentId\":\"…\",\"message\":\"…\"}；workflow_run: 工作流 ID",
+      "cron": "cron 表达式",
+      "cronPh": "如 0 0 9 * * *（与间隔二选一）",
+      "interval": "间隔（秒）",
+      "enabled": "启用"
+    },
     "schedulesHint": "停用的任务不会触发；重新启用后按原周期继续执行",
     "schedulesEmpty": "暂无调度",
     "schName": "名称", "schCron": "周期", "schEnabled": "状态", "schNext": "下次触发", "schLast": "上次触发",
@@ -180,11 +217,32 @@ export default {
     "prev": "上一页",
     "refresh": "刷新",
     "more": "更多",
-    "next": "下一页"
+    "next": "下一页",
+    "perPage": "每页行数",
+    "selectAll": "全选",
+    // V3.0.1 B3.1：相对时间词典（utils/datetime.js 单源调用）
+    "time": {
+      "justNow": "刚刚",
+      "minutesAgo": "{n} 分钟前",
+      "hoursAgo": "{n} 小时前"
+    },
+    // V3.0.1 B3.4：路由守卫提示语（原 router/index.js 硬编码中文迁此）
+    "guard": {
+      "firstChangePwd": "首次登录请先修改默认密码",
+      "adminOnly": "管理控制台仅平台管理员可用",
+      "moduleNotEnabled": "该模块未向本租户开通",
+      "agentPerm": "Agent 管理与审批仅管理员可用，请联系管理员",
+      "settingsPerm": "系统设置仅管理员可用，请联系管理员",
+      "schedulesPerm": "调度管理仅管理员可用，请联系管理员",
+      "denied": "您没有访问该页面的权限"
+    },
+    "registerSuccess": "注册成功！欢迎使用 Gewu"
   },
   "header": {
     "logout": "退出登录",
     "login": "登录 / 注册",
+    "signIn": "登录",
+    "userMenu": "用户菜单",
     "profile": "个人资料",
     "language": "语言 / Language",
     "online": "服务正常",
@@ -467,6 +525,8 @@ export default {
       "desc": "最近的大模型调用记录",
       "allModels": "全部模型",
       "allStatus": "全部状态",
+      "startDate": "开始日期",
+      "endDate": "结束日期",
       "success": "成功",
       "failed": "失败",
       "timeout": "超时",
@@ -1084,7 +1144,8 @@ export default {
     "enterprise": {
       "title": "企业化管理",
       "desc": "租户生命周期、计费统计与工具配额管理",
-      "tabs": "",
+      // V3.0.1 B3.4：删除死键 tabs（en 侧从未存在，全仓无引用）并补 unassigned
+      "unassigned": "未归属",
       "tenantsTitle": "租户管理",
       "refresh": "刷新",
       "newNamePh": "新租户名称",

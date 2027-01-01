@@ -442,6 +442,8 @@ import GButton from '@/components/ui/GButton.vue'
 import GTableBatchBar from '@/components/ui/GTableBatchBar.vue'
 import { Modal, message } from 'ant-design-vue'
 import { useAuthStore } from '@/stores/auth'
+// V3.0.1 B3.1：时间双格式单源（24h 内相对，超出按 locale 绝对格式）
+import { formatTime } from '@/utils/datetime'
 import {
   uploadDocument, getDocuments, getDocument, deleteDocument, searchKnowledge,
   listLibraries, createLibrary, deleteLibrary, listEmbeddingProviders, getLibraryDetail
@@ -688,15 +690,7 @@ function statusText(status) {
   }
 }
 
-// 格式化时间
-function formatTime(time) {
-  if (!time) return '-'
-  const d = new Date(time)
-  return d.toLocaleString('zh-CN', {
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit'
-  })
-}
+// 格式化时间：V3.0.1 B3.1 迁至 utils/datetime.js 单源（原 toLocaleString('zh-CN') 硬编码已删）
 
 // ===== 文档详情 =====
 const docDetail = ref(null)

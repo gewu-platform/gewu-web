@@ -1,8 +1,8 @@
 <template>
   <div class="g-table-pager">
-    <span class="g-table-pager__total">总计: {{ total }}</span>
+    <span class="g-table-pager__total">{{ $t('common.total') }}: {{ total }}</span>
     <div class="g-table-pager__nav">
-      <span class="g-table-pager__label">每页行数</span>
+      <span class="g-table-pager__label">{{ $t('common.perPage') }}</span>
       <a-select
         :value="pageSize"
         class="g-table-pager__size"

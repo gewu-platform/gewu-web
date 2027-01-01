@@ -31,7 +31,7 @@
           <GStatusTag tone="info" :text="row.triggerType" />
         </template>
         <template #cell-rule="{ row }">
-          {{ row.triggerType === 'schedule' ? (row.cron || ('每 ' + row.intervalSeconds + 's'))
+          {{ row.triggerType === 'schedule' ? (row.cron || t('admin.botForm.perSeconds', { n: row.intervalSeconds }))
              : (row.triggerType === 'event' ? row.eventType : '-') }}
         </template>
         <template #cell-enabled="{ row }">
@@ -88,6 +88,8 @@ import {
   listAgentDefinitions, listBotTriggers, createBotTrigger, deleteBotTrigger, toggleBotTrigger,
   invokeBot, listBotInbox
 } from '@/api/admin'
+// V3.0.1 B3.1：时间列单源（fmt 保留为模板兼容别名，实现委托 datetime 工具）
+import { formatTime as fmt } from '@/utils/datetime'
 
 const { t } = useI18n()
 
@@ -104,15 +106,15 @@ const triggerForm = ref({ triggerType: 'schedule', cron: '', intervalSeconds: 60
 const triggerFields = computed(() => {
   const f = [
     { key: 'triggerType', label: t('admin.botTriggerType'), type: 'select', required: true,
-      options: [{ label: 'schedule（定时）', value: 'schedule' }, { label: 'event（事件）', value: 'event' }, { label: 'manual（手动）', value: 'manual' }] }
+      options: [{ label: t('admin.botForm.optSchedule'), value: 'schedule' }, { label: t('admin.botForm.optEvent'), value: 'event' }, { label: t('admin.botForm.optManual'), value: 'manual' }] }
   ]
   if (triggerForm.value.triggerType === 'schedule') {
-    f.push({ key: 'cron', label: 'cron 表达式', placeholder: '如 0 0 9 * * *（与间隔二选一）' })
-    f.push({ key: 'intervalSeconds', label: '间隔（秒）', type: 'number', min: 10 })
+    f.push({ key: 'cron', label: t('admin.botForm.cron'), placeholder: t('admin.botForm.cronPh') })
+    f.push({ key: 'intervalSeconds', label: t('admin.botForm.interval'), type: 'number', min: 10 })
   }
   if (triggerForm.value.triggerType === 'event') {
-    f.push({ key: 'eventType', label: '事件类型', type: 'select', required: true,
-      options: [{ label: '收到收件箱消息', value: 'inbox.message' }, { label: 'Agent 回合完成', value: 'agent.turn_completed' }] })
+    f.push({ key: 'eventType', label: t('admin.botForm.eventType'), type: 'select', required: true,
+      options: [{ label: t('admin.botForm.optInboxMessage'), value: 'inbox.message' }, { label: t('admin.botForm.optTurnCompleted'), value: 'agent.turn_completed' }] })
   }
   f.push({ key: 'promptTemplate', label: t('admin.botTriggerPrompt'), type: 'textarea', rows: 2 })
   return f
@@ -139,7 +141,7 @@ const inboxColumns = computed(() => [
   { key: 'createTime', title: t('settings.grant.colTime'), width: '150px' }
 ])
 
-function fmt(v) { return v ? String(v).replace('T', ' ').slice(0, 19) : '-' }
+// fmt 已由 utils/datetime.formatTime 以别名导入（原 T 截断手拼已删）
 
 async function loadAll() {
   loading.value = true

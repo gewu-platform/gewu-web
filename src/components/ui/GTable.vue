@@ -24,10 +24,10 @@
     </div>
     <div v-else-if="error" class="g-table__state g-table__state--error" role="alert">
       {{ error }}
-      <GButton variant="ghost" size="sm" @click="$emit('retry')">重试</GButton>
+      <GButton variant="ghost" size="sm" @click="$emit('retry')">{{ $t('common.retry') }}</GButton>
     </div>
     <div v-else-if="!rows.length" class="g-table__state">
-      <GEmpty :title="emptyText || '暂无数据'" />
+      <GEmpty :title="emptyText || $t('empty.title')" />
     </div>
     <template v-else>
       <div class="g-table__scroll">
@@ -35,7 +35,7 @@
           <thead>
             <tr>
               <th v-if="selectable" class="g-table__check">
-                <a-checkbox :checked="allChecked" @change="onToggleAll" aria-label="全选" />
+                <a-checkbox :checked="allChecked" @change="onToggleAll" :aria-label="$t('common.selectAll')" />
               </th>
               <th v-for="col in columns" :key="col.key"
                   :style="{ width: col.width || undefined, textAlign: col.align || undefined }">

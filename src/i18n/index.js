@@ -7,8 +7,12 @@
  * - AntD ConfigProvider 的 locale 在 App.vue 中根据当前语言切换
  */
 import { createI18n } from 'vue-i18n'
+import { watchEffect } from 'vue'
 import zhCN from './locales/zh-CN'
 import enUS from './locales/en-US'
+
+// V3.0.1 B3.4：dayjs 非本仓依赖（红线：不动锁文件），原计划的 dayjs.locale 同步
+// 由 src/utils/datetime.js 的 Intl.DateTimeFormat(currentLocale) 等价实现。
 
 export const SUPPORTED_LOCALES = ['zh-CN', 'en-US']
 export const LOCALE_STORAGE_KEY = 'gewu.locale'
@@ -47,4 +51,16 @@ export function currentLocale() {
   return i18n.global.locale.value
 }
 
+// V3.0.1 B3.4：locale 单源同步——watchEffect 跟随 locale 更新 <html lang>，
+// 使 EN 切换后 document lang、字体渲染与辅助技术同步；setLocale 里的显式
+// setAttribute 保留为切换瞬间即时生效（本 effect 覆盖首屏直链未走 setLocale 的路径）。
+watchEffect(() => {
+  const locale = i18n.global.locale.value
+  if (typeof document !== 'undefined') {
+    document.documentElement.setAttribute('lang', locale)
+  }
+})
+
 export default i18n
+// V3.0.1 B3.1：utils/datetime.js、utils/format.js 从此具名导入（单例，非 default）
+export { i18n }

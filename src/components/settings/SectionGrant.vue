@@ -66,6 +66,8 @@ import GFilterBar from '@/components/ui/GFilterBar.vue'
 import GFormSection from '@/components/ui/GFormSection.vue'
 import GStatusTag from '@/components/ui/GStatusTag.vue'
 import { listPendingGrants, listGrantsByAgent, approveGrant, rejectGrant, revokeGrant } from '@/api/enterprise'
+// V3.0.1 B3.1：时间列单源（fmt 保留为模板兼容别名，实现委托 datetime 工具）
+import { formatTime as fmt } from '@/utils/datetime'
 
 const { t } = useI18n()
 
@@ -93,7 +95,7 @@ const grantColumns = computed(() => [
   { key: 'actions', title: '', width: '90px' }
 ])
 
-function fmt(v) { return v ? String(v).replace('T', ' ').slice(0, 19) : '-' }
+// fmt 已由 utils/datetime.formatTime 以别名导入（原 T 截断手拼已删）
 
 async function loadPending() {
   pendingLoading.value = true

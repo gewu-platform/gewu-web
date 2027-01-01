@@ -191,7 +191,8 @@ watch(() => route.path, path => {
 const userName = computed(() => (authStore.user || {}).username || '-')
 const tenantName = computed(() => {
   const id = (authStore.user || {}).tenantId
-  return id ? `租户 #${id}` : ''
+  // V3.0.1 B3.4：「租户 #n」词典化
+  return id ? t('admin.tenantN', { n: id }) : ''
 })
 const roleLabel = computed(() => {
   const u = authStore.user || {}

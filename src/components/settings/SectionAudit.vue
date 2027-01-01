@@ -54,6 +54,8 @@ import GFilterBar from '@/components/ui/GFilterBar.vue'
 import GFormSection from '@/components/ui/GFormSection.vue'
 import GStatusTag from '@/components/ui/GStatusTag.vue'
 import { listAuditLogs } from '@/api/settings'
+// V3.0.1 B3.1：时间列单源（formatAuditTime 保留为模板兼容别名，实现委托 datetime 工具）
+import { formatTime as formatAuditTime } from '@/utils/datetime'
 
 const { t } = useI18n()
 
@@ -109,10 +111,7 @@ async function loadAuditLogs() {
   }
 }
 
-function formatAuditTime(s) {
-  if (!s) return '—'
-  return String(s).replace('T', ' ').slice(0, 19)
-}
+// formatAuditTime 已由 utils/datetime.formatTime 以别名导入（原 T 截断手拼已删）
 
 onMounted(loadAuditLogs)
 </script>

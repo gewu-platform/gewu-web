@@ -30,7 +30,14 @@ export default {
     "monitor": "Monitor",
     "agent": "Agent",
     "settings": "Settings",
-    "console": "Console"
+    "console": "Console",
+    // V3.0.1 B3.4: route-title dictionary (moved from router meta.title hardcode)
+    "models": "Model Management",
+    "agentOrch": "Agent Orchestration",
+    "roles": "Roles & Permissions",
+    "grants": "Agent Grants",
+    "audit": "Audit Logs",
+    "profile": "Profile"
   },
 
   // UI refactor T4: unified empty states (EmptyState component) — new copy lives in this namespace
@@ -125,6 +132,36 @@ export default {
     "colTenant": "Tenant",
     "primaryAccountTitle": "Tenant primary account created",
     "primaryAccountHint": "Save the initial password (shown once only):",
+    "primaryAccountUsername": "Username: ",
+    "primaryAccountPassword": "Initial password: ",
+    // V3.0.1 B3.4: placeholder-name dictionary (AdminLayout/TenantOverview "Tenant #n")
+    "tenantN": "Tenant #{n}",
+    // V3.0.1 B3.4: bot-form dictionary (moved from AdminBotView hardcode)
+    "botForm": {
+      "perSeconds": "every {n}s",
+      "optSchedule": "schedule",
+      "optEvent": "event",
+      "optManual": "manual",
+      "cron": "Cron expression",
+      "cronPh": "e.g. 0 0 9 * * * (either this or interval)",
+      "interval": "Interval (seconds)",
+      "eventType": "Event type",
+      "optInboxMessage": "Inbox message received",
+      "optTurnCompleted": "Agent turn completed"
+    },
+    // V3.0.1 B3.4: schedule-form dictionary (moved from AdminSchedulesView hardcode)
+    "schForm": {
+      "type": "Type",
+      "perSeconds": "every {n}s",
+      "optAgentMessage": "Agent message",
+      "optWorkflowRun": "Workflow run",
+      "payload": "Payload",
+      "payloadPh": "agent_message: {\"agentId\":\"…\",\"message\":\"…\"}; workflow_run: workflow ID",
+      "cron": "Cron expression",
+      "cronPh": "e.g. 0 0 9 * * * (either this or interval)",
+      "interval": "Interval (seconds)",
+      "enabled": "Enabled"
+    },
     "schedulesHint": "Disabled jobs will not fire; re-enable to resume the original cycle",
     "schedulesEmpty": "No schedules",
     "schName": "Name", "schCron": "Interval", "schEnabled": "Status", "schNext": "Next run", "schLast": "Last run",
@@ -180,11 +217,32 @@ export default {
     "prev": "Prev",
     "refresh": "Refresh",
     "more": "More",
-    "next": "Next"
+    "next": "Next",
+    "perPage": "Rows per page",
+    "selectAll": "Select all",
+    // V3.0.1 B3.1: relative-time dictionary (single source: utils/datetime.js)
+    "time": {
+      "justNow": "just now",
+      "minutesAgo": "{n} min ago",
+      "hoursAgo": "{n} hr ago"
+    },
+    // V3.0.1 B3.4: route-guard messages (moved from router/index.js hardcode)
+    "guard": {
+      "firstChangePwd": "Please change the default password first",
+      "adminOnly": "Admin console is available to platform administrators only",
+      "moduleNotEnabled": "This module is not enabled for your tenant",
+      "agentPerm": "Agent management & approvals are admin-only. Contact your administrator",
+      "settingsPerm": "System settings are admin-only. Contact your administrator",
+      "schedulesPerm": "Schedule management is admin-only. Contact your administrator",
+      "denied": "You do not have permission to access this page"
+    },
+    "registerSuccess": "Registration successful! Welcome to Gewu"
   },
   "header": {
     "logout": "Sign out",
     "login": "Sign in / Sign up",
+    "signIn": "Sign in",
+    "userMenu": "User menu",
     "profile": "Profile",
     "language": "Language / 语言",
     "online": "Service online",
@@ -467,6 +525,8 @@ export default {
       "desc": "Recent LLM call records",
       "allModels": "All models",
       "allStatus": "All statuses",
+      "startDate": "Start date",
+      "endDate": "End date",
       "success": "Success",
       "failed": "Failed",
       "timeout": "Timeout",
@@ -1084,6 +1144,7 @@ export default {
     "enterprise": {
       "title": "Enterprise Admin",
       "desc": "Tenant lifecycle, billing stats, and tool quotas",
+      "unassigned": "Unassigned",
       "tenantsTitle": "Tenant Management",
       "refresh": "Refresh",
       "newNamePh": "New tenant name",

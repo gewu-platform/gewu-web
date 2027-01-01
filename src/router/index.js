@@ -5,13 +5,14 @@ import ProfileView from '@/views/ProfileView.vue'
 import { useAuthStore } from '@/stores/auth'
 import { requiredPermissions } from '@/design/modules'
 import { defineAsyncComponent } from 'vue'
+import i18n from '@/i18n'
 
 const routes = [
   {
     path: '/',
     name: 'home',
     component: ChatView,
-    meta: { title: 'AI 对话' }
+    meta: { titleKey: 'nav.chat' }
   },
   {
     path: '/chat',
@@ -21,128 +22,128 @@ const routes = [
     path: '/models',
     name: 'models',
     component: ModelView,
-    meta: { title: '模型管理' }
+    meta: { titleKey: 'nav.models' }
   },
   {
     path: '/knowledge',
     name: 'knowledge',
     component: () => import('@/views/KnowledgeView.vue'),
-    meta: { title: '知识库' }
+    meta: { titleKey: 'nav.knowledge' }
   },
   {
     path: '/prompt',
     name: 'prompt',
     component: () => import('@/views/PromptView.vue'),
-    meta: { title: 'Prompt 模板' }
+    meta: { titleKey: 'nav.prompt' }
   },
   {
     path: '/monitor',
     name: 'monitor',
     component: () => import('@/views/MonitorView.vue'),
-    meta: { title: '监控' }
+    meta: { titleKey: 'nav.monitor' }
   },
   // V3.0.0 UI 重构 Phase 1：管理控制台双栏骨架（/admin 二级 sidebar，由 design/modules.js 注册表驱动）
   {
     path: '/admin',
     component: () => import('@/views/admin/AdminLayout.vue'),
-    meta: { title: '管理控制台', requiresAuth: true, requiresAdmin: true },
+    meta: { titleKey: 'admin.console', requiresAuth: true, requiresAdmin: true },
     children: [
       {
         path: '',
         name: 'admin-overview',
         component: () => import('@/views/admin/AdminOverview.vue'),
-        meta: { title: '控制台概览', requiresAuth: true }
+        meta: { titleKey: 'admin.overview', requiresAuth: true }
       },
       {
         path: 'agent',
         name: 'admin-agent',
         component: () => import('@/views/AgentView.vue'),
-        meta: { title: 'Agent 编排', permission: 'agent:definitions:manage', module: 'agent' }
+        meta: { titleKey: 'nav.agentOrch', permission: 'agent:definitions:manage', module: 'agent' }
       },
       {
         path: 'agent/tools',
         name: 'admin-agent-tools',
         component: () => import('@/views/admin/AgentToolsView.vue'),
-        meta: { title: '工具清单', permission: 'agent:definitions:manage', module: 'agent' }
+        meta: { titleKey: 'admin.agentTools', permission: 'agent:definitions:manage', module: 'agent' }
       },
       {
         path: 'agent/approvals',
         name: 'admin-agent-approvals',
         component: () => import('@/views/admin/AgentApprovalsView.vue'),
-        meta: { title: '待审批', permission: ['agent:approval:manage', 'agent:definitions:manage'], module: 'agent' }
+        meta: { titleKey: 'admin.agentApprovals', permission: ['agent:approval:manage', 'agent:definitions:manage'], module: 'agent' }
       },
       {
         path: 'models',
         name: 'admin-models',
         component: () => import('@/views/admin/AdminSectionPage.vue'),
         props: { section: defineAsyncComponent(() => import('@/components/settings/SectionModel.vue')), showUserModels: false },
-        meta: { title: '模型配置', permission: ['settings:manage', 'tenant:model:manage'], module: 'models' }
+        meta: { titleKey: 'admin.models', permission: ['settings:manage', 'tenant:model:manage'], module: 'models' }
       },
       {
         path: 'schedules',
         name: 'admin-schedules',
         component: () => import('@/views/admin/AdminSchedulesView.vue'),
-        meta: { title: '定时调度', permission: ['settings:manage', 'schedules:manage'], module: 'schedules' }
+        meta: { titleKey: 'admin.schedules', permission: ['settings:manage', 'schedules:manage'], module: 'schedules' }
       },
       {
         path: 'bot',
         name: 'admin-bot',
         component: () => import('@/views/admin/AdminBotView.vue'),
-        meta: { title: '自主 Bot', permission: ['agent:definitions:manage', 'settings:manage'], module: 'bot' }
+        meta: { titleKey: 'admin.bot', permission: ['agent:definitions:manage', 'settings:manage'], module: 'bot' }
       },
       {
         path: 'enterprise',
         name: 'admin-enterprise',
         component: () => import('@/views/admin/TenantManagementView.vue'),
-        meta: { title: '租户管理', permission: ['settings:manage', 'tenant:billing:manage'], module: 'enterprise' }
+        meta: { titleKey: 'admin.tenantMgmt', permission: ['settings:manage', 'tenant:billing:manage'], module: 'enterprise' }
       },
       {
         path: 'enterprise/stats',
         name: 'admin-enterprise-stats',
         component: () => import('@/views/admin/AdminSectionPage.vue'),
         props: { section: defineAsyncComponent(() => import('@/components/settings/SectionEnterprise.vue')), only: 'stats' },
-        meta: { title: '计费统计', permission: ['settings:manage', 'tenant:billing:manage'], module: 'enterprise' }
+        meta: { titleKey: 'admin.entBilling', permission: ['settings:manage', 'tenant:billing:manage'], module: 'enterprise' }
       },
       {
         path: 'enterprise/quotas',
         name: 'admin-enterprise-quotas',
         component: () => import('@/views/admin/AdminSectionPage.vue'),
         props: { section: defineAsyncComponent(() => import('@/components/settings/SectionEnterprise.vue')), only: 'quota' },
-        meta: { title: '工具配额', permission: ['settings:manage', 'tenant:billing:manage', 'tenant:module:manage'], module: 'enterprise' }
+        meta: { titleKey: 'admin.entQuota', permission: ['settings:manage', 'tenant:billing:manage', 'tenant:module:manage'], module: 'enterprise' }
       },
       {
         path: 'enterprise/modules',
         name: 'admin-enterprise-modules',
         component: () => import('@/views/admin/AdminSectionPage.vue'),
         props: { section: defineAsyncComponent(() => import('@/components/settings/SectionEnterprise.vue')), only: 'module' },
-        meta: { title: '菜单模块', permission: ['settings:manage', 'tenant:module:manage', 'tenant:billing:manage'], module: 'enterprise' }
+        meta: { titleKey: 'admin.entModules', permission: ['settings:manage', 'tenant:module:manage', 'tenant:billing:manage'], module: 'enterprise' }
       },
       {
         path: 'users',
         name: 'admin-users',
         component: () => import('@/views/admin/UserAccountsView.vue'),
-        meta: { title: '用户账号', permission: ['settings:manage', 'tenant:members:manage'], module: 'enterprise' }
+        meta: { titleKey: 'admin.userAccounts', permission: ['settings:manage', 'tenant:members:manage'], module: 'enterprise' }
       },
       {
         path: 'roles',
         name: 'admin-roles',
         component: () => import('@/views/admin/AdminSectionPage.vue'),
         props: { section: defineAsyncComponent(() => import('@/components/settings/SectionRoles.vue')) },
-        meta: { title: '角色权限', permission: ['settings:manage', 'tenant:role:manage'], module: 'enterprise' }
+        meta: { titleKey: 'nav.roles', permission: ['settings:manage', 'tenant:role:manage'], module: 'enterprise' }
       },
       {
         path: 'grants',
         name: 'admin-grants',
         component: () => import('@/views/admin/AdminSectionPage.vue'),
         props: { section: defineAsyncComponent(() => import('@/components/settings/SectionGrant.vue')) },
-        meta: { title: 'Agent 授权', permission: ['settings:manage', 'agent:grants:manage'], module: 'agent' }
+        meta: { titleKey: 'nav.grants', permission: ['settings:manage', 'agent:grants:manage'], module: 'agent' }
       },
       {
         path: 'audit',
         name: 'admin-audit',
         component: () => import('@/views/admin/AdminSectionPage.vue'),
         props: { section: defineAsyncComponent(() => import('@/components/settings/SectionAudit.vue')) },
-        meta: { title: '审计日志', permission: ['settings:manage', 'tenant:audit:view'], module: 'enterprise' }
+        meta: { titleKey: 'nav.audit', permission: ['settings:manage', 'tenant:audit:view'], module: 'enterprise' }
       }
     ]
   },
@@ -155,18 +156,18 @@ const routes = [
     path: '/profile',
     name: 'profile',
     component: ProfileView,
-    meta: { title: '个人中心' }
+    meta: { titleKey: 'nav.profile' }
   },
   {
     path: '/settings',
     name: 'settings',
     component: () => import('@/views/SettingsView.vue'),
-    meta: { title: '设置' }
+    meta: { titleKey: 'nav.settings' }
   },
   {
     path: '/tenant-console/:id',
     component: () => import('@/views/admin/TenantConsoleLayout.vue'),
-    meta: { title: '租户控制台', requiresAuth: true },
+    meta: { titleKey: 'admin.tenantConsole', requiresAuth: true },
     children: [
       {
         path: '',
@@ -254,8 +255,13 @@ const router = createRouter({
   routes
 })
 
+// V3.0.1 B3.4：路由标题词典化——meta.titleKey → i18n（EN 切换后标签页标题跟随）。
+// 动态取 t() 使语言切换后下一次导航即生效，无需刷新。
+const routeTitle = (meta) => (meta && meta.titleKey ? i18n.global.t(meta.titleKey) : (meta && meta.title) || '')
+
 router.beforeEach((to, from, next) => {
-  document.title = to.meta.title ? `${to.meta.title} · Gewu` : 'Gewu'
+  const title = routeTitle(to.meta)
+  document.title = title ? `${title} · Gewu` : 'Gewu'
   // V3.0.0 冒烟 AUTH-05 实证修复：requiresAuth/requiresAdmin 判定独立于 permission 检查——
   // 原实现被 if (perms.length > 0) 包裹，/admin 父路由（仅 requiresAuth+requiresAdmin）
   // perms 为空 → 判定死代码，匿名/成员直航渲染空壳。另用 to.matched 使父路由 meta 对子路由生效。
@@ -277,14 +283,14 @@ router.beforeEach((to, from, next) => {
     if (mustChange && to.path !== '/settings' && to.path !== '/profile') {
       next('/settings')
       setTimeout(() => {
-        import('ant-design-vue').then(({ message }) => message.warning({ content: '首次登录请先修改默认密码', duration: 8 }))
+        import('ant-design-vue').then(({ message }) => message.warning({ content: i18n.global.t('common.guard.firstChangePwd'), duration: 8 }))
       }, 50)
       return
     }
     if (requiresAdmin && !authStore.isAdmin) {
       next('/')
       setTimeout(() => {
-        import('ant-design-vue').then(({ message }) => message.warning('管理控制台仅平台管理员可用'))
+        import('ant-design-vue').then(({ message }) => message.warning(i18n.global.t('common.guard.adminOnly')))
       }, 50)
       return
     }
@@ -302,7 +308,7 @@ router.beforeEach((to, from, next) => {
     if (authStore.hasModule && !authStore.hasModule(to.meta.module)) {
       next('/')
       setTimeout(() => {
-        import('ant-design-vue').then(({ message }) => message.warning('该模块未向本租户开通'))
+        import('ant-design-vue').then(({ message }) => message.warning(i18n.global.t('common.guard.moduleNotEnabled')))
       }, 50)
       return
     }
@@ -310,14 +316,14 @@ router.beforeEach((to, from, next) => {
   next()
 })
 
-// 权限拒绝提示（TC2）：按权限点映射提示文案，未知 key 走通用文案
+// 权限拒绝提示（TC2）：按权限点映射 i18n key，未知 key 走通用文案（V3.0.1 B3.4 词典化）
 function t2(permissionKey) {
   const map = {
-    'agent:definitions:manage': 'Agent 管理与审批仅管理员可用，请联系管理员',
-    'settings:manage': '系统设置仅管理员可用，请联系管理员',
-    'schedules:manage': '调度管理仅管理员可用，请联系管理员'
+    'agent:definitions:manage': 'common.guard.agentPerm',
+    'settings:manage': 'common.guard.settingsPerm',
+    'schedules:manage': 'common.guard.schedulesPerm'
   }
-  return map[permissionKey] || '您没有访问该页面的权限'
+  return i18n.global.t(map[permissionKey] || 'common.guard.denied')
 }
 
 export default router

@@ -131,3 +131,16 @@ GTable 数据加载态统一渲染 3 行骨架屏（列结构对齐表头，含�
 
 【正例】`SectionRoles.vue` `loadAll()`：`loading.value = true` → `try/finally` 置回；GTable 渲染 3 行 `a-skeleton-input`。
 【反例】视图自写 `<a-spin><GTable .../></a-spin>` 双层加载态；或 loading 期间表格体空白无任何占位。
+
+## 10. 状态色语义规范：GStatusTag tone（V3.0.1 B3.3）
+
+状态标签语义色全站单源 `src/components/ui/GStatusTag.vue`（5 tone：success/warning/danger/info/neutral），同一状态词跨页必须同色——本节由 B3.3 审计发现「停用」一词跨页红/灰两色归一而来。
+
+- **enabled/启用/运行中 → `success`**：正向可用状态。
+- **disabled/停用/未启用 → `neutral`（灰）**：停用是「可逆的非活跃」，不是错误。红色（danger）只保留给失败、破坏性结果与危险操作，禁止用于「停用」语义（存量 4 处 danger 已归一：`TenantManagementView` 租户行、`UserAccountsView`/`SectionMembers` 成员行、`SectionEnterprise` 租户段）。
+- **pending/待处理 → `warning`**；**失败/错误/驳回 → `danger`**；**中性标记（来源、代码、动作类型）→ `info`**。
+- **判定口诀**：问「这是失败还是非活跃？」——非活跃一律 neutral；只有用户需要被告警/采取行动的状态才用 danger/warning。
+- **文本键统一**：启用/停用文案一律走词典（`settings.members.enabled|disabled`、`settings.enterprise.enabled|disabled`、`common.enabled|disabled`），禁止视图内再散落中文字面量（SCAN-04 子集）。
+
+【正例】`AdminBotView.vue`/`AdminSchedulesView.vue` 触发器行：`:tone="row.enabled === 1 ? 'success' : 'neutral'"`（归一前已是灰，作为基准实现）。
+【反例】租户/成员列表把「停用」渲染成 danger 红标——用户误以为出错态；或同一页面「停用」一行灰一行红。

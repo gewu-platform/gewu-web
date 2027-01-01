@@ -25,7 +25,7 @@
                     :text="row.enabled === 1 ? $t('settings.members.enabled') : $t('settings.members.disabled')" />
       </template>
       <template #cell-cron="{ row }">
-        {{ row.cron || ('每 ' + row.intervalSeconds + 's') }}
+        {{ row.cron || $t('admin.schForm.perSeconds', { n: row.intervalSeconds }) }}
       </template>
       <template #cell-nextRunAt="{ row }">{{ fmt(row.nextRunAt) }}</template>
       <template #cell-lastRunAt="{ row }">{{ fmt(row.lastRunAt) }}</template>
@@ -61,6 +61,8 @@ import GStatusTag from '@/components/ui/GStatusTag.vue'
 import GButton from '@/components/ui/GButton.vue'
 import GFormModal from '@/components/ui/GFormModal.vue'
 import { listSchedules, createSchedule, updateSchedule } from '@/api/admin'
+// V3.0.1 B3.1：时间列单源（fmt 保留为模板兼容别名，实现委托 datetime 工具）
+import { formatTime as fmt } from '@/utils/datetime'
 
 const { t } = useI18n()
 const rows = ref([])
@@ -83,18 +85,16 @@ const columns = computed(() => [
 
 const createFields = computed(() => [
   { key: 'name', label: t('admin.schName'), required: true, placeholder: t('admin.schName') },
-  { key: 'payloadType', label: '类型', type: 'select', required: true,
-    options: [{ label: 'Agent 消息', value: 'agent_message' }, { label: '工作流运行', value: 'workflow_run' }] },
-  { key: 'payloadRef', label: '载荷', type: 'textarea', required: true,
-    placeholder: 'agent_message: {"agentId":"…","message":"…"}；workflow_run: 工作流 ID' },
-  { key: 'cron', label: 'cron 表达式', placeholder: '如 0 0 9 * * *（与间隔二选一）' },
-  { key: 'intervalSeconds', label: '间隔（秒）', type: 'number', min: 10 },
-  { key: 'enabled', label: '启用', type: 'switch' }
+  { key: 'payloadType', label: t('admin.schForm.type'), type: 'select', required: true,
+    options: [{ label: t('admin.schForm.optAgentMessage'), value: 'agent_message' }, { label: t('admin.schForm.optWorkflowRun'), value: 'workflow_run' }] },
+  { key: 'payloadRef', label: t('admin.schForm.payload'), type: 'textarea', required: true,
+    placeholder: t('admin.schForm.payloadPh') },
+  { key: 'cron', label: t('admin.schForm.cron'), placeholder: t('admin.schForm.cronPh') },
+  { key: 'intervalSeconds', label: t('admin.schForm.interval'), type: 'number', min: 10 },
+  { key: 'enabled', label: t('admin.schForm.enabled'), type: 'switch' }
 ])
 
-function fmt(v) {
-  return v ? String(v).replace('T', ' ').slice(0, 19) : '-'
-}
+// fmt 已由 utils/datetime.formatTime 以别名导入（原 T 截断手拼已删）
 
 async function load() {
   loading.value = true
