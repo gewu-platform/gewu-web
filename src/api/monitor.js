@@ -12,7 +12,7 @@ export function getMonitorStats() {
  * @param {Object} data - { page, size, modelName?, status?, startDate?, endDate? }
  */
 export function getCallLogs(data) {
-  return api.post('/monitor/logs', data)
+  return api.get('/monitor/logs', { params: data })
 }
 
 /**
