@@ -399,6 +399,9 @@ export default {
     }
   },
   "monitor": {
+    "usage": {
+      "empty": "暂无用量数据"
+    },
     "hours": {
       "title": "24 小时调用分布",
       "desc": "今日按小时统计",

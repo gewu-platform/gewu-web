@@ -399,6 +399,9 @@ export default {
     }
   },
   "monitor": {
+    "usage": {
+      "empty": "No usage data"
+    },
     "hours": {
       "title": "24h call distribution",
       "desc": "Hourly stats for today",
