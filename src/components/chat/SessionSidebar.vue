@@ -258,6 +258,11 @@ function handleDeleteSession(id) {
   flex-direction: column;
 }
 
+/* ≤1100px 窄屏：侧栏默认隐藏（ChatView 顶栏切换按钮控制显示） */
+@media (max-width: 1100px) {
+  .sidebar-panel { display: none; }
+}
+
 .panel-header {
   display: flex;
   align-items: center;

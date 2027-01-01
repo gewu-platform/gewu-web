@@ -341,7 +341,7 @@ const canEnterTenantView = computed(() => {
   overflow-y: auto;
   padding: var(--space-3) var(--space-4) var(--space-5, 20px);
 }
-.admin-shell__main > * { max-width: 1200px; }
+.admin-shell__main > * { max-width: 1200px; margin-left: auto; margin-right: auto; }
 /* 子页面自带滚动容器的统一收编：滚动权交给 admin-shell__main，避免双滚动条 */
 .admin-shell__main :deep(.agent-view) { height: auto; overflow-y: visible; }
 .admin-shell__main :deep(.settings-section) { margin-bottom: 24px; }

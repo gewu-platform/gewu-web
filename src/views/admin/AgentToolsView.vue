@@ -65,8 +65,9 @@ onMounted(loadTools)
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: var(--space-4);
+  overflow-x: auto;
 }
-.tools-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm, 13px); }
+.tools-table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: var(--text-sm, 13px); }
 .tools-table th {
   text-align: left; font-weight: 500; color: var(--text-500);
   padding: 8px 12px; border-bottom: 1px solid var(--border-color);

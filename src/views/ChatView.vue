@@ -1,6 +1,17 @@
 <template>
   <div class="chat-view">
-    <SessionSidebar />
+    <!-- ≤1100px 窄屏：侧栏隐藏，此按钮切换显示（对齐 EvidencePanel matchMedia 方案） -->
+    <button
+      v-if="sidebarHidden"
+      class="sidebar-toggle"
+      :title="$t('chat.sessions.title')"
+      :aria-expanded="sidebarVisible"
+      @click="sidebarVisible = !sidebarVisible"
+    >
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+    </button>
+
+    <SessionSidebar v-show="!sidebarHidden || sidebarVisible" />
 
     <!-- 主聊天区 -->
     <main class="chat-main">
@@ -1162,6 +1173,16 @@ function toggleCtxPanel() {
   ctxPanelOpen.value = !ctxPanelOpen.value
   if (ctxPanelOpen.value) refreshContextUsage()
 }
+
+// ==================== ≤1100px 窄屏：会话侧栏可切换显示 ====================
+// 对齐 EvidencePanel 的 matchMedia 方案：窄屏侧栏默认隐藏，顶栏出现切换按钮可再展开
+const sidebarHidden = ref(false)
+const sidebarVisible = ref(false)
+const sidebarMql = window.matchMedia('(max-width: 1100px)')
+function onSidebarMqlChange(e) {
+  sidebarHidden.value = e.matches
+  if (!e.matches) sidebarVisible.value = false
+}
 const lastCostText = computed(() => {
   const c = Number(ctxUsage.lastCost || 0)
   return c === 0 ? '0.00' : c.toFixed(4)
@@ -1174,9 +1195,14 @@ function onDocMouseDown(e) {
     ctxPanelOpen.value = false
   }
 }
-onMounted(() => document.addEventListener('mousedown', onDocMouseDown))
+onMounted(() => {
+  document.addEventListener('mousedown', onDocMouseDown)
+  sidebarHidden.value = sidebarMql.matches
+  sidebarMql.addEventListener('change', onSidebarMqlChange)
+})
 onBeforeUnmount(() => {
   document.removeEventListener('mousedown', onDocMouseDown)
+  sidebarMql.removeEventListener('change', onSidebarMqlChange)
   // V2.16.0 T4：组件卸载取消标题升级延迟刷新（切走后 loadSessions 由其他路径兜底）
   chatStore.cancelSessionListRefresh()
 })
@@ -1243,6 +1269,40 @@ async function initialize() {
   display: flex;
   width: 100%;
   height: 100%;
+  position: relative;
+}
+
+/* ≤1100px 窄屏：会话侧栏隐藏，顶栏出现切换按钮（对齐 EvidencePanel 1100px 断点） */
+.sidebar-toggle {
+  display: none;
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 30;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  cursor: pointer;
+  &:hover { background: var(--surface-hover); color: var(--accent-text); }
+}
+
+@media (max-width: 1100px) {
+  .sidebar-toggle { display: flex; }
+  /* 侧栏浮层展开时盖在聊天区上，不挤压正文宽度 */
+  .chat-view > :deep(.sidebar-panel) {
+    display: flex;
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 20;
+    box-shadow: var(--shadow-6);
+  }
 }
 
 
