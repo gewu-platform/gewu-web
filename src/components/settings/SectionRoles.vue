@@ -56,6 +56,7 @@ import { ref, computed, onMounted, h } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { message, Modal, Checkbox } from 'ant-design-vue'
 import GButton from '@/components/ui/GButton.vue'
+import GFormModal from '@/components/ui/GFormModal.vue';
 import GTable from '@/components/ui/GTable.vue'
 import GFilterBar from '@/components/ui/GFilterBar.vue'
 import GFormSection from '@/components/ui/GFormSection.vue'
