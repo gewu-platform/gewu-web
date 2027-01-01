@@ -13,7 +13,6 @@ export const useAuthStore = defineStore('auth', () => {
   const error = ref(null)
   const showModal = ref(false)
   const authMode = ref('login')
-  const autoShowLoginAttempted = ref(false)
 
   // Computed
   const isLoggedIn = computed(() => isAuthenticated.value)
@@ -199,22 +198,21 @@ export const useAuthStore = defineStore('auth', () => {
 
   function hideModal() {
     showModal.value = false
-    autoShowLoginAttempted.value = false
   }
 
   function clearError() {
     error.value = null
   }
 
-  function smartShowLogin() {
-    if (!autoShowLoginAttempted.value && !isAuthenticated.value) {
-      autoShowLoginAttempted.value = true
-      showLogin()
-    }
-  }
-
-  function resetAutoShowFlag() {
-    autoShowLoginAttempted.value = false
+  /**
+   * T2 方案A（匿名浏览策略）：操作类入口的登录前置拦截。
+   * 未登录 → 弹登录框并返回 false（调用方直接 return，不发起请求）；
+   * 已登录 → 返回 true 放行。替代旧的 smartShowLogin（首屏自动弹窗，已移除）。
+   */
+  function requireLogin() {
+    if (isAuthenticated.value) return true
+    showLogin()
+    return false
   }
 
   checkAuthStatus()
@@ -229,7 +227,6 @@ export const useAuthStore = defineStore('auth', () => {
     error,
     showModal,
     authMode,
-    autoShowLoginAttempted,
 
     // Computed
     isLoggedIn,
@@ -253,7 +250,6 @@ export const useAuthStore = defineStore('auth', () => {
     showRegister,
     hideModal,
     clearError,
-    smartShowLogin,
-    resetAutoShowFlag
+    requireLogin
   }
 })

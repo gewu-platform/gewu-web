@@ -664,6 +664,8 @@ async function loadModels(retried = false) {
 
 // 切换模型（V2.24.0 R5：会话已有消息时弹确认，对齐 openclaw；切换写入会话 pin）
 async function onModelSwitch() {
+  // T2 方案A：操作前登录拦截
+  if (!authStore.requireLogin()) return
   try {
     // 会话已有消息且非首切 → 确认（本地模型同样确认，无"本地豁免"维度）
     if (chatStore.messages.length > 0 && chatStore.currentModel && activeModelId.value !== chatStore.currentModel) {
@@ -694,6 +696,8 @@ async function onModelSwitch() {
 
 // 清除当前会话历史
 function handleClearHistory() {
+  // T2 方案A：操作前登录拦截
+  if (!authStore.requireLogin()) return
   if (!chatStore.sessionId) {
     chatStore.clearMessages()
     message.success(t('chat.msgs.cleared'))
@@ -733,6 +737,8 @@ function applyQuickQuestion(text) {
 
 /** 打开系统文件选择框 */
 function pickImage() {
+  // T2 方案A：上传前登录拦截——未登录点击上传 → 弹登录框
+  if (!authStore.requireLogin()) return
   fileInputRef.value?.click()
 }
 
@@ -879,6 +885,8 @@ function removePendingDoc(idx) {
 // extractObjectKey 提出至 src/utils/model.js（V2.24.0 测试补底），此处 import
 // 发送消息（SSE 流式）
 async function sendMessage() {
+  // T2 方案A：操作前登录拦截——未登录点击发送 → 弹登录框，不发请求
+  if (!authStore.requireLogin()) return
   const text = inputMessage.value.trim()
   // V2.5.0 M1.4：允许仅图片无文字发送；V2.22.1 P0：文档同理
   const fileKeys = pendingDocs.value.map(d => d.key).filter(Boolean)

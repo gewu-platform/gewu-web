@@ -144,7 +144,8 @@ async function runAgentSse(baseUrl, data, token, callbacks) {
 
     if (!response.ok) {
       if (response.status === 401) {
-        if (typeof window !== 'undefined') {
+        // T2 方案A：仅已登录会话过期（有 token）才广播 auth-expired；匿名静默
+        if (token && typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('auth-expired'))
         }
         const authError = new Error('登录已过期，请重新登录')

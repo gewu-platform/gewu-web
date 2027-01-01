@@ -46,7 +46,10 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       const message = error.response?.data?.message || '登录已过期，请重新登录'
 
-      if (!loginModalShown) {
+      // T2 方案A：匿名浏览策略——仅「已登录会话过期」（本地仍有 token）才广播 auth-expired
+      // 弹登录框；匿名首屏的数据请求 401 一律静默（isAuthError 由各视图吞掉），不自动弹窗。
+      const hadToken = !!localStorage.getItem('auth-token')
+      if (hadToken && !loginModalShown) {
         loginModalShown = true
         setTimeout(() => {
           loginModalShown = false
@@ -248,7 +251,9 @@ export async function sendCommandStream(data, onEvent) {
   if (!response.ok) {
     if (response.status === 401) {
       const errorMessage = '登录已过期，请重新登录'
-      if (!cmdLoginModalShown) {
+      // T2 方案A：同拦截器——仅已登录会话过期（有 token）才广播 auth-expired；匿名静默
+      const hadToken = !!localStorage.getItem('auth-token')
+      if (hadToken && !cmdLoginModalShown) {
         cmdLoginModalShown = true
         setTimeout(() => { cmdLoginModalShown = false }, 3000)
         if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('auth-expired'))
@@ -379,7 +384,9 @@ export async function sendMessageStream(data, onChunk, onDone, onError, signal) 
       // 处理 401 认证错误
       if (response.status === 401) {
         const errorMessage = '登录已过期，请重新登录'
-        if (!loginModalShown) {
+        // T2 方案A：同拦截器——仅已登录会话过期（有 token）才广播 auth-expired；匿名静默
+        const hadToken = !!localStorage.getItem('auth-token')
+        if (hadToken && !loginModalShown) {
           loginModalShown = true
           setTimeout(() => {
             loginModalShown = false

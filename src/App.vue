@@ -290,6 +290,8 @@ const goToSettings = () => {
 }
 
 const handleAuthExpired = () => {
+  // T2 方案A：auth-expired 现仅由「已登录会话过期」（有 token 的 401）派发；
+  // 匿名首屏 401 不再进入此链路（派发侧已在 api/chat.js、api/agent.js 按有无 token 静默）。
   // 强制清除登录态（即使 localStorage 里还有 token）
   authStore.clearSession()
 

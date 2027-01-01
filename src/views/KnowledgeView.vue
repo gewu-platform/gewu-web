@@ -169,18 +169,24 @@
                   </span>
                 </div>
 
-                <!-- 空状态 -->
-                <div v-if="!loading && documents.length === 0" class="empty-state">
-                  <DocIcon class="empty-icon" :stroke-width="1.5" variant="single-line" />
-                  <p class="empty-title">{{ $t('knowledge.docs.empty') }}</p>
-                  <p class="empty-desc">{{ $t('knowledge.docs.emptyDesc') }}</p>
-                  <GButton variant="primary" size="sm" @click="activeTab = 'tab-upload'">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
-                      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-                    </svg>
-                    {{ $t('knowledge.docs.uploadBtn') }}
-                  </GButton>
-                </div>
+                <!-- 空状态（T4：统一 EmptyState，视觉/令牌单源） -->
+                <EmptyState
+                  v-if="!loading && documents.length === 0"
+                  :title="$t('knowledge.docs.empty')"
+                  :desc="$t('knowledge.docs.emptyDesc')"
+                >
+                  <template #icon>
+                    <DocIcon :stroke-width="1.5" variant="single-line" />
+                  </template>
+                  <template #action>
+                    <GButton variant="primary" size="sm" @click="activeTab = 'tab-upload'">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                      </svg>
+                      {{ $t('knowledge.docs.uploadBtn') }}
+                    </GButton>
+                  </template>
+                </EmptyState>
               </div>
             </a-spin>
           </div>
@@ -413,8 +419,10 @@ import { ref, computed, h, onMounted, watch, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MODULE_COLORS } from '@/design/palette'
 import DocIcon from '@/components/icons/DocIcon.vue'
+import EmptyState from '@/components/EmptyState.vue'
 import GButton from '@/components/ui/GButton.vue'
 import { Modal, message } from 'ant-design-vue'
+import { useAuthStore } from '@/stores/auth'
 import {
   uploadDocument, getDocuments, getDocument, deleteDocument, searchKnowledge,
   listLibraries, createLibrary, deleteLibrary, listEmbeddingProviders, getLibraryDetail
@@ -427,6 +435,9 @@ function unwrap(res) {
   }
   return res
 }
+
+// T2 方案A：操作类按钮的登录前置拦截依赖 auth store
+const authStore = useAuthStore()
 
 // ===== 知识库实体（V2.14.0 R3 多库隔离） =====
 const libraries = ref([])
@@ -489,6 +500,8 @@ async function loadEmbeddingProviders() {
 }
 
 function openCreateLibrary() {
+  // T2 方案A：操作前登录拦截——未登录点击建库 → 弹登录框
+  if (!authStore.requireLogin()) return
   loadEmbeddingProviders()
   Modal.confirm({
     title: t('knowledge.library.createTitle'),
@@ -540,6 +553,8 @@ function openCreateLibrary() {
 }
 
 function confirmDeleteLibrary(lib) {
+  // T2 方案A：操作前登录拦截
+  if (!authStore.requireLogin()) return
   Modal.confirm({
     title: t('knowledge.library.deleteTitle'),
     content: t('knowledge.library.deleteContent', { name: lib.name }),
@@ -681,6 +696,8 @@ async function viewDocument(doc) {
 
 // ===== 删除文档 =====
 function confirmDelete(doc) {
+  // T2 方案A：操作前登录拦截
+  if (!authStore.requireLogin()) return
   Modal.confirm({
     title: t('knowledge.msgs.deleteTitle'),
     content: t('knowledge.msgs.deleteContent', { name: doc.fileName }),
@@ -702,6 +719,8 @@ function confirmDelete(doc) {
 
 // ===== 上传 =====
 function triggerFileInput() {
+  // T2 方案A：上传前登录拦截——未登录点击上传 → 弹登录框
+  if (!authStore.requireLogin()) return
   fileInput.value?.click()
 }
 
@@ -1291,18 +1310,7 @@ watch(activeTab, async (newTab) => {
 .action-btn.delete-btn:hover { border-color: var(--danger); color: var(--danger-text); }
 
 /* ===== 空状态 ===== */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 48px 20px;
-  color: var(--text-tertiary);
-}
-
-.empty-icon { width: 40px; height: 40px; }
-.empty-title { font-size: var(--text-base); font-weight: 600; color: var(--text-600); margin: 0; }
-.empty-desc { font-size: var(--text-sm); margin: 0; }
+/* .empty-state/.empty-icon/.empty-title/.empty-desc 已归一 → EmptyState（UI 重构 T4） */
 
 /* ===== 上传区 ===== */
 .upload-dropzone {

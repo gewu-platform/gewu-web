@@ -46,6 +46,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getModelList, switchModel as apiSwitchModel } from '@/api/chat'
+import { useAuthStore } from '@/stores/auth'
 
 // 统一解包 R<T>：{ code, message, data }
 function unwrap(response) {
@@ -78,6 +79,9 @@ async function loadModels() {
 
 async function switchTo(modelId) {
   if (modelId === activeModel.value || switching.value) return
+  // T2 方案A：操作前登录拦截——未登录点击切换 → 弹登录框
+  const authStore = useAuthStore()
+  if (!authStore.requireLogin()) return
   switching.value = true
   try {
     const res = await apiSwitchModel(modelId)

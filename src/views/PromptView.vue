@@ -11,7 +11,7 @@
             <h3 class="sidebar-title">{{ $t('promptView.sidebar.title') }}</h3>
             <span class="sidebar-sub">{{ $t('promptView.sidebar.sub') }}</span>
           </div>
-          <button class="add-btn" @click="showCreateModal = true" :title="$t('promptView.sidebar.new')">
+          <button class="add-btn" @click="openCreateModal" :title="$t('promptView.sidebar.new')">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="12" y1="5" x2="12" y2="19"/>
               <line x1="5" y1="12" x2="19" y2="12"/>
@@ -210,6 +210,7 @@ import { renderMarkdown as renderMarkdownPlain } from '@/utils/markdown'
 import DocIcon from '@/components/icons/DocIcon.vue'
 import GButton from '@/components/ui/GButton.vue'
 import GEmpty from '@/components/ui/GEmpty.vue'
+import { useAuthStore } from '@/stores/auth'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -222,6 +223,15 @@ const execVars = reactive({})
 const showCreateModal = ref(false)
 const creating = ref(false)
 const allModels = ref([])
+
+// T2 方案A：操作类按钮的登录前置拦截依赖 auth store
+const authStore = useAuthStore()
+
+/** 新建模板入口：未登录先弹登录框 */
+function openCreateModal() {
+  if (!authStore.requireLogin()) return
+  showCreateModal.value = true
+}
 
 const tabs = computed(() => [
   { id: 'detail', label: t('promptView.tabs.detail') },
@@ -291,6 +301,8 @@ async function executeCurrent() {
 }
 
 async function doExecute() {
+  // T2 方案A：操作前登录拦截——未登录点击执行 → 弹登录框
+  if (!authStore.requireLogin()) return
   if (!selectedTemplate.value) return
   executing.value = true
   execResult.value = null
