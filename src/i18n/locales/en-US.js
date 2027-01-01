@@ -795,6 +795,18 @@ export default {
       "title": "Settings",
       "sub": "Preferences & configuration"
     },
+        "pwd": {
+      "title": "Change Password",
+      "old": "Current Password",
+      "new": "New Password",
+      "confirm": "Confirm New Password",
+      "submit": "Change Password",
+      "fillAll": "Please fill in all password fields",
+      "tooShort": "New password must be at least 8 characters",
+      "mismatch": "New passwords do not match",
+      "changed": "Password changed successfully",
+      "failed": "Password change failed: "
+    },
     "tabs": {
       "account": "Account",
       "model": "Models",

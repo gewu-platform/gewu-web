@@ -795,6 +795,18 @@ export default {
       "title": "设置",
       "sub": "偏好与配置"
     },
+        "pwd": {
+      "title": "修改密码",
+      "old": "当前密码",
+      "new": "新密码",
+      "confirm": "确认新密码",
+      "submit": "修改密码",
+      "fillAll": "请填写完整密码信息",
+      "tooShort": "新密码长度至少 8 位",
+      "mismatch": "两次输入的新密码不一致",
+      "changed": "密码修改成功",
+      "failed": "密码修改失败："
+    },
     "tabs": {
       "account": "账户设置",
       "model": "模型设置",

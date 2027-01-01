@@ -277,7 +277,7 @@ router.beforeEach((to, from, next) => {
     if (mustChange && to.path !== '/settings' && to.path !== '/profile') {
       next('/settings')
       setTimeout(() => {
-        import('ant-design-vue').then(({ message }) => message.warning('首次登录请先修改默认密码', 5))
+        import('ant-design-vue').then(({ message }) => message.warning({ content: '首次登录请先修改默认密码', duration: 8 }))
       }, 50)
       return
     }
