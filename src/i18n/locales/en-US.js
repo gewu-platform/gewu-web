@@ -1,3 +1,4 @@
+
 /**
  * English locale (mirrors zh-CN key structure)
  * Modules: nav/common/header/login (batch 2) + model/approval/placeholder/reasoning (3a)
@@ -795,17 +796,25 @@ export default {
       "title": "Settings",
       "sub": "Preferences & configuration"
     },
-        "pwd": {
+    "pwd": {
+      "fillAll": "Please fill in all fields",
+      "tooShort": "New password must be at least 6 characters",
+      "mismatch": "The two new passwords do not match",
+      "changed": "Password changed; please sign in again",
+      "failed": "Change failed: ",
+      "modalTitle": "Change Password",
+      "okConfirm": "Confirm",
+      "oldPwd": "Current password",
+      "oldPwdPh": "Enter current password",
+      "newPwd": "New password",
+      "newPwdPh": "At least 6 characters",
+      "confirmPwd": "Confirm new password",
+      "confirmPwdPh": "Re-enter new password",
       "title": "Change Password",
       "old": "Current Password",
       "new": "New Password",
       "confirm": "Confirm New Password",
       "submit": "Change Password",
-      "fillAll": "Please fill in all password fields",
-      "tooShort": "New password must be at least 8 characters",
-      "mismatch": "New passwords do not match",
-      "changed": "Password changed successfully",
-      "failed": "Password change failed: "
     },
     "tabs": {
       "account": "Account",
@@ -1136,21 +1145,6 @@ export default {
       "revokeTitle": "Revoke grant",
       "revokeHint": "After revoke, the user loses access immediately (DB-checked, no cache)",
       "loadFailed": "Failed to load grants: "
-    },
-    "pwd": {
-      "fillAll": "Please fill in all fields",
-      "tooShort": "New password must be at least 6 characters",
-      "mismatch": "The two new passwords do not match",
-      "changed": "Password changed; please sign in again",
-      "failed": "Change failed: ",
-      "modalTitle": "Change Password",
-      "okConfirm": "Confirm",
-      "oldPwd": "Current password",
-      "oldPwdPh": "Enter current password",
-      "newPwd": "New password",
-      "newPwdPh": "At least 6 characters",
-      "confirmPwd": "Confirm new password",
-      "confirmPwdPh": "Re-enter new password"
     },
     "restore": {
       "btn": "Restore defaults",

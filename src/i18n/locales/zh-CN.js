@@ -1,3 +1,4 @@
+
 /**
  * 中文语言包（按模块组织，与 en-US.js 键结构同构）
  * 模块：nav/common/header/login（批次2）+ model/approval/placeholder/reasoning（3a）
@@ -795,17 +796,25 @@ export default {
       "title": "设置",
       "sub": "偏好与配置"
     },
-        "pwd": {
+    "pwd": {
+      "fillAll": "请填写完整",
+      "tooShort": "新密码至少 6 位",
+      "mismatch": "两次输入的新密码不一致",
+      "changed": "密码修改成功，请重新登录",
+      "failed": "修改失败：",
+      "modalTitle": "修改密码",
+      "okConfirm": "确认修改",
+      "oldPwd": "原密码",
+      "oldPwdPh": "请输入原密码",
+      "newPwd": "新密码",
+      "newPwdPh": "至少 6 位",
+      "confirmPwd": "确认新密码",
+      "confirmPwdPh": "再次输入新密码",
       "title": "修改密码",
       "old": "当前密码",
       "new": "新密码",
       "confirm": "确认新密码",
       "submit": "修改密码",
-      "fillAll": "请填写完整密码信息",
-      "tooShort": "新密码长度至少 8 位",
-      "mismatch": "两次输入的新密码不一致",
-      "changed": "密码修改成功",
-      "failed": "密码修改失败："
     },
     "tabs": {
       "account": "账户设置",
@@ -1137,21 +1146,6 @@ export default {
       "revokeTitle": "回收授权",
       "revokeHint": "回收后该用户立即失去访问权（判定查库，无缓存）",
       "loadFailed": "授权管理加载失败："
-    },
-    "pwd": {
-      "fillAll": "请填写完整",
-      "tooShort": "新密码至少 6 位",
-      "mismatch": "两次输入的新密码不一致",
-      "changed": "密码修改成功，请重新登录",
-      "failed": "修改失败：",
-      "modalTitle": "修改密码",
-      "okConfirm": "确认修改",
-      "oldPwd": "原密码",
-      "oldPwdPh": "请输入原密码",
-      "newPwd": "新密码",
-      "newPwdPh": "至少 6 位",
-      "confirmPwd": "确认新密码",
-      "confirmPwdPh": "再次输入新密码"
     },
     "restore": {
       "btn": "恢复默认",
