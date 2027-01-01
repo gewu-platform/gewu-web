@@ -86,7 +86,12 @@
               <span class="token-col">{{ formatTokens(item.totalTokens) }}</span>
               <span class="cost-col">{{ item.totalCost?.toFixed(4) || '0.0000' }}</span>
             </div>
-            <GEmpty v-if="modelRanking.length === 0" :title="$t('monitor.ranking.empty')" />
+            <EmptyState
+              v-if="modelRanking.length === 0"
+              icon="chart"
+              :title="$t('empty.title')"
+              :desc="$t('monitor.ranking.empty')"
+            />
           </div>
         </section>
 
@@ -132,7 +137,13 @@
               <td>{{ row.totalCost != null ? Number(row.totalCost).toFixed(4) : '-' }}</td>
             </tr>
             <tr v-if="usageRows.length === 0">
-              <td colspan="6" class="usage-empty">{{ $t('common.none') }}</td>
+              <td colspan="6">
+                <EmptyState
+                  icon="chart"
+                  :title="$t('empty.title')"
+                  :desc="$t('monitor.usage.empty')"
+                />
+              </td>
             </tr>
           </tbody>
         </table>
@@ -216,7 +227,7 @@ import { useI18n } from 'vue-i18n'
 import { MODULE_COLORS } from '@/design/palette'
 import DocIcon from '@/components/icons/DocIcon.vue'
 import GButton from '@/components/ui/GButton.vue'
-import GEmpty from '@/components/ui/GEmpty.vue'
+import EmptyState from '@/components/EmptyState.vue'
 import { message } from 'ant-design-vue'
 import { getMonitorStats, getCallLogs, getUsageReport } from '@/api/monitor'
 import { useAuthStore } from '@/stores/auth'
@@ -366,7 +377,6 @@ onMounted(async () => {
 .usage-table th { text-align: left; padding: 8px 10px; color: var(--text-secondary, var(--text-secondary)); font-weight: 600; border-bottom: 1px solid var(--border-color, var(--border-base)); }
 .usage-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-color, var(--border-low)); color: var(--text-primary, var(--text-800)); }
 .usage-strong { font-weight: 600; }
-.usage-empty { text-align: center; color: var(--text-secondary, var(--text-secondary)); padding: 18px 0; }
 
 /* ===== 整体 ===== */
 .monitor-view {

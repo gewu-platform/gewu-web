@@ -50,9 +50,16 @@
       </template>
       <template #cell-actions="{ row }">
         <GButton variant="ghost" size="sm" @click="onAssign(row)">{{ $t('settings.members.assignBtn') }}</GButton>
-        <GButton variant="ghost" size="sm" @click="onResetPwd(row)">{{ $t('settings.members.resetPwdBtn') }}</GButton>
-        <GButton v-if="row.status === 1" variant="ghost" size="sm" @click="onToggle(row, false)">{{ $t('settings.members.disableBtn') }}</GButton>
-        <GButton v-else variant="ghost" size="sm" @click="onToggle(row, true)">{{ $t('settings.members.enableBtn') }}</GButton>
+        <a-dropdown>
+          <GButton variant="ghost" size="sm">{{ $t('common.more') }} ▾</GButton>
+          <template #overlay>
+            <a-menu @click="({ key }) => onRowMenu(key, row)">
+              <a-menu-item key="resetPwd">{{ $t('settings.members.resetPwdBtn') }}</a-menu-item>
+              <a-menu-item v-if="row.status === 1" key="disable">{{ $t('settings.members.disableBtn') }}</a-menu-item>
+              <a-menu-item v-else key="enable">{{ $t('settings.members.enableBtn') }}</a-menu-item>
+            </a-menu>
+          </template>
+        </a-dropdown>
       </template>
     </GTable>
 
@@ -125,6 +132,13 @@ function resetFilters() {
   filterApplied.value = { keyword: '', status: undefined, tenantId: undefined }
 }
 
+// 操作列「更多」下拉：重置密码 / 停用启用（T1b 三项以上动作收 DOM 层级）
+function onRowMenu(key, row) {
+  if (key === 'resetPwd') return onResetPwd(row)
+  if (key === 'disable') return onToggle(row, false)
+  if (key === 'enable') return onToggle(row, true)
+}
+
 const columns = computed(() => {
   const cols = [
     { key: 'id', title: 'ID', width: '70px' },
@@ -134,7 +148,7 @@ const columns = computed(() => {
   cols.push(
     { key: 'roles', title: t('settings.members.colRoles') },
     { key: 'status', title: t('settings.members.colStatus'), width: '90px' },
-    { key: 'actions', title: '', width: '300px', nowrap: true }
+    { key: 'actions', title: '', width: '170px', nowrap: true }
   )
   return cols
 })

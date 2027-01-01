@@ -60,7 +60,13 @@
               </td>
             </tr>
             <tr v-if="definitions.length === 0">
-              <td colspan="8" class="empty-row">{{ $t('agent.table.empty') }}</td>
+              <td colspan="8">
+                <EmptyState
+                  icon="file-text"
+                  :title="$t('empty.agent.title')"
+                  :desc="$t('empty.agent.desc')"
+                />
+              </td>
             </tr>
           </tbody>
         </table>
@@ -330,6 +336,7 @@ import {
 } from '@/api/agent'
 import { getDocuments } from '@/api/knowledge'
 import GButton from '@/components/ui/GButton.vue'
+import EmptyState from '@/components/EmptyState.vue'
 import GTablePager from '@/components/ui/GTablePager.vue'
 import { listSkills, listProviders } from '@/api/settings'
 
@@ -898,11 +905,7 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 .td-actions .btn-sm + .btn-sm { margin-left: 6px; }
-  .empty-row {
-    text-align: center;
-    color: var(--text-secondary);
-    padding: 24px;
-  }
+    /* .empty-row 已归一 → EmptyState（UI 重构 T4） */
 }
 
 .status-pill {

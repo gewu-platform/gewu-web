@@ -137,15 +137,19 @@ const contentRef = ref(null)
 const activeCategory = ref('section-account')
 
 const categories = computed(() => [
-  { id: 'section-account', label: t('settings.tabs.account'), color: MODULE_COLORS.settingAccount },
-  { id: 'section-model', label: t('settings.tabs.model'), color: MODULE_COLORS.settingModel },
-  { id: 'section-chat', label: t('settings.tabs.chat'), color: MODULE_COLORS.settingChat },
-  { id: 'section-data', label: t('settings.tabs.data'), color: MODULE_COLORS.settingData },
-  { id: 'section-plugin', label: t('settings.tabs.plugin'), color: MODULE_COLORS.settingPlugin },
-  { id: 'section-skill', label: t('settings.tabs.skill'), color: MODULE_COLORS.settingSkill },
-  { id: 'section-memory', label: t('settings.tabs.memory'), color: MODULE_COLORS.settingMemory },
-  // V3.0.0 RBAC：企业化双分区——计费视图对 tenant:billing:manage（租户管理员）开放，授权审批对 agent:grants:manage 开放
-])
+  { id: 'section-account', label: t('settings.tabs.account') },
+  { id: 'section-model', label: t('settings.tabs.model') },
+  { id: 'section-chat', label: t('settings.tabs.chat') },
+  { id: 'section-data', label: t('settings.tabs.data') },
+  { id: 'section-plugin', label: t('settings.tabs.plugin') },
+  { id: 'section-skill', label: t('settings.tabs.skill') },
+  { id: 'section-memory', label: t('settings.tabs.memory') }
+  // V3.0.0 RBAC：企业化分区已迁至 /admin（企业化管理子模块），此处不再重复
+].map(cat => ({
+  ...cat,
+  // T6 模块色收敛（owner 拍板）：侧栏只保留 2 色——激活态=品牌蓝，普通态=中性灰（见 design/palette.js）
+  color: activeCategory.value === cat.id ? MODULE_COLORS.settingActive : MODULE_COLORS.settingIdle
+})))
 
 // 走查修复⑤：各模块配置页独立——左侧导航切换单一分区，不再右侧长滚动
 function scrollToSection(id) {

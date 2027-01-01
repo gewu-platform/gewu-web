@@ -14,6 +14,21 @@ export default {
     "console": "控制台"
   },
 
+  // UI 重构 T4：统一空态（EmptyState 组件）新增文案，一律放本命名空间
+  "empty": {
+    "title": "暂无数据",
+    "agent": {
+      "title": "暂无 Agent 定义",
+      "desc": "点击右上角「新建 Agent」创建第一个"
+    },
+    "pending": {
+      "desc": "新的申请提交后会出现在这里"
+    },
+    "modules": {
+      "desc": "开通模块后即可在此直达各控制台"
+    }
+  },
+
   "admin": {
     "console": "管理控制台",
     "overview": "控制台概览",
@@ -136,6 +151,7 @@ export default {
     "exception": "异常：",
     "prev": "上一页",
     "refresh": "刷新",
+    "more": "更多",
     "next": "下一页"
   },
   "header": {

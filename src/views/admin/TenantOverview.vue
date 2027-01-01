@@ -32,7 +32,12 @@
         <div class="module-card__name">{{ m.name }}</div>
         <div class="module-card__code">{{ m.code }}</div>
       </button>
-      <div v-if="consoleModules.length === 0" class="module-empty">{{ $t('admin.noEnabledModules') }}</div>
+      <EmptyState
+        v-if="consoleModules.length === 0"
+        icon="grid"
+        :title="$t('admin.noEnabledModules')"
+        :desc="$t('empty.modules.desc')"
+      />
     </div>
   </div>
 </template>
@@ -64,6 +69,7 @@ const MODULE_TARGETS = {
 import { ref, onMounted } from 'vue'
 import { listTenantModules } from '@/api/enterprise'
 import { useI18n } from 'vue-i18n'
+import EmptyState from '@/components/EmptyState.vue'
 const { t } = useI18n()
 const modules = ref([])
 const consoleModules = computed(() =>
@@ -125,5 +131,5 @@ function openModule(m) {
 .module-card:hover { border-color: var(--accent-500); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); }
 .module-card__name { font-size: 14px; font-weight: 500; color: var(--text-800); margin-bottom: 4px; }
 .module-card__code { font-size: 12px; color: var(--text-400); font-family: var(--font-mono, monospace); }
-.module-empty { color: var(--text-500); font-size: 13px; padding: var(--space-4); }
+/* .module-empty 已归一 → EmptyState（UI 重构 T4） */
 </style>

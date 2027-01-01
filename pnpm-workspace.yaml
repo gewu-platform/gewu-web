@@ -1,0 +1,9 @@
+allowBuilds:
+  "@parcel/watcher": true
+  core-js: true
+  playwright-core: true
+  vue-demi: true
+onlyBuiltDependencies:
+  - "@parcel/watcher"
+  - core-js
+  - vue-demi

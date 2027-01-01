@@ -49,7 +49,7 @@
       <template #extra>
         <div style="display:flex;gap:8px;align-items:center">
           <a-input-number v-model:value="statsDays" :min="1" :max="90" style="width: 120px" />
-          <GButton variant="primary" size="md" @click="loadStats">{{ $t('settings.enterprise.refresh') }}</GButton>
+          <GButton variant="secondary" size="md" @click="loadStats">{{ $t('settings.enterprise.refresh') }}</GButton>
         </div>
       </template>
       <GTable :columns="modelColumns" :rows="byModel" row-key="m">
@@ -84,7 +84,7 @@
         <template #cell-maxDaily="{ row }"><a-input-number v-model:value="row.maxDaily" :min="1" style="width: 100px" /></template>
         <template #cell-enabled="{ row }"><a-switch v-model:checked="row.enabledBool" /></template>
         <template #cell-actions="{ row }">
-          <GButton variant="primary" size="sm" @click="onSaveQuota(row)">{{ $t('settings.enterprise.saveBtn') }}</GButton>
+          <GButton variant="secondary" size="sm" @click="onSaveQuota(row)">{{ $t('settings.enterprise.saveBtn') }}</GButton>
         </template>
       </GTable>
     </GFormSection>
@@ -94,7 +94,7 @@
       <template #extra>
         <div style="display:flex;gap:8px;align-items:center">
           <a-input-number v-if="platformAdmin" v-model:value="moduleTenantId" :min="1" :placeholder="$t('settings.enterprise.moduleTenantPh')" style="width: 140px" />
-          <GButton variant="primary" size="md" @click="loadModules">{{ $t('settings.enterprise.refresh') }}</GButton>
+          <GButton variant="secondary" size="md" @click="loadModules">{{ $t('settings.enterprise.refresh') }}</GButton>
         </div>
       </template>
       <GTable :columns="moduleColumns" :rows="visibleModules" row-key="code">

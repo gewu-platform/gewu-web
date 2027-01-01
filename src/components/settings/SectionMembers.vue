@@ -18,6 +18,7 @@
     <GFormSection>
       <GFilterBar
         show-buttons
+        secondary-search
         @search="applyFilters"
         @reset="resetFilters"
       >
@@ -43,7 +44,6 @@
       <div v-if="filterApplied" class="filter-summary">
         <span class="summary-chip">{{ $t('common.total') }}: {{ filteredMembers.length }}</span>
         <span class="summary-chip">{{ $t('settings.members.enabled') }}: {{ enabledCount }}</span>
-        <button type="button" class="summary-clear" @click="resetFilters">{{ $t('common.reset') }}</button>
       </div>
 
       <GFormModal
@@ -65,9 +65,16 @@
         </template>
         <template #cell-actions="{ row }">
           <GButton variant="ghost" size="sm" @click="onAssign(row)">{{ $t('settings.members.assignBtn') }}</GButton>
-          <GButton variant="ghost" size="sm" @click="onResetPwd(row)">{{ $t('settings.members.resetPwdBtn') }}</GButton>
-          <GButton v-if="row.status === 1" variant="ghost" size="sm" @click="onToggle(row, false)">{{ $t('settings.members.disableBtn') }}</GButton>
-          <GButton v-else variant="ghost" size="sm" @click="onToggle(row, true)">{{ $t('settings.members.enableBtn') }}</GButton>
+          <a-dropdown>
+            <GButton variant="ghost" size="sm">{{ $t('common.more') }} ▾</GButton>
+            <template #overlay>
+              <a-menu @click="({ key }) => onRowMenu(key, row)">
+                <a-menu-item key="resetPwd">{{ $t('settings.members.resetPwdBtn') }}</a-menu-item>
+                <a-menu-item v-if="row.status === 1" key="disable">{{ $t('settings.members.disableBtn') }}</a-menu-item>
+                <a-menu-item v-else key="enable">{{ $t('settings.members.enableBtn') }}</a-menu-item>
+              </a-menu>
+            </template>
+          </a-dropdown>
         </template>
       </GTable>
     </GFormSection>
@@ -113,6 +120,13 @@ function resetFilters() {
   filterDraft.value = { keyword: '', status: undefined }
   filterApplied.value = { keyword: '', status: undefined }
 }
+
+// 操作列「更多」下拉：重置密码 / 停用启用（T1b 三项以上动作收 DOM 层级）
+function onRowMenu(key, row) {
+  if (key === 'resetPwd') return onResetPwd(row)
+  if (key === 'disable') return onToggle(row, false)
+  if (key === 'enable') return onToggle(row, true)
+}
 const loading = ref(false)
 const error = ref('')
 const newMember = ref({ username: '', nickname: '', password: '', roleIds: [] })
@@ -131,7 +145,7 @@ const columns = computed(() => [
   { key: 'nickname', title: t('settings.members.colNickname') },
   { key: 'roles', title: t('settings.members.colRoles') },
   { key: 'status', title: t('settings.members.colStatus'), width: '88px' },
-  { key: 'actions', title: '', width: '300px', nowrap: true }
+  { key: 'actions', title: '', width: '170px', nowrap: true }
 ])
 
 const roleOptions = computed(() => roles.value.map(r => ({ label: `${r.name} (${r.code})`, value: r.id })))
@@ -232,13 +246,5 @@ onMounted(loadAll)
   background: var(--bg-primary);
   font-size: 12px;
   color: var(--text-600);
-}
-.filter-summary .summary-clear {
-  border: 0;
-  background: transparent;
-  font-size: 12px;
-  color: var(--accent-600);
-  cursor: pointer;
-  padding: 0 4px;
 }
 </style>

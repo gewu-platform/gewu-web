@@ -13,45 +13,34 @@
 export const COLORS = {
   brand: '#3370FF',   // = --accent-600
   brandDeep: '#2B5FD9', // = --accent-700
-  violet: '#7C3AED',  // 模块识别色（紫，非品牌主色）
-  teal: '#0D9488',    // 模块识别色（青）
+  neutral: '#667085', // = --text-500（T6 中性识别色，设置侧栏普通态）
   amber: '#F79009',   // = --warning
   green: '#12B76A',   // = --success
-  red: '#D92D20',     // = --danger
-  pink: '#DD2593'     // 模块识别色（粉，记忆管理）
+  red: '#D92D20'      // = --danger
 };
 
 /**
  * 模块识别色分配表
  *
- * 设计意图：多色导航用于「模块快速识别」，不是历史包袱，因此保留多色；
- * 但每个色必须来自上表，不再在各视图里手写十六进制。
+ * T6 模块色收敛（2027-01-01，owner 拍板）：设置侧栏收敛为 2 色——
+ *   激活态 = 品牌蓝（COLORS.brand = --accent-600），普通态 = 中性灰（COLORS.neutral = --text-500）；
+ * 彩色识别只保留在数据可视化场景（监控指标卡等）。每个色必须来自上表 COLORS。
  */
 export const MODULE_COLORS = {
+  // 设置侧栏：2 色语义（active / 普通），按激活态取用
+  settingActive: COLORS.brand,
+  settingIdle: COLORS.neutral,
+
   // 知识库三个子页
   knowledgeDocs: COLORS.brand,
   knowledgeSearch: COLORS.amber,
   knowledgeUpload: COLORS.green,
 
-  // 监控四个指标卡
+  // 监控四个指标卡（数据可视化场景，保留多色）
   statCalls: COLORS.brand,
   statTokens: COLORS.green,
   statCost: COLORS.amber,
-  statLatency: COLORS.red,
-
-  // 设置七个分区
-  settingAccount: COLORS.violet,
-  settingModel: COLORS.brand,
-  settingChat: COLORS.amber,
-  settingData: COLORS.red,
-  settingPlugin: COLORS.teal,
-  settingSkill: COLORS.green,
-  settingMemory: COLORS.pink,
-  settingAudit: COLORS.brandDeep,
-  // V3.0.0 企业化分区（enterprise 分支）
-  settingEnterprise: COLORS.brand,
-  settingMembers: COLORS.teal,
-  settingGrant: COLORS.violet
+  statLatency: COLORS.red
 };
 
 /**

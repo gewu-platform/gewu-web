@@ -6,7 +6,12 @@
       </template>
     </GPageHeader>
     <div class="console-card">
-      <div v-if="pendingCount === 0" class="empty-tip">{{ $t('agent.pending.empty') }}</div>
+      <EmptyState
+        v-if="pendingCount === 0"
+        icon="shield"
+        :title="$t('agent.pending.empty')"
+        :desc="$t('empty.pending.desc')"
+      />
       <div v-for="(req, id) in pendingRequests" :key="id" class="pending-item">
         <div class="pending-tool">{{ req.toolName }}</div>
         <div class="pending-args"><code>{{ JSON.stringify(req.params) }}</code></div>
@@ -30,6 +35,7 @@ import { message as antdMessage } from 'ant-design-vue'
 import { getPendingApprovals, approveToolCall, rejectToolCall } from '@/api/agent'
 import GButton from '@/components/ui/GButton.vue'
 import GPageHeader from '@/components/ui/GPageHeader.vue'
+import EmptyState from '@/components/EmptyState.vue'
 
 const { t } = useI18n()
 const pendingRequests = ref({})
@@ -85,7 +91,7 @@ onUnmounted(() => { if (pendingTimer) clearInterval(pendingTimer) })
   border-radius: var(--radius-md);
   padding: var(--space-4);
 }
-.empty-tip { color: var(--text-500); font-size: var(--text-sm, 13px); padding: var(--space-4) 0; text-align: center; }
+/* .empty-tip 已归一 → EmptyState（UI 重构 T4） */
 .pending-item {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);

@@ -14,6 +14,21 @@ export default {
     "console": "Console"
   },
 
+  // UI refactor T4: unified empty states (EmptyState component) — new copy lives in this namespace
+  "empty": {
+    "title": "No data yet",
+    "agent": {
+      "title": "No agent definitions",
+      "desc": "Create your first agent with 'New Agent' in the top-right"
+    },
+    "pending": {
+      "desc": "New requests will appear here once submitted"
+    },
+    "modules": {
+      "desc": "Enabled modules will appear here for quick access"
+    }
+  },
+
   "admin": {
     "console": "Admin Console",
     "overview": "Console Overview",
@@ -136,6 +151,7 @@ export default {
     "exception": "Exception: ",
     "prev": "Prev",
     "refresh": "Refresh",
+    "more": "More",
     "next": "Next"
   },
   "header": {

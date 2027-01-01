@@ -2,6 +2,7 @@
   <div class="tenant-mgmt">
     <GPageHeader :title="$t('admin.tenantMgmt')" :description="$t('admin.tenantMgmtDesc')">
       <template #actions>
+        <GButton variant="primary" size="md" @click="tenantOpen = true">{{ $t('settings.enterprise.createBtn') }}</GButton>
         <GButton variant="secondary" size="md" @click="loadAll">{{ $t('settings.enterprise.refresh') }}</GButton>
       </template>
     </GPageHeader>
@@ -20,9 +21,6 @@
         :allow-clear="true"
         :options="statusOptions"
       />
-      <template #actions>
-        <GButton variant="primary" size="md" @click="tenantOpen = true">{{ $t('settings.enterprise.createBtn') }}</GButton>
-      </template>
     </GFilterBar>
 
     <div class="filter-summary">
@@ -36,7 +34,7 @@
                       :text="row.disabled ? $t('settings.enterprise.disabled') : $t('settings.enterprise.enabled')" />
         </template>
         <template #cell-actions="{ row }">
-          <GButton variant="primary" size="sm" @click="enterTenant(row)">{{ $t('admin.enterTenant') }}</GButton>
+          <GButton variant="secondary" size="sm" @click="enterTenant(row)">{{ $t('admin.enterTenant') }}</GButton>
           <GButton variant="secondary" size="sm" @click="openRecharge(row)">{{ $t('settings.enterprise.rechargeBtn') }}</GButton>
           <GButton variant="ghost" size="sm" @click="onToggleStatus(row)">
             {{ row.disabled ? $t('settings.members.enableBtn') : $t('settings.members.disableBtn') }}
